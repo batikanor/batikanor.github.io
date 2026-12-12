@@ -1,4 +1,5 @@
 import {shouldShowIntro} from './introGate.js';
+import {sortAchievementsNewestFirst} from './chronology.js';
 import {readPortfolioRoute, portfolioUrl} from './portfolioRoute.js';
 import achievements from './data/achievements.json';
 import {finishIntro, hideIntroForDeepLink, waitForIntroEntry, requestIntroEntry} from './intro.js';
@@ -22,19 +23,20 @@ function supportsWebGl2() {
 }
 
 const knownSlugs = new Set(achievements.map(project => project.slug));
+const gallerySlug = slug => knownSlugs.has(slug) ? slug : sortAchievementsNewestFirst(achievements)[0].slug;
 
 /** Preserve authored project content without loading another portfolio UI. */
 function staticDestination(href=location.href) {
   const url = new URL(href);
   const {eventSlug} = readPortfolioRoute(url.href,knownSlugs);
   url.pathname = eventSlug ? `/achievements/${eventSlug}/` : '/projects/';
-  for (const key of ['event','view','download','prototype','experience']) url.searchParams.delete(key);
+  for (const key of ['event','view','download','prototype','experience','project','panel']) url.searchParams.delete(key);
   url.hash = '';
   return url.href;
 }
 
-function openStaticPortfolio() {
-  location.replace(staticDestination());
+function openStaticPortfolio(href) {
+  location.replace(staticDestination(href));
   return 'redirect';
 }
 
@@ -108,7 +110,8 @@ function prepareIntroAchievementMap() {
 }
 
 async function enterGalleryFromIntro() {
-  const entered = waitForIntroEntry({destination:'gallery'});
+  const home = location.href;
+  const entered = waitForIntroEntry({destination:'gallery', resolveAchievement:gallerySlug});
   let entryRequested=false;
   entered.then(()=>{entryRequested=true;});
   let ready;
@@ -137,7 +140,6 @@ async function enterGalleryFromIntro() {
   });
   const selection=await entered;
   const eventSlug=knownSlugs.has(selection?.eventSlug) ? selection.eventSlug : null;
-  if(eventSlug)history.replaceState({...history.state,earthIntroVisible:false,eventSlug},'',portfolioUrl(location.href,{eventSlug}));
   disposeIntroMap();
   const destination = await destinationPromise;
   if (destination.kind==='gallery') {
@@ -147,14 +149,22 @@ async function enterGalleryFromIntro() {
     destination.gallery.activate(eventSlug ? {eventSlug} : undefined);
   } else {
     removeEventListener('gallery-room-ready',ready);
-    if (destination.kind==='static') openStaticPortfolio();
+    if (destination.kind==='static') openStaticPortfolio(eventSlug ? location.href : home);
     else if (destination.kind!=='error' && destination.kind!=='redirect') finishIntro();
   }
 }
 
 async function start() {
-  mountIntroProjectFan(document.getElementById('intro-project-fan'));
   const url = new URL(location.href);
+  mountIntroProjectFan(document.getElementById('intro-project-fan'), {
+    initialProject: url.searchParams.get('project'),
+    onSelect(project) {
+      if (!shouldShowIntro(location.href)) return;
+      const home = new URL(location.href);
+      home.searchParams.set('project', project);
+      history.replaceState(history.state, '', home);
+    }
+  });
   // Old bookmarks no longer select the removed text-view interface.
   if (url.searchParams.get('view') === 'list') {
     url.searchParams.delete('view');
@@ -189,6 +199,14 @@ async function start() {
     || url.searchParams.get('prototype') === 'room') && url.searchParams.get('experience') !== 'earth';
   if(roomRequested)document.documentElement.classList.add('gallery-experience');
   if (roomRequested && route.view !== 'cv' && !route.downloadCv) {
+    // Back across the entry gate restores the full landing document, including
+    // the globe that was disposed at entry. In-gallery history stays in place.
+    addEventListener('popstate', event => {
+      if (shouldShowIntro(location.href) || document.documentElement.classList.contains('intro-active')) {
+        event.stopImmediatePropagation();
+        location.reload();
+      }
+    });
     if(shouldShowIntro(location.href)) {
       await enterGalleryFromIntro();
       return;
@@ -197,6 +215,16 @@ async function start() {
     try {
       const destination = await prepareGallery();
       if (destination.kind==='static') openStaticPortfolio();
+      else {
+        // Old hashes, ?view=world and unrecognised event IDs all resolve to
+        // a real wall. Copy the actual selection, not an ambiguous bookmark.
+        const current = new URL(location.href);
+        const selected = readPortfolioRoute(current.href, knownSlugs).eventSlug;
+        const eventSlug = gallerySlug(selected);
+        const panel = current.searchParams.get('event') === eventSlug ? current.searchParams.get('panel') : null;
+        const link = portfolioUrl(current.href, {eventSlug, panel});
+        if (link.href !== current.href) history.replaceState({...history.state, galleryRoom:true, eventSlug}, '', link);
+      }
     } catch (error) {
       console.error('The gallery could not start; opening the authored project page.', error);
       openStaticPortfolio();

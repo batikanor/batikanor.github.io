@@ -76,7 +76,7 @@ export function adjacentLiveProject(index, direction) {
 export function liveProjectUrl(href, id) {
   const url = new URL(href);
   url.pathname = '/';
-  for (const key of ['event', 'view', 'download', 'prototype', 'experience', 'project']) url.searchParams.delete(key);
+  for (const key of ['event', 'view', 'download', 'prototype', 'experience', 'project', 'panel']) url.searchParams.delete(key);
   url.hash = '';
   url.searchParams.set('view', 'live-projects');
   url.searchParams.set('project', LIVE_PROJECTS[liveProjectIndex(id)].id);

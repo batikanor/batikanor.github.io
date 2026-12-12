@@ -287,3 +287,15 @@ test('the fan prevents browser image dragging without intercepting native link c
   assert.equal(f.cards[0].logoChild.dispatch('dragstart').defaultPrevented, true);
   assert.equal(f.cards[0].logo.dispatch('click').defaultPrevented, false);api.dispose();
 });
+
+test('a shared homepage card starts in front and only a changed selection updates its address', () => {
+  const f = fixture(), changes = [];
+  const api = mountIntroProjectFan(f.fan, {initialProject: 'gralobe', onSelect: id => changes.push(id)});
+  selected(f, api, 'gralobe');
+  api.select('gralobe');
+  assert.deepEqual(changes, []);
+  f.cards[2].surface.dispatch('click');
+  selected(f, api, 'cottbus');
+  assert.deepEqual(changes, ['cottbus']);
+  api.dispose();
+});

@@ -342,8 +342,9 @@ export function startLiveProjects({ project } = {}) {
     if (activeFrame) {
       activeFrame.onload = null;
       activeFrame.onerror = null;
-      activeFrame.src = 'about:blank';
+      // Detach before clearing the URL so Back goes to the previous project.
       activeFrame.remove();
+      activeFrame.src = 'about:blank';
       activeFrame = null;
     }
     siteFrame.replaceChildren();
@@ -433,7 +434,12 @@ export function startLiveProjects({ project } = {}) {
       if (url.href !== location.href) history.pushState(history.state, '', url);
     }
   }
-  const onPopState = () => selectProject(new URL(location.href).searchParams.get('project'), { updateUrl: false });
+  function restoreProject(id = new URL(location.href).searchParams.get('project')) {
+    selectProject(id, {updateUrl: false});
+    const url = liveProjectUrl(location.href, LIVE_PROJECTS[selected].id);
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+  const onPopState = () => restoreProject();
   const onPageShow = event => {
     if (!event.persisted || disposed) return;
     suspendMetadata();
@@ -442,7 +448,7 @@ export function startLiveProjects({ project } = {}) {
   addEventListener('popstate', onPopState);
   addEventListener('pagehide', suspendMetadata);
   addEventListener('pageshow', onPageShow);
-  selectProject(project || new URL(location.href).searchParams.get('project'), { updateUrl: false });
+  restoreProject(project || undefined);
   refreshMetadata();
   const controller = {
     root,

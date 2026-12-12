@@ -8,6 +8,7 @@ const modified = event => event.ctrlKey || event.metaKey || event.altKey || even
 export function mountIntroProjectFan(fan, {
   link = fan?.ownerDocument?.getElementById?.('intro-live-projects'),
   window: host = fan?.ownerDocument?.defaultView,
+  initialProject, onSelect,
 } = {}) {
   if (!fan) return null;
   if (mountedFans.has(fan)) return mountedFans.get(fan);
@@ -29,6 +30,7 @@ export function mountIntroProjectFan(fan, {
   function applySelection(index) {
     if (!cards.length || index < 0 || disposed) return false;
     if (selectedIndex === index) return true;
+    const changed = selectedIndex !== -1;
     selectedIndex = index;
     let rearSlot = 0;
     for (let i = 0; i < cards.length; i++) {
@@ -42,6 +44,7 @@ export function mountIntroProjectFan(fan, {
       link.setAttribute('href', href);
       link.setAttribute('aria-label', `Explore live projects — ${selected.name}`);
     }
+    if (changed) onSelect?.(selected.id);
     return true;
   }
 
@@ -197,7 +200,8 @@ export function mountIntroProjectFan(fan, {
   listen(host, 'blur', cancelGesture);
   listen(host, 'pagehide', pageHidden);
   listen(host, 'pageshow', pageShown);
+  const shared = cards.findIndex(card => card.id === initialProject);
   const initial = cards.findIndex(card => card.node.dataset.front === 'true');
-  applySelection(initial < 0 ? 0 : initial);
+  applySelection(shared >= 0 ? shared : Math.max(0, initial));
   return api;
 }

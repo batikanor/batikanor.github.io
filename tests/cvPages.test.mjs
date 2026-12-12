@@ -185,6 +185,7 @@ async function runCvOnly(href) {
   let isOpen = false;
   vm.runInNewContext(`${source}\nstartCvOnly();`, {
     URL, cvDestinationUrl,
+    history: {replaceState(_state, _title, url) { trace.shared = new URL(url); }},
     portfolioLinks: {cvPdf: pdfUrl},
     bindCvDownload() {},
     createCvView(value) {
@@ -239,6 +240,9 @@ test('project links leave CV aliases for the map and do not race a close redirec
   for (const path of paths) {
     const cv = await runCvOnly(`https://batikanor.com${path}?utm_source=friend&view=cv&download=cv#old-anchor`);
     assert.equal(cv.trace.downloads, 1, 'explicit PDF download remains available');
+    assert.equal(cv.trace.shared.searchParams.has('download'), false);
+    assert.equal(cv.trace.shared.searchParams.get('utm_source'), 'friend');
+    assert.equal(readPortfolioRoute(cv.trace.shared).view, 'cv');
     cv.project('sui-hackathon-poland-2025');
     cv.close();
     assert.equal(cv.trace.assignments.length, 1, path);

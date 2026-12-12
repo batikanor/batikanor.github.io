@@ -34,6 +34,12 @@ export function startCvOnly() {
   });
   cv.open();
   if (route.searchParams.get('download') === 'cv') {
+    // Share the viewer after a one-shot download, so a recipient opening the
+    // address doesn't automatically start a file transfer.
+    route.searchParams.delete('download');
+    route.searchParams.set('view', 'cv');
+    route.hash = '';
+    history.replaceState(history.state, '', route);
     document.getElementById('cv-download').click();
   }
 }

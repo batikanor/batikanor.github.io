@@ -32,6 +32,7 @@ class Element {
     }
   }
   appendChild(item) { this.append(item); return item; }
+  prepend(child) {child.remove();this.children.unshift(child);child.parentElement = this;}
   replaceChildren(...items) { for (const child of this.children) child.parentElement = null; this.children = []; this.append(...items); }
   get textContent() { return this.children.map(child => child.textContent).join(''); }
   set textContent(text) { this.replaceChildren(new TextNode(text)); }

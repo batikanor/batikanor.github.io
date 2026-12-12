@@ -109,3 +109,13 @@ test('standalone CV exits and project links return to the site root without alia
   }
   assert.equal(cvDestinationUrl('https://batikanor.com/cv/?event=tesla-gigathon-2026').searchParams.get('event'),'tesla-gigathon-2026');
 });
+
+test('an achievement URL carries only its own panel and drops obsolete destinations', () => {
+  const origin = 'https://batikanor.com/';
+  const story = portfolioUrl(origin+'?project=gralobe&view=live-projects&utm_source=a#old',
+    {eventSlug:'masters-thesis', panel:'story'});
+  assert.equal(story.href, origin+'?utm_source=a&event=masters-thesis&panel=story');
+  assert.equal(portfolioUrl(story, {eventSlug:'tesla-gigathon-2026'}).href, origin+'?utm_source=a&event=tesla-gigathon-2026');
+  assert.equal(portfolioUrl(story, {view:'cv'}).href, origin+'?utm_source=a&view=cv');
+  assert.equal(cvDestinationUrl(story).href, origin+'?utm_source=a&event=masters-thesis');
+});

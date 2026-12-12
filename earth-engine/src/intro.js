@@ -1,14 +1,25 @@
 import './intro.css';
+import {portfolioUrl} from './portfolioRoute.js';
 
 const $ = id => document.getElementById(id);
 let pendingEntry = null;
 let resolveEntry = null;
 let enterBound = false;
 let entryDestination = 'map';
-function setIntroHistoryState(visible) {
+let galleryDestination = null;
+function setIntroHistoryState(visible, eventSlug) {
   const current = history.state;
   const state = current && typeof current === 'object' && !Array.isArray(current) ? {...current} : {};
-  history.replaceState({...state, earthIntroVisible: visible}, '', location.href);
+  if (visible) {
+    history.replaceState({...state, earthIntroVisible: true}, '', location.href);
+    return;
+  }
+  // Keep the landing page behind the first destination, even on a cold click
+  // before the gallery module or its first frame has arrived.
+  const slug = galleryDestination?.(eventSlug);
+  const target = slug ? {eventSlug: slug} : {view: 'world'};
+  history.pushState({...state, earthIntroVisible: false, ...(slug && {galleryRoom: true, eventSlug: slug})},
+    '', portfolioUrl(location.href, target));
 }
 
 export function introHistoryVisible() {
@@ -22,7 +33,7 @@ export function requestIntroEntry({eventSlug=null}={}) {
   enter.disabled = true;
   enter.querySelector('.intro-enter-label').textContent = 'Opening…';
   $('intro-load-status').textContent = entryDestination==='gallery'?'Opening the gallery…':'Opening the map…';
-  setIntroHistoryState(false);
+  setIntroHistoryState(false, eventSlug);
   const resolve = resolveEntry;
   resolveEntry = null;
   pendingEntry = null;
@@ -31,7 +42,8 @@ export function requestIntroEntry({eventSlug=null}={}) {
 }
 
 /** Resolve only after an explicit activation; never start the map on a timer. */
-export function waitForIntroEntry({destination='map'}={}) {
+export function waitForIntroEntry({destination='map', resolveAchievement=null}={}) {
+  galleryDestination = resolveAchievement;
   entryDestination = destination;
   const screen = $('intro-screen');
   const enter = $('intro-enter');

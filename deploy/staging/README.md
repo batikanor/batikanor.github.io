@@ -1,16 +1,20 @@
 # Batıkan portfolio staging on Hetzner
 
-## Owner hosting policy — 12 October 2026
+## Hosting policy and production exception
 
-All hosting must use Hetzner, including production, staging, previews, demos,
-public review/evidence URLs, application runtimes, databases, uploads and assets.
-Vercel hosting or managed services require direct owner approval for the exact
-project, environment and service; existing configuration is not approval.
-The scoped `AGENTS.md` preserves the full instruction. Historical GitHub Pages
-production instructions describe the existing legacy delivery and recovery
-material; future production delivery must use Hetzner. Preserve exact artifacts,
-environment differences, data and historical review links, and verify delivery
-and rollback before any migration cutover. Preserve unrelated DNS and services.
+Keep staging, previews, demos, review links, release storage, runtimes, databases,
+uploads and asset delivery on Hetzner. The 15 October 2026 exception keeps
+batikanor.com production on GitHub Pages. Publish only the exact reviewed
+staging application and media, with production origins and indexing metadata,
+after a specific production request. A staging-only experiment must stay out of
+the production archive. Production hosting and DNS changes require separate
+owner authorization.
+
+Vercel hosting and managed services, including Blob, require explicit approval
+for this project, environment and service. Existing configuration and retained
+recovery material give no such permission. Preserve release artifacts, data,
+environment differences, historical reviews, domain registration and unrelated
+DNS and services. Verify delivery and rollback before any authorized migration.
 
 ## Single-wall gallery prototype — 13 October 2026
 

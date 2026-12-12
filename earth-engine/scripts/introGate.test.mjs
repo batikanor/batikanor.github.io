@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {portfolioUrl} from '../src/portfolioRoute.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -58,11 +59,11 @@ test('cold entry cannot accept a click before its bootstrap handler is ready', a
     addEventListener:(name,handler)=>listeners.set(name,handler)};
   const nodes={'intro-enter':enter,'intro-screen':{},app:{},'intro-fallback-link':{},
     'intro-load-status':{textContent:'',classList:{remove(){}}}};
-  const history={state:null,replaceState(state){this.state=state;}};
-  const context={document:{getElementById:id=>nodes[id],documentElement:{classList:{add(){}}}},
+  const history={state:null,replaceState(state){this.state=state;},pushState(state,title,url){this.state=state;this.url=url;}};
+  const context={portfolioUrl,document:{getElementById:id=>nodes[id],documentElement:{classList:{add(){}}}},
     history,location:{href:'https://staging.batikanor.com/'},requestAnimationFrame:callback=>callback()};
   const source=readFileSync(new URL('../src/intro.js',import.meta.url),'utf8')
-    .replace(/^import '\.\/intro\.css';\s*/,'').replace(/^export /gm,'');
+    .replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
   runInNewContext(source,context);
   const entered=context.waitForIntroEntry();
   assert.equal(enter.disabled,false);
@@ -84,11 +85,11 @@ test('a map selection shares the explicit entry gate and cannot replace an alrea
     addEventListener:(name,handler)=>listeners.set(name,handler)};
   const nodes={'intro-enter':enter,'intro-screen':{},app:{},'intro-fallback-link':{},
     'intro-load-status':{textContent:'',classList:{remove(){}}}};
-  const history={state:{utm_source:'friend'},replaceState(state){this.state=state;}};
-  const context={document:{getElementById:id=>nodes[id],documentElement:{classList:{add(){}}}},
+  const history={state:{utm_source:'friend'},replaceState(state){this.state=state;},pushState(state,title,url){this.state=state;this.url=url;}};
+  const context={portfolioUrl,document:{getElementById:id=>nodes[id],documentElement:{classList:{add(){}}}},
     history,location:{href:'https://staging.batikanor.com/'},requestAnimationFrame:callback=>callback()};
   const source=readFileSync(new URL('../src/intro.js',import.meta.url),'utf8')
-    .replace(/^import '\.\/intro\.css';\s*/,'').replace(/^export /gm,'');
+    .replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
   runInNewContext(source,context);
   assert.equal(context.requestIntroEntry({eventSlug:'tesla-gigathon-2026'}),false,
     'a marker cannot activate before the introduction gate exists');

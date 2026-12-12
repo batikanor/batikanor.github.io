@@ -2,6 +2,7 @@ import achievements from './data/achievements.json';
 import {sortAchievementsNewestFirst, getChronologyState} from './chronology.js';
 import {sortAchievementsByImportance} from './achievementImportance.js';
 import {readPortfolioRoute, portfolioUrl} from './portfolioRoute.js';
+import {linkedGalleryPanel} from './galleryPanel.js';
 import {createGalleryRoomContent} from './galleryRoomContent.js';
 import {createGalleryRoomGlobe} from './galleryRoomGlobe.js';
 import {createGalleryRoomPicker} from './galleryRoomPicker.js';
@@ -134,49 +135,56 @@ export async function startGalleryMobile({deferActivation = false, onExploreRoom
       catch {flow.scrollTop = target;}
     } else flow.scrollTop = target;
   }
-  function rememberScroll() {
-    projectScrolls.set(slug, flow.scrollTop);
-    history.replaceState({...history.state, galleryRoom: true, eventSlug: slug, galleryScrollTop: flow.scrollTop,
-      galleryFocus: focusKind, galleryFocusOrigin: focusOrigin}, '', location.href);
+  function rememberScroll(url = location.href, top = flow.scrollTop) {
+    projectScrolls.set(slug, top);
+    history.replaceState({...history.state, galleryRoom: true, eventSlug: slug, galleryScrollTop: top,
+      galleryFocus: focusKind, galleryFocusOrigin: focusOrigin}, '', url);
   }
-  function restoreFocus(options) {
-    focusKind = options.history === false && options.focusKind !== 'title' && currentSurface(options.focusKind) ? options.focusKind : null;
-    focusOrigin = focusKind ? Math.max(0, Number(options.focusOrigin) || 0) : null;
-    content.setFocusedSurface?.(focusKind);
+  function panelTop(descriptor) {
+    const bounds = descriptor.element.getBoundingClientRect(), parentBounds = flow.getBoundingClientRect();
+    const headerBounds = header.getBoundingClientRect();
+    const safeTop = Math.max(headerBounds.bottom, headerBounds.top + 62) + 12;
+    return Math.max(0, flow.scrollTop + bounds.top - Math.max(parentBounds.top, safeTop));
+  }
+  function restoreReading(state) {
+    // The URL chooses the panel. Only reuse pixel positions from the matching
+    // history entry; a fresh shared link needs the current phone's layout.
+    focusKind = linkedGalleryPanel(location, history, content, slug);
+    const saved = state?.eventSlug === slug && (state.galleryFocus ?? null) === focusKind ? state : null;
+    focusOrigin = focusKind ? Math.max(0, Number(saved?.galleryFocusOrigin) || 0) : null;
+    content.setFocusedSurface?.(focusKind);refreshNavigation();
+    setScroll(saved?.galleryScrollTop ?? (focusKind ? panelTop(currentSurface()) : projectScrolls.get(slug) ?? 0));
   }
   function focusSurface(descriptor) {
     if (!active || disposed || !descriptor || descriptor.slug !== slug || descriptor.type === 'title' || descriptor.kind === 'title') return;
     if (focusKind === descriptor.kind) return;
     if (focusOrigin === null) focusOrigin = flow.scrollTop;
     focusKind = descriptor.kind;content.setFocusedSurface?.(focusKind);refreshNavigation();
-    const bounds = descriptor.element.getBoundingClientRect(), parentBounds = flow.getBoundingClientRect();
-    const headerBounds = header.getBoundingClientRect();
-    const safeTop = Math.max(headerBounds.bottom, headerBounds.top + 62) + 12;
-    setScroll(flow.scrollTop + bounds.top - Math.max(parentBounds.top, safeTop), {smooth: true});
+    const top = panelTop(descriptor);
+    setScroll(top, {smooth: true});
+    rememberScroll(portfolioUrl(location.href, {eventSlug: slug, panel: focusKind}), top);
   }
   function returnToRoom() {
     if (!active || disposed || focusKind === null) return;
     const origin = focusOrigin ?? flow.scrollTop;
     focusKind = null;focusOrigin = null;content.setFocusedSurface?.(null);refreshNavigation();setScroll(origin);
+    rememberScroll(portfolioUrl(location.href, {eventSlug: slug}));
   }
   function selectProject(nextSlug, options = {}) {
     if (!active || disposed || !bySlug.has(nextSlug)) return;
     picker.close();refreshVisualViewport();
     if (nextSlug === slug) {
       globe?.setActive(slug, {recenter: true});
-      if (options.history === false) {
-        restoreFocus(options);refreshNavigation();
-        setScroll(options.scrollTop ?? projectScrolls.get(slug) ?? 0);
-      }
+      if (options.history === false) restoreReading(options.state);
       return;
     }
     if (options.history !== false) rememberScroll();else projectScrolls.set(slug, flow.scrollTop);
     slug = nextSlug;focusKind = null;focusOrigin = null;
-    content.setActiveSlug(slug);restoreFocus(options);placeMap();
-    globe?.setActive(slug);refreshNavigation();
-    const top = options.history === false ? options.scrollTop ?? projectScrolls.get(slug) ?? 0 : 0;
-    if (options.history !== false) history.pushState({galleryRoom: true, eventSlug: slug, galleryScrollTop: top}, '', portfolioUrl(location.href, {eventSlug: slug}));
-    setScroll(top);
+    content.setActiveSlug(slug);placeMap();globe?.setActive(slug);
+    if (options.history === false) {restoreReading(options.state);return;}
+    content.setFocusedSurface?.(null);refreshNavigation();
+    history.pushState({galleryRoom: true, eventSlug: slug, galleryScrollTop: 0}, '', portfolioUrl(location.href, {eventSlug: slug}));
+    setScroll(0);
   }
   function setSortMode(mode) {
     if (!active || disposed || !['recent', 'importance'].includes(mode) || mode === sortMode) return;
@@ -214,8 +222,7 @@ export async function startGalleryMobile({deferActivation = false, onExploreRoom
   addEventListener('popstate', event => {
     if (!active || disposed) return;
     const nextSlug = readPortfolioRoute(location.href, knownSlugs).eventSlug ?? defaultOrder[0].slug;
-    selectProject(nextSlug, {history: false, scrollTop: event.state?.galleryScrollTop ?? projectScrolls.get(nextSlug) ?? 0,
-      focusKind: event.state?.galleryFocus, focusOrigin: event.state?.galleryFocusOrigin});
+    selectProject(nextSlug, {history: false, state: event.state});
   }, {signal});
   addEventListener('keydown', event => {
     if (!active || disposed || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -235,7 +242,7 @@ export async function startGalleryMobile({deferActivation = false, onExploreRoom
     if (bySlug.has(eventSlug)) {slug = eventSlug;content.setActiveSlug(slug);placeMap();}
     active = true;root.inert = false;root.classList.remove('is-preparing');
     document.documentElement.classList.remove('intro-active');if (original) original.inert = true;
-    refreshNavigation();prepareGlobe();setScroll(0);flow.focus({preventScroll: true});refreshVisualViewport();
+    restoreReading(history.state);prepareGlobe();flow.focus({preventScroll: true});refreshVisualViewport();
   }
   function ready() {
     readyFrame = 0;if (disposed) return;
@@ -257,7 +264,8 @@ export async function startGalleryMobile({deferActivation = false, onExploreRoom
       viewport: {width: innerWidth, height: innerHeight}, globe: globe?.getStats?.() ?? null, render: {calls: 0, triangles: 0}, disposed})};
   window.__galleryRoom = api;
   addEventListener('pagehide', event => {if (active && !disposed && event.persisted) rememberScroll();else if (!event.persisted) dispose();}, {signal});
-  refreshNavigation();prepareGlobe();refreshVisualViewport();readyFrame = requestAnimationFrame(ready);
+  if (active) restoreReading(history.state);else refreshNavigation();
+  prepareGlobe();refreshVisualViewport();readyFrame = requestAnimationFrame(ready);
   if (active) flow.focus({preventScroll: true});
   return api;
 }

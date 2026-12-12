@@ -11,12 +11,15 @@ export function readPortfolioRoute(href, knownSlugs = new Set()) {
   return { eventSlug, view, downloadCv: url.searchParams.get('download') === 'cv' };
 }
 
-export function portfolioUrl(href, { eventSlug, view = null } = {}) {
+export function portfolioUrl(href, { eventSlug, view = null, panel = null } = {}) {
   const url = new URL(href);
   url.pathname = '/';
   url.hash = '';
   if (eventSlug) url.searchParams.set('event', eventSlug);
   else url.searchParams.delete('event');
+  url.searchParams.delete('project');
+  if (eventSlug && panel && !view) url.searchParams.set('panel', panel);
+  else url.searchParams.delete('panel');
   if (view) url.searchParams.set('view', view);
   else url.searchParams.delete('view');
   url.searchParams.delete('download');
@@ -29,6 +32,8 @@ export function cvDestinationUrl(href, eventSlug = null) {
   const url = new URL(href);
   url.pathname = '/';
   url.searchParams.delete('view');
+  url.searchParams.delete('project');
+  url.searchParams.delete('panel');
   url.searchParams.delete('download');
   url.hash = '';
   if (eventSlug) url.searchParams.set('event', eventSlug);

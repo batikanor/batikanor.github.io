@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {portfolioUrl} from '../src/portfolioRoute.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -8,7 +9,7 @@ import {GITHUB_STARS_SNAPSHOT} from '../src/githubStarsData.js';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/intro.css', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../src/intro.js', import.meta.url), 'utf8')
-  .replace(/^import '\.\/intro\.css';\s*/, '').replace(/^export /gm, '');
+  .replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '');
 const origin = 'https://staging.batikanor.com/';
 const decode = text => text.replace(/&(?:amp|quot|lt|gt|#39);/g,
   entity => ({'&amp;': '&', '&quot;': '"', '&lt;': '<', '&gt;': '>', '&#39;': "'"})[entity]);
@@ -205,8 +206,8 @@ test('the achievement gate retains its cold-start, first-choice and re-entry lif
     assert.ok(id !== 'intro-project-fan' && id !== 'intro-live-projects', 'native project links require no entrance initializer');
     return nodes[id];
   };
-  const history = {state: {utm_source: 'friend'}, replaceState(state) {this.state = state;}};
-  const context = {document, history, location: {href: origin}, requestAnimationFrame: callback => callback()};
+  const history = {state: {utm_source: 'friend'}, replaceState(state) {this.state = state;}, pushState(state) {this.state = state;}};
+  const context = {portfolioUrl, document, history, location: {href: origin}, requestAnimationFrame: callback => callback()};
   runInNewContext(source, context, {filename: 'intro.js'});
   assert.equal(context.requestIntroEntry({eventSlug: 'tesla-gigathon-2026'}), false);
   let entry = context.waitForIntroEntry({destination: 'gallery'}), resolved = false;

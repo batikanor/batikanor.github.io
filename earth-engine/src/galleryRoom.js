@@ -4,6 +4,7 @@ import achievements from './data/achievements.json';
 import {sortAchievementsNewestFirst, getChronologyState} from './chronology.js';
 import {sortAchievementsByImportance} from './achievementImportance.js';
 import {readPortfolioRoute, portfolioUrl} from './portfolioRoute.js';
+import {linkedGalleryPanel} from './galleryPanel.js';
 import {createGalleryRoomScene} from './galleryRoomScene.js';
 import {createGalleryRoomContent} from './galleryRoomContent.js';
 import {createGalleryRoomGlobe} from './galleryRoomGlobe.js';
@@ -183,21 +184,25 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
   }
   function adoptWalkStation(nextSlug){
     if(!bySlug.has(nextSlug)||nextSlug===slug)return;
-    beginManualMovement();
+    beginManualMovement({updateUrl:false});
     slug=nextSlug;pendingSlug=null;focusKind=null;
     content.setActiveSlug(slug);content.setFocusedSurface?.(null);updateVisibleProjects();
     globe.setActive(slug);room.update?.(performance.now()/1000,0,slug);
     history.replaceState({galleryRoom:true,eventSlug:slug},'',portfolioUrl(location.href,{eventSlug:slug}));
     refreshNavigation();needsRender=true;
   }
-  function beginManualMovement(){
+  function beginManualMovement({updateUrl=true}={}){
     const cancelledSelection=pendingSlug!==null,wasFocused=focusKind!==null;
     if(teleportTimer){clearTimeout(teleportTimer);teleportTimer=null;}
     pendingSlug=null;root.classList.remove('is-teleporting');
     animation=null;focusKind=null;
     if(wasFocused)content.setFocusedSurface?.(null);
-    if(cancelledSelection)history.replaceState({galleryRoom:true,eventSlug:slug},'',portfolioUrl(location.href,{eventSlug:slug}));
+    if(updateUrl&&(cancelledSelection||wasFocused))replacePanel(null);
     if(wasFocused||cancelledSelection)refreshNavigation();
+  }
+  function replacePanel(panel){
+    const url=portfolioUrl(location.href,{eventSlug:slug,panel});
+    if(url.href!==location.href)history.replaceState({...history.state,galleryRoom:true,eventSlug:slug},'',url);
   }
   function currentStation(){return room.stations.get(slug);}
   function currentSurface(kind){return content.stationSurfaces.get(slug)?.[kind];}
@@ -272,16 +277,16 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
     ordered=mode==='importance'?sortAchievementsByImportance(defaultOrder):defaultOrder;sortMode=mode;
     room.setOrder(ordered);content.resize(viewport());
     picker.setProjects(ordered);refreshSortControls();
-    if(intended!==slug)setStation(intended);
+    if(intended!==slug)setStation(intended,linkedGalleryPanel(location,history,content,intended));
     else{
       updateVisibleProjects();room.update?.(performance.now()/1000,0,slug);
       applyPose(framePlan());refreshNavigation();
     }
     needsRender=true;
   }
-  function setStation(nextSlug){
+  function setStation(nextSlug,panel=null){
     cancelDrag();
-    slug=nextSlug;pendingSlug=null;focusKind=null;
+    slug=nextSlug;pendingSlug=null;focusKind=panel;
     clearMovementKeys();animation=null;
     content.setActiveSlug(slug);updateVisibleProjects();globe.setActive(slug);room.update?.(performance.now()/1000,0,slug);
     content.setFocusedSurface?.(focusKind);
@@ -296,28 +301,36 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
     pendingSlug=null;
     root.classList.remove('is-teleporting');
     if(options.history!==false&&nextSlug!==previousIntent)history.pushState({galleryRoom:true,eventSlug:nextSlug},'',portfolioUrl(location.href,{eventSlug:nextSlug}));
-    if(nextSlug===slug){globe.setActive(nextSlug,{recenter:true});returnToRoom();return;}
-    const update=()=>{setStation(nextSlug);root.classList.remove('is-teleporting');teleportTimer=null;};
+    const panel=options.history===false?linkedGalleryPanel(location,history,content,nextSlug):null;
+    if(nextSlug===slug){
+      globe.setActive(nextSlug,{recenter:true});
+      if(previousIntent!==slug)refreshNavigation();
+      if(panel)focusSurface(currentSurface(panel),{updateUrl:false});
+      else returnToRoom({updateUrl:options.history!==false});
+      return;
+    }
+    const update=()=>{setStation(nextSlug,panel);root.classList.remove('is-teleporting');teleportTimer=null;};
     if(reducedMotion){update();return;}
     pendingSlug=nextSlug;refreshNavigation();
     root.classList.add('is-teleporting');
     teleportTimer=setTimeout(update,155);
   }
-  function focusSurface(descriptor){
+  function focusSurface(descriptor,{updateUrl=true}={}){
     if(!active||!descriptor||descriptor.kind==='title')return;
-    if(pendingSlug!==null)beginManualMovement();
+    if(pendingSlug!==null)beginManualMovement({updateUrl:false});
     if(descriptor.slug!==slug)adoptWalkStation(descriptor.slug);
     if(descriptor.slug!==slug)return;
     if(focusKind===descriptor.kind){stage.focus({preventScroll:true});return;}
     clearMovementKeys();focusKind=descriptor.kind;animatePose(framePlan());refreshNavigation();
     content.setFocusedSurface?.(focusKind);
+    if(updateUrl)replacePanel(focusKind);
     stage.focus({preventScroll:true});
   }
-  function returnToRoom(){
+  function returnToRoom({updateUrl=true}={}){
     if(!active)return;
     cancelDrag();clearMovementKeys();
     if(focusKind===null&&pendingSlug===null&&(animation||isAtPose(framePlan(null)))){stage.focus({preventScroll:true});return;}
-    sampleAnimation(performance.now());beginManualMovement();focusKind=null;content.setFocusedSurface?.(null);
+    sampleAnimation(performance.now());beginManualMovement({updateUrl});focusKind=null;content.setFocusedSurface?.(null);
     animatePose(framePlan(null));refreshNavigation();stage.focus({preventScroll:true});
   }
   function step(direction){const target=getChronologyState(ordered,pendingSlug??slug)[direction];if(target)selectProject(target.slug);}
@@ -404,15 +417,17 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
     room.resize?.(nextViewport);content.resize?.(nextViewport);globe.resize();animation=null;applyPose(framePlan());
   }
   addEventListener('resize',resize,{signal});
-  focusKind=null;
+  focusKind=active?linkedGalleryPanel(location,history,content,slug):null;
   resize();content.setActiveSlug(slug);content.setFocusedSurface?.(focusKind);updateVisibleProjects();room.update?.(0,0,slug);refreshNavigation();refreshViewLock();refreshSortControls();
 
   function activate({eventSlug}={}){
     if(disposed||active)return;
     // The introduction can choose a project after this inert room was prepared.
     // Fit that station before exposing the room, without a default-project flash.
-    if(bySlug.has(eventSlug))setStation(eventSlug);
     active=true;root.inert=false;root.classList.remove('is-preparing');
+    const destination=bySlug.has(eventSlug)?eventSlug:slug;
+    const panel=linkedGalleryPanel(location,history,content,destination);
+    if(bySlug.has(eventSlug)||panel)setStation(destination,panel);
     if(original)original.inert=true;
     clearMovementKeys();lastTime=0;resize();needsRender=true;
     if(!raf&&!document.hidden)raf=requestAnimationFrame(render);

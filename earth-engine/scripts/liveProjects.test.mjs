@@ -125,7 +125,7 @@ function fixture(project = null, { hasResizeObserver = true } = {}) {
     observe(target) { this.target = target; this.callback(); }
     disconnect() { this.disconnected = true; }
   };
-  context.history = { state: null, pushState(_state, _title, url) { context.location.href = url.href; pushes.push(url.href); } };
+  context.history = { state: null, replaceState(_state, _title, url) { context.location.href = url.href; }, pushState(_state, _title, url) { context.location.href = url.href; pushes.push(url.href); } };
   new vm.Script(brandRuntime).runInContext(context);
   new vm.Script(runtime).runInContext(context);
   const controller = context.startLiveProjects();
@@ -824,4 +824,14 @@ test('changing cards unloads the old website before relocating the preview conta
     assert.equal(f.one('live-projects-preview').parent, f.all('live-projects-window-body')[liveProjectIndex(project)]);
   }
   f.controller.dispose();
+});
+
+test('generic and obsolete project links name the actual first project without pushing a second entry', () => {
+  for (const id of [null, 'retired']) {
+    const f = fixture(id);
+    assert.equal(f.context.location.href, 'https://staging.batikanor.com/?view=live-projects&project=maptheory');
+    f.controller.selectProject('maptheory');
+    assert.equal(f.pushes.length, 0);
+    f.controller.dispose();
+  }
 });

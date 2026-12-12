@@ -26,14 +26,20 @@ class Element {
     };
   }
   append(...items) { for (const item of items) { const child = typeof item === 'string' ? new TextNode(item) : item; child.remove?.(); if (child.parentElement) child.parentElement.children = child.parentElement.children.filter(item => item !== child); this.children.push(child); child.parentElement = this; } }
+  prepend(child) {child.remove();this.children.unshift(child);child.parentElement = this;}
   replaceChildren(...items) { this.children.forEach(item => { item.parentElement = null; }); this.children = []; this.append(...items); }
   get textContent() { return this.children.map(child => child.textContent).join(''); }
   set textContent(text) { this.replaceChildren(new TextNode(String(text))); }
   setAttribute(key, value) { this.attributes.set(key, String(value)); }
   getAttribute(key) { return this.attributes.get(key) ?? null; }
-  removeAttribute(key) { this.attributes.delete(key); }
+  removeAttribute(key) {
+    if (this.tagName === 'IFRAME' && key === 'src') assert.equal(this.parentElement, null, 'detached iframe cleanup leaves browser history intact');
+    this.attributes.delete(key);
+  }
   hasAttribute(key) { return this.attributes.has(key); }
-  set src(value) { this.srcWrites=(this.srcWrites||0)+1;this.setAttribute('src', value); }
+  set src(value) {
+    if (this.tagName === 'IFRAME') assert.equal(this.parentElement, null, 'detached iframe loading leaves browser history intact');
+    this.srcWrites=(this.srcWrites||0)+1;this.setAttribute('src', value); }
   get src() { return this.getAttribute('src') || ''; }
   addEventListener(name, fn) { if (!this.listeners.has(name)) this.listeners.set(name, []); this.listeners.get(name).push(fn); }
   dispatch(name, event = {}) { for (const fn of this.listeners.get(name) || []) fn({target: this, ...event}); }

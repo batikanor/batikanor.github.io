@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {sortAchievementsNewestFirst} from '../src/chronology.js';
 import {shouldShowIntro} from '../src/introGate.js';
 import {readPortfolioRoute,portfolioUrl} from '../src/portfolioRoute.js';
 import {mountIntroProjectFan} from '../src/introProjectFan.js';
@@ -11,7 +12,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const classifier=/<script>\s*([\s\S]*?)<\/script>/.exec(html)?.[1];
 assert.ok(classifier,'the entry classifier is the first inline head script');
 const intro=readFileSync(new URL('../src/intro.js',import.meta.url),'utf8')
-  .replace(/^import '\.\/intro\.css';\s*/,'').replace(/^export /gm,'');
+  .replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
 // Execute the shipped start(), including its top-level failure handler. Only
 // module loading is injected; the entry, preparation and readiness logic is real.
 const bootstrap=readFileSync(new URL('../src/bootstrap.js',import.meta.url),'utf8')
@@ -53,7 +54,7 @@ function fixture({href='https://staging.batikanor.com/',experience='gallery',web
   const classList=classes(),documentElement={dataset:{portfolioExperience:experience},classList};
   const location={href,replace(value){calls.replaced.push(String(value));this.href=String(value);}};
   Object.defineProperty(location,'search',{get(){return new URL(this.href).search;}});
-  const history={state:null,replaceState(state,_title,url){this.state=state;if(url)location.href=String(url);}};
+  const history={state:null,pushes:[],pushState(state,title,url){this.pushes.push(String(url));this.replaceState(state,title,url);},replaceState(state,_title,url){this.state=state;if(url)location.href=String(url);}};
   const addEventListener=(name,handler,options={})=>{
     if(!listeners.has(name))listeners.set(name,[]);listeners.get(name).push({handler,once:!!options.once});
   };
@@ -69,7 +70,7 @@ function fixture({href='https://staging.batikanor.com/',experience='gallery',web
     calls.activateSelection.push(options.eventSlug??null);
     this.root.inert=false;
   },dispose(){calls.disposed++;nodes.app.inert=false;}};
-  const context=vm.createContext({URL,URLSearchParams,shouldShowIntro,readPortfolioRoute,portfolioUrl,mountIntroProjectFan,achievements,location,history,
+  const context=vm.createContext({URL,URLSearchParams,sortAchievementsNewestFirst,shouldShowIntro,readPortfolioRoute,portfolioUrl,mountIntroProjectFan,achievements,location,history,
     console:{error(...items){calls.errors.push(items);}},
     document:{documentElement,getElementById:id=>nodes[id],createElement(tag){
       assert.equal(tag,'canvas');return{getContext(name){assert.equal(name,'webgl2');calls.gpuContexts++;
@@ -455,4 +456,28 @@ test('classic Earth entry keeps its original Enter/frame ordering and direct pro
   }
   const deep=fixture({experience:'earth',href:'https://batikanor.com/?event=tesla-gigathon-2026'});await settle();
   assert.deepEqual(deep.calls.imports,['./main.js']);assert.equal(deep.calls.wait.length,0);assert.equal(deep.done,true);
+});
+
+test('ordinary Enter immediately creates one link to the current newest achievement, even before a paint', async () => {
+  const f = fixture({href:'https://batikanor.com/?utm_source=friend&project=gralobe', readyOnImport:true});
+  await f.enter();
+  const first = sortAchievementsNewestFirst(achievements)[0].slug;
+  assert.equal(f.location.href, 'https://batikanor.com/?utm_source=friend&event=' + first);
+  assert.equal(f.history.state.eventSlug, first);
+  await f.paint();await f.enter();
+  assert.deepEqual(f.history.pushes, [f.location.href]);
+  assert.equal(f.calls.activate.length, 1);
+});
+
+test('direct gallery aliases name the selected wall without adding Back entries', async () => {
+  const first = sortAchievementsNewestFirst(achievements)[0].slug;
+  for (const [path, slug] of [['?view=world',first], ['?event=unknown',first], ['#masters-thesis','masters-thesis'], ['?panel=story#masters-thesis','masters-thesis']]) {
+    const f = fixture({href:'https://batikanor.com/' + path});
+    await settle();
+    assert.equal(f.location.href, 'https://batikanor.com/?event=' + slug);
+    assert.deepEqual(f.history.pushes, []);
+  }
+  const classic = fixture({href:'https://batikanor.com/?experience=earth'});
+  await classic.paint();await classic.enter();await classic.ready('earth-ready');
+  assert.equal(classic.location.href, 'https://batikanor.com/?experience=earth&view=world');
 });

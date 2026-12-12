@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {sortAchievementsNewestFirst, getChronologyState} from '../src/chronology.js';
 import {portfolioUrl} from '../src/portfolioRoute.js';
+import {linkedGalleryPanel} from '../src/galleryPanel.js';
 import {createRoomJumpState} from '../src/galleryRoomJump.js';
 
 // These are the actual integrated functions, extracted before DOM/Three startup.
@@ -13,7 +14,7 @@ const source = await readFile(roomUrl, 'utf8');
 const ordered = sortAchievementsNewestFirst(JSON.parse(await readFile(
   new URL('../src/data/achievements.json', import.meta.url), 'utf8')));
 const names = ['clearMovementKeys', 'resetJump', 'updateVisibleProjects', 'adoptWalkStation', 'beginManualMovement',
-  'currentSurface', 'refreshNavigation', 'setStation', 'selectProject', 'focusSurface', 'returnToRoom', 'step'];
+  'replacePanel', 'currentSurface', 'refreshNavigation', 'setStation', 'selectProject', 'focusSurface', 'returnToRoom', 'step'];
 const functions = names.map(name => {
   const start = source.indexOf(`  function ${name}(`);
   assert.ok(start >= 0, `${name} exists in current integration source`);
@@ -27,7 +28,7 @@ function fixture(index = 0) {
   const scheduled = new Map(), pushed = [], replaced = [], globeSelections = [], posePlans = [], classes = new Set();
   let sequence = 0;
   const context = vm.createContext({
-    ordered, getChronologyState, portfolioUrl, createRoomJumpState,
+    ordered, getChronologyState, portfolioUrl, linkedGalleryPanel, createRoomJumpState,
     bySlug: new Map(ordered.map(project => [project.slug, project])),
     slug: ordered[index].slug, pendingSlug: null, focusKind: null,
     teleportTimer: null, active: true, viewLocked: true, disposed: false, reducedMotion: false,

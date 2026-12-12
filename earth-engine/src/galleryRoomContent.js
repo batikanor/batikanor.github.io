@@ -215,7 +215,11 @@ function makePreview(media, project, options, photo = null) {
       connected = true;
       imageFallbackAttempted = false;
       status.textContent = spec.kind === 'iframe' ? `Opening ${spec.provider} preview…` : spec.kind === 'image' ? 'Loading original photo…' : 'Loading original video…';
+      // Navigate only a detached frame. A src assignment on a live frame
+      // can insert extra steps into the parent page's Back/Forward history.
+      if (spec.kind === 'iframe') preview.remove();
       preview.src = spec.url;
+      if (spec.kind === 'iframe') stage.prepend(preview);
       if (spec.kind === 'iframe' && options.presentation !== 'flow') timeout = setTimeout(() => {
         if (connected) status.textContent = 'The provider may be slow or may block embedding. Open the original below.';
       }, 12000);
@@ -227,9 +231,10 @@ function makePreview(media, project, options, photo = null) {
       clearTimeout(timeout);
       if (!preview) return;
       if (spec.kind === 'video') preview.pause();
-      // Navigating a cross-origin frame to blank stops its native player too.
-      if (spec.kind === 'iframe' && preview.hasAttribute('src')) preview.src = 'about:blank';
+      // Removing an iframe stops playback without navigating to about:blank.
+      if (spec.kind === 'iframe') preview.remove();
       preview.removeAttribute('src');
+      if (spec.kind === 'iframe') stage.prepend(preview);
       if (spec.kind === 'video') preview.load();
       status.textContent = '';
     }

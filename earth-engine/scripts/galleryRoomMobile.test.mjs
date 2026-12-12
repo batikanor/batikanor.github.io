@@ -6,6 +6,7 @@ import {createGalleryRoomPicker} from '../src/galleryRoomPicker.js';
 import {sortAchievementsNewestFirst, getChronologyState} from '../src/chronology.js';
 import {sortAchievementsByImportance} from '../src/achievementImportance.js';
 import {readPortfolioRoute, portfolioUrl} from '../src/portfolioRoute.js';
+import {linkedGalleryPanel} from '../src/galleryPanel.js';
 
 const projects = JSON.parse(await readFile(new URL('../src/data/achievements.json', import.meta.url), 'utf8'));
 const recent = sortAchievementsNewestFirst(projects);
@@ -108,7 +109,7 @@ function fixture({href = 'https://staging.batikanor.com/', reducedMotion = false
     disconnect() {this.disconnected = true;}
   }
   const context = vm.createContext({
-    achievements: projects, sortAchievementsNewestFirst, getChronologyState, sortAchievementsByImportance, readPortfolioRoute, portfolioUrl,
+    achievements: projects, sortAchievementsNewestFirst, getChronologyState, sortAchievementsByImportance, readPortfolioRoute, portfolioUrl, linkedGalleryPanel,
     document, window, Element, AbortController, Event, IntersectionObserver, MutationObserver, innerWidth: 390, innerHeight: 844,
     location: {href}, matchMedia: () => reduced, console: {error: (...values) => errors.push(values)},
     addEventListener: (...args) => window.addEventListener(...args), dispatchEvent: event => {events.push(event.type);window.dispatch(event.type);},
@@ -117,10 +118,10 @@ function fixture({href = 'https://staging.batikanor.com/', reducedMotion = false
     bindAchievementSummaryDownload() {},
     createGalleryRoomContent: options => {
       const {container, stations, onFocusSurface, onReturnToRoom} = options;
-      const descriptors = new Map(stations.map(station => [station.slug, Object.fromEntries(['title', 'story', 'media-1', 'references'].map((kind, index) => {
+      const descriptors = new Map(stations.map(station => [station.slug, Object.fromEntries(['title', 'story', 'media', 'references'].map((kind, index) => {
         const element = new Element(kind === 'title' ? 'header' : 'article');element.dataset.gallerySurface = kind;element.offset = 92 + index * 420;
         element.dataset.gallerySlug = station.slug;
-        return [kind, {slug: station.slug, kind, type: kind === 'media-1' ? 'media' : kind, element}];
+        return [kind, {slug: station.slug, kind, type: kind, element}];
       }))]));
       content = {options, stationSurfaces: descriptors, flow: container.parentElement, activeSlug: options.activeSlug,
         setActiveSlug(slug) {this.activeSlug = slug;container.replaceChildren(...Object.values(descriptors.get(slug)).map(item => item.element));},
@@ -194,7 +195,7 @@ test('all mobile project walls keep the same map below the title through navigat
     const mount = f.one('gallery-room-globe-mount');
     const assertPlacement = () => {
       const surfaces = f.content.stationSurfaces.get(api.getStats().activeSlug);
-      assert.deepEqual(host.children, [surfaces.title.element, dock, surfaces.story.element, surfaces['media-1'].element, surfaces.references.element]);
+      assert.deepEqual(host.children, [surfaces.title.element, dock, surfaces.story.element, surfaces['media'].element, surfaces.references.element]);
       assert.equal(api.flow.children.length, 1, 'the map has no separate trailing sibling');
       assert.equal(f.all('gallery-room-mobile-map').length, 1);assert.equal(f.all('gallery-room-globe-mount').length, 1);
       assert.equal(f.one('gallery-room-mobile-map'), dock);assert.equal(f.one('gallery-room-globe-mount'), mount);
@@ -225,7 +226,7 @@ test('focus scrolls a full-width card below the header and return restores the f
     assert.equal(f.one('gallery-room-return').hidden, false);
     const count = api.flow.scrollCalls.length;f.content.approach('story');
     assert.equal(api.flow.scrollCalls.length, count, 'a second click never restarts the same focus');
-    api.flow.scrollTop = 454;f.content.approach('media-1');assert.equal(api.getStats().focusOrigin, 185);
+    api.flow.scrollTop = 454;f.content.approach('media');assert.equal(api.getStats().focusOrigin, 185);
     assert.equal(api.flow.scrollTop, 839);f.window.dispatch('resize');f.window.visualViewport.dispatch('resize');
     assert.equal(api.flow.scrollTop, 839, 'browser chrome/orientation does not refit a camera or reset reading');
     f.one('gallery-room-return').dispatch('click');assert.equal(api.flow.scrollTop, 185);assert.equal(api.getStats().focusKind, null);
@@ -248,12 +249,56 @@ test('reduced motion focus is immediate and Escape restores reading without inte
 test('Back restores an approached media card and its original Return position before reading continues', async () => {
   const f = fixture(), api = await f.context.startGalleryMobile();
   try {
-    api.flow.scrollTop = 164;f.content.approach('media-1');api.flow.scrollTop = 871;
+    api.flow.scrollTop = 164;f.content.approach('media');api.flow.scrollTop = 871;
     api.selectProject(recent[2].slug);const prior = f.replaces.at(-1);
-    assert.equal(prior.state.galleryFocus, 'media-1');assert.equal(prior.state.galleryFocusOrigin, 164);
+    assert.equal(prior.state.galleryFocus, 'media');assert.equal(prior.state.galleryFocusOrigin, 164);
     f.pop(prior.href, prior.state);
-    assert.equal(api.getStats().focusKind, 'media-1');assert.equal(api.flow.scrollTop, 871);
-    assert.equal(f.content.focusKind, 'media-1');api.returnToRoom();assert.equal(api.flow.scrollTop, 164);
+    assert.equal(api.getStats().focusKind, 'media');assert.equal(api.flow.scrollTop, 871);
+    assert.equal(f.content.focusKind, 'media');api.returnToRoom();assert.equal(api.flow.scrollTop, 164);
+  } finally {api.dispose();}
+});
+
+test('a shared panel uses its measured mobile position without saved history and Return removes only the panel', async () => {
+  const slug = recent[1].slug, base = `https://staging.batikanor.com/?source=test&event=${slug}`;
+  const f = fixture({href: base + '&panel=media'}), api = await f.context.startGalleryMobile();
+  try {
+    assert.equal(api.getStats().activeSlug, slug);assert.equal(api.getStats().focusKind, 'media');
+    assert.equal(api.flow.scrollTop, 839);assert.equal(api.flow.scrollCalls.at(-1).behavior, 'instant');
+    assert.equal(api.getStats().focusOrigin, 0);assert.equal(f.replaces.length, 0);
+    api.returnToRoom();assert.equal(f.context.location.href, base);assert.equal(api.flow.scrollTop, 0);
+    api.flow.scrollTop = 73;f.content.approach('references');f.content.approach('references');
+    assert.equal(f.context.location.href, base + '&panel=references');
+    assert.equal(f.replaces.length, 2, 'repeat clicks do not rewrite history');
+    assert.equal(f.replaces.at(-1).state.galleryFocusOrigin, 73);
+    const saved = f.replaces.at(-1);
+    api.selectProject(recent[2].slug);
+    assert.equal(api.getStats().focusKind, null);assert.equal(new URL(f.context.location.href).searchParams.has('panel'), false);
+    f.pop(saved.href, saved.state);
+    assert.equal(api.getStats().focusKind, 'references');assert.equal(api.flow.scrollTop, 1259);
+    api.returnToRoom();assert.equal(api.flow.scrollTop, 73);assert.equal(f.context.location.href, base);
+    assert.equal(f.pushes.length, 1);
+  } finally {api.dispose();}
+});
+
+test('the mobile URL wins over stale history, invalid panels leave the current achievement in view', async () => {
+  const slug = recent[3].slug, url = `https://staging.batikanor.com/?event=${slug}`;
+  const f = fixture(), api = await f.context.startGalleryMobile({deferActivation: true});
+  try {
+    f.context.location.href = url + '&panel=story';
+    api.activate({eventSlug: slug});
+    assert.equal(api.getStats().focusKind, 'story');assert.equal(api.flow.scrollTop, 419);
+    const stale = {eventSlug: slug, galleryScrollTop: 2000, galleryFocus: 'story', galleryFocusOrigin: 100};
+    f.pop(url + '&panel=media', stale);
+    assert.equal(api.getStats().focusKind, 'media');assert.equal(api.flow.scrollTop, 839);
+    assert.equal(api.getStats().focusOrigin, 0);
+    for (const panel of ['title', 'constructor', '__proto__', 'media-2']) {
+      f.pop(url + '&panel=' + panel, stale);
+      assert.equal(api.getStats().focusKind, null);assert.equal(api.getStats().activeSlug, slug);
+      assert.equal(f.context.location.href, url);
+    }
+    const replaced = f.replaces.length;
+    f.pop('https://staging.batikanor.com/', null);
+    assert.equal(f.replaces.length, replaced);assert.equal(f.pushes.length, 0);
   } finally {api.dispose();}
 });
 

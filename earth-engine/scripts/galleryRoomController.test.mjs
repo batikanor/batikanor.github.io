@@ -11,6 +11,7 @@ import {createRoomJumpState,stepRoomJump} from '../src/galleryRoomJump.js';
 import {sortAchievementsNewestFirst,getChronologyState} from '../src/chronology.js';
 import {sortAchievementsByImportance} from '../src/achievementImportance.js';
 import {readPortfolioRoute,portfolioUrl} from '../src/portfolioRoute.js';
+import {linkedGalleryPanel} from '../src/galleryPanel.js';
 import {bindAchievementSummaryDownload} from '../src/achievementSummaryDownload.js';
 
 // Exercise the shipped pointer handlers and render loop with real camera,
@@ -165,7 +166,7 @@ function startupFixture({reducedMotion=true,coarse=false,loadSummaryExporter,loa
   const window=new Target(),reducedQuery=new Target();reducedQuery.matches=reducedMotion;document.defaultView=window;
   const context=vm.createContext({
     THREE:{...THREE,WebGLRenderer:Renderer},CSS3DRenderer:CssRenderer,achievements:projects,
-    sortAchievementsNewestFirst,sortAchievementsByImportance,getChronologyState,readPortfolioRoute,portfolioUrl,createGalleryRoomScene,
+    sortAchievementsNewestFirst,sortAchievementsByImportance,getChronologyState,readPortfolioRoute,portfolioUrl,linkedGalleryPanel,createGalleryRoomScene,
     overviewCameraPlan,surfaceCameraPlan,roomCameraFov,roomWalkingVector,roomTransitionDuration,
     renderGalleryRoomDom,createRoomJumpState,stepRoomJump,document,window,Element,AbortController,Event,
     bindAchievementSummaryDownload:(button,options)=>bindAchievementSummaryDownload(button,{...options,...(loadSummaryExporter?{loadExporter:loadSummaryExporter}:{})}),
@@ -181,7 +182,7 @@ function startupFixture({reducedMotion=true,coarse=false,loadSummaryExporter,loa
         resize(viewport){resizes.push({...viewport});sync();},dispose(){},
         approach(kind){onFocusSurface(this.stationSurfaces.get(this.activeSlug)?.[kind]);},returnToRoom:onReturnToRoom};
       const sync=()=>{content.stationSurfaces=new Map([...stations].map(([slug,item])=>[slug,Object.fromEntries(
-        Object.entries(item.surfaces).map(([kind,pose])=>[kind,{...pose,slug,kind}]))]));};
+        Object.entries(item.surfaces).map(([kind,pose])=>[kind,{...pose,slug,kind,type:pose.kind}]))]));};
       sync();return content;
     },
     createGalleryRoomGlobe:()=>({setActive(slug){globeSelections.push(slug);},resize(){},dispose(){},
@@ -206,7 +207,7 @@ function startupFixture({reducedMotion=true,coarse=false,loadSummaryExporter,loa
       }
       return window.dispatch('keydown',event);
     },
-    popstate(slug){context.location.href=portfolioUrl(context.location.href,{eventSlug:slug}).href;window.dispatch('popstate');}};
+    popstate(slug,panel){context.location.href=portfolioUrl(context.location.href,{eventSlug:slug,panel}).href;window.dispatch('popstate');}};
 }
 
 test('a deferred gallery prepares useful frames without consuming intro keys, pointers, history or focus',async()=>{
@@ -326,6 +327,67 @@ test('default startup keeps deep links immediately active',async()=>{
     assert.equal(api.root.classList.contains('is-preparing'),false);assert.equal(f.document.documentElement.classList.contains('intro-active'),false);
     f.document.getElementById('gallery-room-stage').focus();
     assert.equal(f.key('ArrowRight').prevented,true);assert.notEqual(api.getStats().activeSlug,slug);
+  }finally{api.dispose();}
+});
+
+test('a shared secondary screen opens at its exact camera pose and zoom changes replace only the current address',async()=>{
+  const f=startupFixture({reducedMotion:false}), slug=station.slug;
+  f.context.location.href=`https://staging.batikanor.com/?source=test&event=${slug}&panel=media-2`;
+  const api=await f.context.startGalleryRoom({spatial:true});
+  try{
+    const state=api.getStats(), screen=api.content.stationSurfaces.get(slug)['media-2'];
+    assert.equal(state.focusKind,'media-2');assert.equal(api.content.focusedSurface,'media-2');
+    assert.equal(state.transitioning,false);assert.equal(api.root.dataset.focusType,'media');
+    assert.deepEqual(state.camera,surfaceCameraPlan(screen,state.viewport,api.camera.fov).position);
+    assert.deepEqual(f.replaced,[]);
+    api.content.approach('story');api.content.approach('story');
+    assert.equal(new URL(f.context.location.href).searchParams.get('panel'),'story');
+    assert.deepEqual(f.replaced,[slug]);
+    api.content.returnToRoom();
+    assert.equal(f.context.location.href,`https://staging.batikanor.com/?source=test&event=${slug}`);
+    api.content.approach('media');api.setViewLocked(false);f.key('w');
+    assert.equal(api.getStats().focusKind,null);assert.equal(new URL(f.context.location.href).searchParams.has('panel'),false);
+    assert.deepEqual(f.pushed,[]);assert.deepEqual(f.replaced,[slug,slug,slug,slug]);
+  }finally{api.dispose();}
+});
+
+test('panel history survives rapid Back and Forward, including a sort before the delayed project switch',async()=>{
+  const f=startupFixture({reducedMotion:false}),api=await f.context.startGalleryRoom({spatial:true});
+  try{
+    const first=api.getStats().activeSlug;
+    api.content.approach('story');
+    f.document.getElementById('gallery-next').dispatch('click');
+    const second=api.getStats().pendingSlug;
+    assert.ok(second);assert.equal(new URL(f.context.location.href).searchParams.has('panel'),false);
+    f.popstate(first,'story');
+    assert.equal(f.timers.size,0);assert.equal(api.getStats().focusKind,'story');
+    assert.equal(f.picker.activeSlug,first,'Back cancels the pending chronology label even if the same panel is already visible');
+    f.popstate(second,'media');
+    assert.equal(f.timers.size,1);assert.equal(api.getStats().pendingSlug,second);
+    f.picker.changeSort('importance');
+    assert.equal(f.timers.size,0);assert.equal(api.getStats().activeSlug,second);
+    assert.equal(api.getStats().focusKind,'media');assert.equal(api.content.focusedSurface,'media');
+    f.popstate(first,'story');const callbacks=[...f.timers.values()];f.timers.clear();callbacks.forEach(callback=>callback());
+    assert.equal(api.getStats().activeSlug,first);assert.equal(api.getStats().focusKind,'story');
+    f.popstate(first);assert.equal(api.getStats().focusKind,null);
+    f.popstate(first,'story');f.popstate(null);
+    assert.equal(f.context.location.href,'https://staging.batikanor.com/','Back to the entrance leaves the bare URL untouched');
+    assert.deepEqual(f.pushed,[second]);assert.deepEqual(f.replaced,[first]);
+  }finally{api.dispose();}
+});
+
+test('invalid panel addresses, title boards and inherited properties restore a clean achievement overview',async()=>{
+  const f=startupFixture(),slug=station.slug;
+  f.context.location.href=`https://staging.batikanor.com/?event=${slug}&panel=constructor`;
+  const api=await f.context.startGalleryRoom({spatial:true});
+  try{
+    assert.equal(api.getStats().focusKind,null);assert.equal(new URL(f.context.location.href).searchParams.has('panel'),false);
+    for(const panel of ['__proto__','toString','title','media-999','not-a-board']){
+      f.popstate(slug,panel);
+      assert.equal(api.getStats().activeSlug,slug);assert.equal(api.getStats().focusKind,null);
+      assert.equal(new URL(f.context.location.href).searchParams.has('panel'),false);
+    }
+    assert.deepEqual(f.pushed,[]);
   }finally{api.dispose();}
 });
 
@@ -777,7 +839,7 @@ test('phone browser-height changes preserve the chosen reading board and refit e
       assert.equal(api.getStats().transitioning,false,'a resize cannot leave a stale in-progress button animation');
       assert.equal(api.camera.aspect,width/height);
     }
-    assert.deepEqual(f.pushed,[]);assert.deepEqual(f.replaced,[],'browser chrome changes do not change project history');
+    assert.deepEqual(f.pushed,[]);assert.deepEqual(f.replaced,[chosen],'only the initial zoom updates the URL, never browser chrome changes');
   }finally{api.dispose();}
 });
 
@@ -884,8 +946,9 @@ test('importance order preserves the current focused achievement and synchronize
   try{
     assert.equal(api.getStats().sortMode,'recent');
     assert.deepEqual([...api.getStats().projectOrder],recent.map(project=>project.slug));
-    const station=api.room.stations.get(chosen),href=f.context.location.href,globeCount=f.globeSelections.length;
+    const station=api.room.stations.get(chosen),globeCount=f.globeSelections.length;
     api.content.approach('story');f.picker.element.focus();
+    const href=f.context.location.href;
     f.picker.changeSort('importance');
     const index=important.findIndex(project=>project.slug===chosen),neighbors=important.slice(Math.max(0,index-1),index+2).map(project=>project.slug);
     assert.equal(api.getStats().activeSlug,chosen);assert.equal(api.getStats().sortMode,'importance');
@@ -897,7 +960,7 @@ test('importance order preserves the current focused achievement and synchronize
     assert.deepEqual([...api.room.stations.keys()],important.map(project=>project.slug));
     assert.deepEqual([...api.content.visibleSlugs],neighbors);assert.deepEqual(api.room.visibleSlugs,neighbors);
     assert.equal(api.content.stationSurfaces.get(chosen).story.position[0],station.surfaces.story.position[0]);
-    assert.equal(f.context.location.href,href);assert.deepEqual(f.pushed,[]);assert.deepEqual(f.replaced,[]);
+    assert.equal(f.context.location.href,href);assert.deepEqual(f.pushed,[]);assert.deepEqual(f.replaced,[chosen]);
     assert.equal(f.globeSelections.length,globeCount);assert.equal(f.document.activeElement,f.picker.element,'sorting does not steal native control focus');
     const expected=surfaceCameraPlan(api.content.stationSurfaces.get(chosen).story,api.getStats().viewport,api.camera.fov);
     for(let axis=0;axis<3;axis++)assert.ok(Math.abs(api.camera.position.toArray()[axis]-expected.position[axis])<1e-8);
