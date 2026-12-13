@@ -299,3 +299,38 @@ test('a shared homepage card starts in front and only a changed selection update
   assert.deepEqual(changes, ['cottbus']);
   api.dispose();
 });
+
+test('the mobile list exposes one project link and keeps keyboard focus on the newly selected row', () => {
+  const f = fixture();
+  f.document.documentElement = {dataset: {cards: 'rows'}};
+  let onLayout, disconnected = false;
+  f.host.MutationObserver = class {
+    constructor(callback) { onLayout = callback; }
+    observe(target, options) {
+      assert.equal(target, f.document.documentElement);
+      assert.deepEqual(options.attributeFilter, ['data-cards']);
+    }
+    disconnect() { disconnected = true; }
+  };
+  const api = f.mount();
+  const links = () => f.cards.filter(c => !c.logo.inert).map(c => c.project.id);
+  assert.deepEqual(links(), ['maptheory']);
+  f.cards[1].surface.dispatch('click', {detail: 0});
+  assert.equal(f.document.activeElement, f.cards[1].logo);
+  assert.deepEqual(links(), ['space-cottbus']);
+  assert.ok(f.cards[1].logo.dispatch('keydown', {key: 'ArrowDown'}).defaultPrevented);
+  selected(f, api, 'cottbus');
+  assert.equal(f.document.activeElement, f.cards[2].logo);
+  assert.deepEqual(links(), ['cottbus']);
+  assert.ok(f.cards[2].logo.dispatch('keydown', {key: 'ArrowUp'}).defaultPrevented);
+  selected(f, api, 'space-cottbus');
+  delete f.document.documentElement.dataset.cards;
+  onLayout();
+  assert.equal(links().length, 4);
+  assert.equal(f.cards[1].logo.dispatch('keydown', {key:'ArrowDown'}).defaultPrevented, false);
+  f.document.documentElement.dataset.cards = 'rows';
+  onLayout();
+  assert.deepEqual(links(), ['space-cottbus']);
+  api.dispose();
+  assert.ok(disconnected);
+});

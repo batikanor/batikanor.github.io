@@ -69,12 +69,20 @@ test('References metrics stay tied to the exact body-font artifacts instead of s
   const theme=await readFile(new URL('../src/portfolioTheme.css',import.meta.url),'utf8');
   assert.ok(theme.includes(`--portfolio-font-body: '${GALLERY_REFERENCE_FONT_METRICS.family}'`),
     'a body-font family change requires regenerating the References metrics');
-  assert.equal(GALLERY_REFERENCE_FONT_METRICS.weight,400);
+  assert.equal(GALLERY_REFERENCE_FONT_METRICS.weight,500);
+  assert.ok(theme.includes(`--portfolio-weight-regular: ${GALLERY_REFERENCE_FONT_METRICS.weight};`));
   for(const[file,expected]of Object.entries(GALLERY_REFERENCE_FONT_METRICS.files)){
     const bytes=await readFile(new URL(`../public/fonts/${file}`,import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'),expected,
       `${file} changed; regenerate the native-font metrics before publishing`);
   }
+});
+
+test('References use the current 500-weight advances when the arrow just fits',()=>{
+  // The text, arrow, their rounding reserves and 22px edge space need 85.728px.
+  const link=[{label:'aaaaaa'}];
+  assert.deepEqual(galleryReferencesMetrics(link,85.5).lineCounts,[2]);
+  assert.deepEqual(galleryReferencesMetrics(link,86).lineCounts,[1]);
 });
 
 test('DM Sans References reflow grows formerly underestimated desktop cards without truncating a label',()=>{

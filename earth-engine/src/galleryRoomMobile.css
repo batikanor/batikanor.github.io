@@ -3,15 +3,21 @@
   background: radial-gradient(ellipse at 80% 0%, #65707040, transparent 55%),
     linear-gradient(165deg, #424b4b, var(--portfolio-bg-raised) 70%);
 }
+/* Keep the scrolling map and its controls below the fixed navigation. */
 .gallery-room-mobile-flow {
   position: absolute;
+  isolation: isolate;
+  --reader-top: calc(92px + env(safe-area-inset-top));
+  --reader-fade: linear-gradient(transparent calc(var(--reader-top) - 16px), #000 var(--reader-top));
+  -webkit-mask-image: var(--reader-fade);
+  mask-image: var(--reader-fade);
   inset: 0;
   overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   touch-action: pan-y pinch-zoom;
-  padding: calc(92px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  scroll-padding-top: calc(92px + env(safe-area-inset-top));
+  padding: var(--reader-top) max(16px, env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  scroll-padding-top: var(--reader-top);
   scrollbar-width: thin;
   scrollbar-color: #acb4b666 transparent;
   -webkit-overflow-scrolling: touch;
@@ -74,7 +80,7 @@
 .gallery-room-mobile .gallery-room-screen-actions > a { margin-left: auto; font-size: 11px; line-height: 1.35; }
 .gallery-room-mobile .gallery-room-media { border-width: .5px; }
 .gallery-room-mobile .gallery-room-screen-header { padding: 11px 13px; }
-.gallery-room-mobile .gallery-room-screen-caption { max-height: none; overflow: visible; font-size: 12.5px; line-height: 1.4; font-weight: 500; }
+.gallery-room-mobile .gallery-room-screen-caption { max-height: none; overflow: visible; font-size: 12.5px; line-height: 1.4; font-weight: var(--portfolio-weight-medium); }
 .gallery-room-mobile .gallery-room-screen-content { flex: none; min-height: 0; }
 .gallery-room-mobile .gallery-room-media-viewport { flex: none; min-height: 0; }
 .gallery-room-mobile .gallery-room-photo,

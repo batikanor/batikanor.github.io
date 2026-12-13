@@ -1,0 +1,83 @@
+/* The list and the staging comparisons share the same four native links.
+   A collapsed row uses its existing selection button over the inactive logo. */
+html[data-cards] #intro-screen .intro-exploration {
+  --intro-visual-size: 238px;
+  --intro-map-size: clamp(120px, 35vw, 180px);
+  width: min(100%, 410px);
+  gap: 14px;
+}
+html[data-cards] #intro-project-fan {
+  width: 100%; display: flex; flex-direction: column; justify-content: center;
+  font-family: var(--portfolio-font-body);
+}
+html[data-cards] #intro-project-fan .intro-project-window {
+  position: relative; inset: auto; width: 100%; height: auto;
+  transform: none; transition: none; box-shadow: none; z-index: auto;
+  background: transparent; border: 0; border-radius: 0; overflow: visible;
+}
+html[data-cards] #intro-project-fan .intro-project-header { display: none; }
+html[data-cards] #intro-project-fan .intro-project-body {
+  position: static; display: flex; flex-direction: column; gap: 4px; padding: 0; flex: none;
+}
+html[data-cards] #intro-project-fan .intro-project-brand {
+  position: static; display: flex; justify-content: center; align-items: center;
+  width: 100%; height: auto; flex-direction: row; gap: 5px; padding: 0;
+  color: var(--portfolio-text-strong); font: var(--portfolio-weight-semibold) 13px/1.18 var(--portfolio-font-body);
+  letter-spacing: -.02em;
+}
+html[data-cards] #intro-project-fan .intro-project-mark { display: block; width: 23px; height: 23px; object-fit: contain; }
+html[data-cards] #intro-project-fan .intro-project-logo-copy { display: inline; font: inherit; letter-spacing: inherit; }
+html[data-cards] #intro-project-fan .intro-gralobe-wordmark { font-size: 16px; line-height: 1.18; letter-spacing: -.04em; }
+html[data-cards] #intro-project-fan .intro-project-domain {
+  position: static; transform: none; display: inline-flex; align-items: center;
+  justify-content: center; align-self: center; min-height: 24px; max-width: 100%;
+  color: #b6d6e4; font-size: clamp(10px, 3vw, 12px); letter-spacing: -.015em;
+  text-underline-offset: 3px; text-decoration-color: #b6d6e459;
+}
+html[data-cards] #intro-project-fan .intro-project-domain:hover { color: white; }
+html[data-cards] #intro-project-fan .intro-project-stats {
+  position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  width: 100%; gap: 8px; --stat-brand-width: 32px;
+}
+html[data-cards] #intro-project-fan .stat-pennant {
+  min-height: 0; padding: 0; display: flex; align-items: center; gap: 4px; transform: none;
+  color: var(--portfolio-text-secondary); font-size: 11px; line-height: 1.3;
+}
+html[data-cards] #intro-project-fan .stat-pennant::before, #intro-project-fan .stat-pennant-label { display: none; }
+html[data-cards] #intro-project-fan .stat-pennant-value, #intro-project-fan .stat-pennant-caption { font-size: inherit; line-height: inherit; }
+html[data-cards] #intro-project-fan .stat-pennant-caption > span { display: inline; }
+html[data-cards] #intro-project-fan .stat-pennant-caption > .stat-pennant-unique { display: none; }
+html[data-cards] #intro-project-fan .stat-pennant--visitors .stat-pennant-value { color: #78d6c6; }
+html[data-cards] #intro-project-fan .intro-project-surface { display: none; }
+
+/* List: keep all projects visible, expanding only the active one. */
+html[data-cards="rows"] #intro-project-fan {
+  border: 1px solid var(--portfolio-border-soft); border-radius: 9px;
+  overflow: hidden; background: var(--portfolio-surface-deep);
+}
+html[data-cards="rows"] #intro-project-fan .intro-project-window {
+  flex: 0 0 46px; justify-content: center;
+}
+html[data-cards="rows"] #intro-project-fan .intro-project-window + .intro-project-window {
+  border-top: 1px solid #e8eeed24;
+}
+html[data-cards="rows"] #intro-project-fan .intro-project-window[data-front="true"] {
+  flex: 1; background: #d7bf9516; box-shadow: inset 3px 0 #d7bf95;
+}
+html[data-cards="rows"] #intro-project-fan [data-front="false"] :is(.intro-project-stats, .intro-project-domain) { display:none; }
+html[data-cards="rows"] #intro-project-fan [data-front="false"] .intro-project-surface {
+  display: block; z-index: 2; cursor: pointer;
+}
+html[data-cards="rows"] #intro-project-fan [data-front="false"] .intro-project-brand { padding: 0 8px; gap: 6px; text-align: center; pointer-events: none; }
+html[data-cards="rows"] #intro-project-fan .intro-project-surface:hover { background:#ffffff0b; }
+html[data-cards="rows"] #intro-project-fan .intro-project-space .intro-project-mark { display: none; }
+html[data-cards="rows"] #intro-project-fan .intro-project-space .intro-project-brand { font-size: 12px; text-align: center; }
+html[data-cards="rows"] #intro-project-fan [data-front="true"] .intro-project-brand { min-height: 28px; padding: 0 8px; }
+html[data-cards="rows"] #intro-project-fan .intro-project-stats { gap: 7px; --stat-brand-width: 28px; }
+html[data-cards="rows"] #intro-project-fan .stat-pennant { font-size: 11px; }
+html[data-cards="rows"] #intro-project-fan .intro-project-gralobe .stat-pennant { font-size: 10px; }
+@media (max-width: 360px) {
+  html[data-cards="rows"] #intro-project-fan .intro-project-brand { font-size: 11px; }
+  html[data-cards="rows"] #intro-project-fan .intro-project-space .intro-project-brand { font-size: 11.5px; }
+  html[data-cards="rows"] #intro-project-fan .intro-project-stats { --stat-brand-width: 23px; gap: 5px; }
+}

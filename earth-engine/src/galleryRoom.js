@@ -30,7 +30,10 @@ const svgArrow = direction => direction === 'previous' ? '←' : '→';
 /** Phones begin in a readable native gallery; its lock still opens the spatial room. */
 export async function startGalleryRoom({deferActivation=false,spatial=false,eventSlug}={}) {
   window.__galleryRoom?.dispose?.();
-  if(!spatial&&(innerWidth<700||innerWidth<=1000&&matchMedia('(pointer: coarse)').matches)){
+  // A phone-sized iframe inherits the desktop's pointer. The staging viewer
+  // names its touch previews so unfolded layouts follow the phone reader too.
+  const touchPreview=window.parent!==window&&window.name==='batikanor-device-mobile';
+  if(!spatial&&(innerWidth<700||innerWidth<=1000&&(touchPreview||matchMedia('(pointer: coarse)').matches))){
     const {startGalleryMobile}=await import('./galleryRoomMobile.js');
     let mobileApi,handoff;
     async function openMobile(options={}){

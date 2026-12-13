@@ -155,6 +155,17 @@ async function enterGalleryFromIntro() {
 }
 
 async function start() {
+  if (document.documentElement.dataset.fieldStudy === 'tags') {
+    Promise.all([import('./introFieldTags.js'), import('./data/contestsAndActivities.js')])
+      .then(([{mountAchievementTags}, {contestsAndActivities}]) =>
+        mountAchievementTags({document, projects:contestsAndActivities}))
+      .catch(() => { /* The original fields remain available if the study cannot load. */ });
+  } else if (['tag-cloud', 'tag-index', 'tag-stars', 'tag-pages', 'tag-ribbon-art'].includes(document.documentElement.dataset.fieldStudy)) {
+    Promise.all([import('./introCompactTags.js'), import('./data/contestsAndActivities.js')])
+      .then(([{mountCompactAchievementTags}, {contestsAndActivities}]) =>
+        mountCompactAchievementTags({document, projects:contestsAndActivities}))
+      .catch(() => { /* The original fields remain available if the study cannot load. */ });
+  }
   const url = new URL(location.href);
   mountIntroProjectFan(document.getElementById('intro-project-fan'), {
     initialProject: url.searchParams.get('project'),

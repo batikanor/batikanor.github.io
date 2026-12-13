@@ -87,7 +87,7 @@
   padding: 8px 13px;
   color: rgba(239, 255, 248, 0.55);
   cursor: pointer;
-  font: 7px var(--font-geist-mono), monospace;
+  font: 450 7px var(--font-geist-mono), monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -108,7 +108,7 @@
   padding: 8px 11px;
   color: rgba(239, 255, 248, 0.75);
   cursor: pointer;
-  font: 7px var(--font-geist-mono), monospace;
+  font: 450 7px var(--font-geist-mono), monospace;
   letter-spacing: 0.08em;
   backdrop-filter: blur(12px);
 }
@@ -154,7 +154,7 @@
 
 .catSelectorMenu strong {
   overflow: hidden;
-  font: 600 7px var(--font-geist-mono), monospace;
+  font: 650 7px var(--font-geist-mono), monospace;
   text-overflow: ellipsis;
   text-transform: uppercase;
 }
@@ -214,13 +214,13 @@
 
 .atlasCurrent span {
   color: #75f2c5;
-  font: 7px var(--font-geist-mono), monospace;
+  font: 450 7px var(--font-geist-mono), monospace;
   letter-spacing: 0.13em;
 }
 
 .atlasCurrent strong {
   overflow: hidden;
-  font: 500 9px var(--font-geist-mono), monospace;
+  font: 550 9px var(--font-geist-mono), monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -418,7 +418,7 @@
   border-radius: 2px;
   background: rgba(8, 38, 27, 0.62);
   color: #effff8;
-  font: 700 9px/1 var(--font-geist-mono), monospace;
+  font: 750 9px/1 var(--font-geist-mono), monospace;
 }
 
 .keyCluster {
@@ -447,7 +447,7 @@
 
 .caption strong {
   border-bottom: 1px solid rgba(245, 255, 249, 0.65);
-  font-weight: 500;
+  font-weight: 550;
 }
 
 .debugPanel {
@@ -627,7 +627,7 @@
     bottom: max(22px, env(safe-area-inset-bottom));
     display: block;
     padding: 13px 15px;
-    font: 8px var(--font-geist-mono), monospace;
+    font: 450 8px var(--font-geist-mono), monospace;
     text-transform: uppercase;
   }
 

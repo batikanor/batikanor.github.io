@@ -91,3 +91,19 @@ test('standalone reading views include the shared theme and self-hosted font fac
     assert.ok(font.length > 1000, fontPath);
   }
 });
+
+test('the three illustrated achievements include silent, user-started loops on the static reading page', async () => {
+  const demos = new Map([['masters-thesis', 'cartpole'], ['draeger-2023', 'monitor'], ['mdsi-bundesliga-2024', 'pass']]);
+  for (const [index, item] of achievementPages.entries()) {
+    const html = renderAchievementPage(item, index, {staging: true});
+    const name = demos.get(item.slug);
+    assert.equal((html.match(/<video /g) || []).length, name ? 1 : 0);
+    if (!name) continue;
+    assert.ok(html.includes('muted controls playsinline loop preload="none"'));
+    for (const ext of ['webp','webm','mp4']) {
+      const path = '/assets/achievement-motion/' + name + '-v1.' + ext;
+      assert.ok(html.includes(path));
+      assert.ok((await readFile(new URL('../earth-engine/public' + path, import.meta.url))).length > 1000);
+    }
+  }
+});

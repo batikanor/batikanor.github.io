@@ -20,7 +20,7 @@
   background: transparent;
   color: var(--theme-swatch);
   cursor: pointer;
-  font: 10px/1 var(--font-geist-mono), monospace;
+  font: 450 10px/1 var(--font-geist-mono), monospace;
   opacity: 0.62;
   transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
 }

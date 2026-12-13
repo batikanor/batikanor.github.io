@@ -29,7 +29,7 @@
   background: #0d1d22e8;
   color: #e9dbc0;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: var(--portfolio-weight-bold);
   letter-spacing: .04em;
   text-align: center;
   pointer-events: none;

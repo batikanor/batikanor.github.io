@@ -25,7 +25,7 @@ body.live-projects-active #app { opacity: 1; pointer-events: auto; }
 .live-projects button { font: inherit; color: inherit; cursor: pointer; }
 .live-projects a:focus-visible, .live-projects button:focus-visible, .live-projects-story:focus-visible { outline: 2px solid var(--portfolio-focus); outline-offset: 5px; }
 .live-projects-header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.live-projects-brand { flex: 0 0 auto; font: 500 36px/1.1 var(--portfolio-font-display); letter-spacing: -1.4px; white-space: nowrap; }
+.live-projects-brand { flex: 0 0 auto; font: var(--portfolio-weight-medium) 36px/1.1 var(--portfolio-font-display); letter-spacing: -1.4px; white-space: nowrap; }
 .live-projects-links { display: flex; align-items: center; gap: clamp(18px, 2.1vw, 32px); }
 .live-projects-links a { color: var(--portfolio-text-secondary); font-size: 13px; transition: color .2s; }
 .live-projects-links a:hover { color: var(--portfolio-accent-hover); }
@@ -41,7 +41,7 @@ body.live-projects-active #app { opacity: 1; pointer-events: auto; }
   background: color-mix(in srgb, var(--portfolio-accent) 14%, var(--portfolio-surface-deep));
   color: var(--portfolio-text-strong);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--portfolio-weight-semibold);
   line-height: 1.2;
   white-space: nowrap;
   transition: background-color .15s, border-color .15s, color .15s;
@@ -73,7 +73,7 @@ body.live-projects-active #app { opacity: 1; pointer-events: auto; }
 .live-projects-tab-brand { flex: none; display: flex; align-items: center; min-width: 0; }
 .live-projects-tab-mark { display: block; width: 23px; height: 23px; max-width: 100%; object-fit: contain; }
 .live-projects-tab[data-project=space-cottbus] .live-projects-tab-mark { width: 61px; height: 25px; }
-.live-projects-tab-wordmark { color: #44aaff; font: 700 20px/1.2 system-ui, sans-serif; letter-spacing: -.6px; }
+.live-projects-tab-wordmark { color: #44aaff; font: var(--portfolio-weight-bold) 20px/1.2 system-ui, sans-serif; letter-spacing: -.6px; }
 .live-projects-tab-text { min-width: 0; }
 .live-projects-tab-name { display: block; color: var(--portfolio-text-strong); font-size: 12px; line-height: 1.3; overflow-wrap: break-word; }
 .live-projects-tab[data-project=gralobe] .live-projects-tab-text { display: none; }
@@ -104,7 +104,7 @@ body.live-projects-active #app { opacity: 1; pointer-events: auto; }
 .live-projects-count { min-width: 42px; text-align: center; font-size: 12px; color: var(--portfolio-text-secondary); font-variant-numeric: tabular-nums; }
 .live-projects-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 60px); align-items: start; min-width: 0; padding: 0 12px 8px; outline: none; }
 .live-projects-identity { min-width: 0; }
-.live-projects-name { margin: 0 0 16px; font: 500 clamp(29px, 3.2vw, 45px)/1.12 var(--portfolio-font-display); letter-spacing: -.04em; text-wrap: balance; }
+.live-projects-name { margin: 0 0 16px; font: var(--portfolio-weight-medium) clamp(29px, 3.2vw, 45px)/1.12 var(--portfolio-font-display); letter-spacing: -.04em; text-wrap: balance; }
 .live-projects-points { display: grid; gap: 6px; max-width: 630px; margin: 0; padding-left: 1.15em; list-style: disc; font-size: clamp(13px, 1.1vw, 15px); line-height: 1.6; color: var(--portfolio-text-secondary); }
 .live-projects-points li { padding-left: 3px; overflow-wrap: break-word; }
 .live-projects-points li::marker { color: var(--live-accent); }
@@ -160,8 +160,10 @@ body.live-projects-active #app { opacity: 1; pointer-events: auto; }
 }
 @media (max-width: 520px) { .live-projects-links { flex-basis: 100%; width: 100%; justify-content: flex-start; } }
 @media (max-width: 359px) {
+  .live-projects-links { gap: 4px; }
+  .live-projects-links .live-projects-nav-action { padding-inline: 7px; }
   .live-projects-desk { column-gap: 8px; }
-  .live-projects-browser-bar.has-project-stats { padding-inline: 3px; }
+  .live-projects-browser-bar.has-project-stats { padding-inline: 3px; column-gap: 2px; }
 }
 @media (max-width: 359px) { .live-projects { padding-left: 16px; padding-right: 16px; } .live-projects-links a { font-size: 9px; } .live-projects-brand { font-size: 24px; } .live-projects-tab-caption { flex-wrap: wrap; gap: 3px; } .live-projects-tab-brand { max-width: 100%; } .live-projects-browser-bar { min-height: 104px; } }
 @media (max-height: 660px) and (min-width: 750px) {

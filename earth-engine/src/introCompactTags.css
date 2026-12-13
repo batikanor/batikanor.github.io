@@ -1,0 +1,265 @@
+/* Optional staging studies. All labels come from the achievement data. */
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"], [data-field-study="tag-stars"], [data-field-study="tag-pages"]) .intro-compact-tags {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  color: var(--portfolio-text-secondary);
+  font-family: var(--portfolio-font-body);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"], [data-field-study="tag-pages"]) .intro-compact-caption {
+  margin-bottom: 4px;
+  color: var(--portfolio-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"]) .intro-compact-scroll {
+  box-sizing: border-box;
+  height: 104px;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--portfolio-accent) var(--portfolio-surface-deep);
+  border-block: 1px solid var(--portfolio-border-soft);
+  padding: 6px 8px 6px 0;
+}
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"]) .intro-compact-scroll::-webkit-scrollbar { width: 6px; }
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"]) .intro-compact-scroll::-webkit-scrollbar-thumb { background: var(--portfolio-accent); border-radius: 8px; }
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"]) .intro-compact-scroll::-webkit-scrollbar-track { background: var(--portfolio-surface-deep); }
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"], [data-field-study="tag-pages"]) .intro-compact-tags ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+html[data-field-study="tag-cloud"] .intro-compact-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+}
+html[data-field-study="tag-cloud"] .intro-compact-cloud > li {
+  max-width: 100%;
+  color: var(--portfolio-text-strong);
+  overflow-wrap: anywhere;
+}
+html[data-field-study="tag-cloud"] .intro-compact-cloud > li::after {
+  content: ' ·';
+  color: var(--portfolio-accent);
+}
+html[data-field-study="tag-index"] .intro-compact-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+html[data-field-study="tag-index"] .intro-compact-index > li {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: 7px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--portfolio-border-soft);
+}
+html[data-field-study="tag-index"] .intro-compact-letter {
+  flex: 0 0 1em;
+  color: var(--portfolio-accent);
+  font-size: 12px;
+  font-weight: var(--portfolio-weight-semibold);
+}
+html[data-field-study="tag-index"] .intro-compact-name { min-width: 0; overflow-wrap: anywhere; color: var(--portfolio-text-strong); }
+
+html[data-field-study="tag-stars"] .intro-compact-tags {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, .65fr);
+  align-items: center;
+  gap: 2px 8px;
+}
+html[data-field-study="tag-stars"] .intro-compact-stars-head {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+html[data-field-study="tag-stars"] .intro-compact-select {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--portfolio-border-soft);
+  border-radius: 4px;
+  background: var(--portfolio-surface-deep);
+  color: var(--portfolio-text-strong);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+html:is([data-field-study="tag-stars"], [data-field-study="tag-pages"]) .intro-compact-position {
+  flex: none;
+  color: var(--portfolio-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+html[data-field-study="tag-stars"] .intro-compact-current {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--portfolio-text-strong);
+  overflow-wrap: anywhere;
+}
+html[data-field-study="tag-stars"] .intro-compact-dots {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(23, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+  gap: 3px 2px;
+  padding: 6px 1px 2px;
+}
+html[data-field-study="tag-stars"] .intro-compact-dots > span {
+  box-sizing: border-box;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--portfolio-muted);
+}
+html[data-field-study="tag-stars"] .intro-compact-dots > .is-current {
+  background: var(--portfolio-accent);
+  outline: 2px solid var(--portfolio-accent);
+  outline-offset: 2px;
+}
+html[data-field-study="tag-stars"] .intro-compact-range {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--portfolio-accent);
+  cursor: pointer;
+}
+
+html[data-field-study="tag-pages"] .intro-compact-page {
+  box-sizing: border-box;
+  height: 78px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--portfolio-accent) var(--portfolio-surface-deep);
+  border-block: 1px solid var(--portfolio-border-soft);
+  padding: 5px 5px 5px 0;
+}
+html[data-field-study="tag-pages"] .intro-compact-page-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+html[data-field-study="tag-pages"] .intro-compact-page-list > li {
+  min-width: 0;
+  color: var(--portfolio-text-strong);
+  overflow-wrap: anywhere;
+}
+html[data-field-study="tag-pages"] .intro-compact-page-list > li::before {
+  content: '·';
+  padding-right: 6px;
+  color: var(--portfolio-accent);
+}
+html[data-field-study="tag-pages"] .intro-compact-page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+html[data-field-study="tag-pages"] .intro-compact-page-controls > button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--portfolio-accent);
+  font: inherit;
+  cursor: pointer;
+}
+html[data-field-study="tag-pages"] .intro-compact-page-controls > button[aria-disabled="true"] { color: var(--portfolio-muted); opacity: .55; cursor: default; }
+html:is([data-field-study="tag-cloud"], [data-field-study="tag-index"], [data-field-study="tag-stars"], [data-field-study="tag-pages"]) .intro-compact-tags :focus-visible {
+  outline: 2px solid var(--portfolio-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 400px) {
+  html[data-field-study="tag-index"] .intro-compact-index { grid-template-columns: minmax(0, 1fr); }
+  html[data-field-study="tag-stars"] .intro-compact-dots { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+  html[data-field-study="tag-stars"] .intro-compact-select { font-size: 16px; }
+}
+
+/* The ribbon emphasizes tags appearing in at least three achievements. The
+   gold separators are punctuation; size and type reflect real frequency. */
+html[data-field-study="tag-ribbon-art"] .intro-compact-tags {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin-top: 10px;
+  font-family: var(--portfolio-font-body);
+}
+html[data-field-study="tag-ribbon-art"] .intro-art-ribbon-scroll {
+  box-sizing: border-box;
+  height: 130px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16px), transparent 100%);
+}
+html[data-field-study="tag-ribbon-art"] .intro-art-ribbon-scroll::-webkit-scrollbar { display: none; }
+html[data-field-study="tag-ribbon-art"] .intro-art-ribbon-scroll:focus-visible {
+  outline: 2px solid var(--portfolio-accent);
+  outline-offset: 2px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-field-study="tag-ribbon-art"] .intro-art-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  padding: 0 0 18px;
+  list-style: none;
+}
+html[data-field-study="tag-ribbon-art"] .intro-art-ribbon > li {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-right: 24px;
+  color: var(--portfolio-text-strong);
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+html[data-field-study="tag-ribbon-art"] .intro-art-ribbon > .intro-art-ribbon-featured {
+  color: var(--portfolio-accent);
+  font-family: var(--portfolio-font-display);
+  font-size: 20px;
+  font-weight: var(--portfolio-weight-medium);
+  line-height: 1.35;
+}
+html[data-field-study="tag-ribbon-art"] .intro-art-ribbon > li::after {
+  content: '✦';
+  position: absolute;
+  right: 9px;
+  bottom: 1em;
+  color: var(--portfolio-accent);
+  font-size: 7px;
+  line-height: 1;
+}
+@media (max-width: 760px) {
+  html[data-field-study="tag-ribbon-art"] .intro-art-ribbon > .intro-art-ribbon-featured { font-size: 18px; }
+  html[data-field-study="tag-ribbon-art"] .intro-art-ribbon > li { padding-right: 20px; }
+  html[data-field-study="tag-ribbon-art"] .intro-art-ribbon > li::after { right: 7px; }
+}

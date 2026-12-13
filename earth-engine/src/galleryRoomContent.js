@@ -2,6 +2,7 @@ import {CSS3DObject} from 'three/addons/renderers/CSS3DRenderer.js';
 import {getProject, projectHref} from './projectContent.js';
 import {galleryStationComponents, galleryStationMedia, galleryStationLinks} from './galleryRoomLayout.js';
 import {roomCameraFov, surfaceCameraPlan, roomSafeArea} from './galleryRoomCamera.js';
+import {createStoryAnimation} from './storyAnimation.js';
 import './galleryRoomContent.css';
 
 export {galleryStationMedia, galleryStationLinks} from './galleryRoomLayout.js';
@@ -281,6 +282,7 @@ function storyContents(host, project, station, options) {
   scroll.tabIndex = 0;
   scroll.setAttribute('aria-label', `Full story: ${project.title}`);
   scroll.append(node('h2', 'gallery-room-story-title', project.title));
+  station.animation = createStoryAnimation(scroll, project.slug);
   if (project.shortDescription) {
     const summary = node('section', 'gallery-room-summary');
     summary.append(node('h3', null, 'Summary'), node('p', null, project.shortDescription));
@@ -480,6 +482,8 @@ export function createGalleryRoomContent({scene, stations = [], activeSlug, base
     stationSurfaces.set(project.slug, state.descriptors);
   }
   function connectFocusedPreview(state) {
+    if (state.active && state.visible) state.animation?.connect();
+    else state.animation?.disconnect();
     for (const [id, preview] of state.previews) {
       const nativeFrame = flow && preview.preview?.tagName === 'IFRAME';
       state.descriptors[id].approach.hidden = flow ? !nativeFrame || id === state.focused : state.active && id === state.focused;
@@ -546,6 +550,7 @@ export function createGalleryRoomContent({scene, stations = [], activeSlug, base
     state.active = false;
     state.visible = false;
     clearFocus(state);
+    state.animation?.disconnect();
     for (const preview of state.previews.values()) preview.disconnect();
     for (const descriptor of Object.values(state.descriptors)) {
       descriptor.object.visible = false;

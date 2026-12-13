@@ -27,6 +27,22 @@ export function mountIntroProjectFan(fan, {
     listeners.push(() => target.removeEventListener(type, handler, options));
   };
 
+  const root = fan.ownerDocument?.documentElement;
+  const help = fan.ownerDocument?.getElementById?.('intro-project-fan-help');
+  const fanHelp = help?.textContent;
+  const inList = () => root?.dataset?.cards === 'rows';
+  function syncLayout() {
+    if (disposed || !cards.length) return;
+    const list = inList();
+    if (help && (!root?.dataset?.cards || list)) {
+      help.textContent = list ? 'Select a project to see its details. Open the selected name to explore.' : fanHelp;
+    }
+    for (const [index, card] of cards.entries()) {
+      card.logo.inert = list && index !== selectedIndex;
+      card.surface.setAttribute('aria-label', list ? `Select ${card.name}` : `Bring ${card.name} to the front`);
+    }
+  }
+
   function applySelection(index) {
     if (!cards.length || index < 0 || disposed) return false;
     if (selectedIndex === index) return true;
@@ -38,6 +54,7 @@ export function mountIntroProjectFan(fan, {
       card.node.dataset.front = String(selected);
       card.node.dataset.slot = String(selected ? cards.length - 1 : rearSlot++);
       card.surface.setAttribute('aria-pressed', String(selected));
+      card.logo.inert = inList() && !selected;
     }
     const selected = cards[index], href = selected.logo.getAttribute('href');
     if (link && href) {
@@ -172,16 +189,23 @@ export function mountIntroProjectFan(fan, {
     listen(card.surface, 'click', event => {
       if (disposed || modified(event) || suppressClick(event) || event.defaultPrevented) return;
       api.select(card.id);
+      if (inList() && event.detail === 0) card.logo.focus({preventScroll: true});
     });
-    listen(card.surface, 'keydown', event => {
+    function navigate(event) {
       if (disposed || modified(event) || event.defaultPrevented) return;
-      const destination = event.key === 'ArrowLeft' ? wrap(index - 1)
-        : event.key === 'ArrowRight' ? wrap(index + 1)
+      const backward = event.key === 'ArrowLeft' || (inList() && event.key === 'ArrowUp');
+      const forward = event.key === 'ArrowRight' || (inList() && event.key === 'ArrowDown');
+      const destination = backward ? wrap(index - 1)
+        : forward ? wrap(index + 1)
         : event.key === 'Home' ? 0 : event.key === 'End' ? cards.length - 1 : null;
       if (destination == null) return;
       event.preventDefault?.();event.stopPropagation?.();
-      api.select(cards[destination].id);cards[destination].surface.focus({preventScroll: true});
-    });
+      const next = cards[destination];
+      api.select(next.id);
+      (inList() ? next.logo : next.surface).focus({preventScroll: true});
+    }
+    listen(card.surface, 'keydown', navigate);
+    listen(card.logo, 'keydown', event => { if (inList()) navigate(event); });
   }
   listen(fan, 'click', suppressClick, {capture: true});
   listen(fan, 'dragstart', preventNativeDrag);
@@ -203,5 +227,11 @@ export function mountIntroProjectFan(fan, {
   const shared = cards.findIndex(card => card.id === initialProject);
   const initial = cards.findIndex(card => card.node.dataset.front === 'true');
   applySelection(shared >= 0 ? shared : Math.max(0, initial));
+  syncLayout();
+  if (root && host?.MutationObserver) {
+    const observer = new host.MutationObserver(syncLayout);
+    observer.observe(root, {attributeFilter: ['data-cards']});
+    listeners.push(() => observer.disconnect());
+  }
   return api;
 }

@@ -138,7 +138,7 @@
   padding: 15px 25px;
   color: #fff;
   cursor: pointer;
-  font: 800 15px var(--font-geist-mono), monospace;
+  font: 850 15px var(--font-geist-mono), monospace;
   letter-spacing: 0.1em;
   box-shadow: 0 0 35px rgba(51, 203, 255, 0.13);
 }
@@ -188,14 +188,14 @@
 
 .modePicker button strong {
   color: rgba(255, 255, 255, 0.9);
-  font: 700 9px var(--font-geist-mono), monospace;
+  font: 750 9px var(--font-geist-mono), monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .modePicker button small {
   color: rgba(255, 255, 255, 0.4);
-  font: 7px/1.35 var(--font-geist-mono), monospace;
+  font: 450 7px/1.35 var(--font-geist-mono), monospace;
 }
 
 .catPicker button {
@@ -217,7 +217,7 @@
 .catPicker button strong,
 .catMenu button strong {
   color: rgba(255, 255, 255, 0.9);
-  font: 700 9px var(--font-geist-mono), monospace;
+  font: 750 9px var(--font-geist-mono), monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -225,7 +225,7 @@
 .catPicker button small,
 .catMenu button small {
   color: rgba(255, 255, 255, 0.38);
-  font: 7px var(--font-geist-mono), monospace;
+  font: 450 7px var(--font-geist-mono), monospace;
   letter-spacing: 0.08em;
 }
 
@@ -247,7 +247,7 @@
   padding: 9px 12px;
   color: rgba(255, 255, 255, 0.78);
   cursor: pointer;
-  font: 8px var(--font-geist-mono), monospace;
+  font: 450 8px var(--font-geist-mono), monospace;
   letter-spacing: 0.08em;
   backdrop-filter: blur(10px);
 }
@@ -304,7 +304,7 @@
 .hud strong {
   color: rgba(255, 255, 255, 0.88);
   font-size: 9px;
-  font-weight: 500;
+  font-weight: 550;
   text-align: center;
   text-transform: uppercase;
 }
@@ -473,7 +473,7 @@
     width: 82px;
     height: 82px;
     border-radius: 50%;
-    font: 800 10px var(--font-geist-mono), monospace;
+    font: 850 10px var(--font-geist-mono), monospace;
     letter-spacing: 0.08em;
   }
 }

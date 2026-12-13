@@ -1,0 +1,177 @@
+/* Staging-only studies for the existing fields list. The unmarked entrance
+   keeps the original list and layout. */
+html[data-field-study="cloud"] .intro-sector-list,
+html[data-field-study="chips"] .intro-sector-list,
+html[data-field-study="index"] .intro-sector-list,
+html[data-field-study="ribbon"] .intro-sector-list {
+  margin-top: 12px;
+}
+
+html[data-field-study="cloud"] .intro-sector-list > li,
+html[data-field-study="chips"] .intro-sector-list > li,
+html[data-field-study="index"] .intro-sector-list > li,
+html[data-field-study="ribbon"] .intro-sector-list > li {
+  min-width: 0;
+  color: var(--portfolio-text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* A quiet, horizontal composition; variation is decorative, not a ranking. */
+html[data-field-study="cloud"] .intro-sector-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 14px;
+}
+html[data-field-study="cloud"] .intro-sector-list > li {
+  padding: 0;
+  font-size: 14px;
+  letter-spacing: .01em;
+}
+html[data-field-study="cloud"] .intro-sector-list > li:nth-child(3n + 1) {
+  color: var(--portfolio-text-strong);
+  font-size: 18px;
+  font-weight: var(--portfolio-weight-semibold);
+}
+html[data-field-study="cloud"] .intro-sector-list > li:nth-child(3n + 2) {
+  color: var(--portfolio-accent);
+  font-size: 15px;
+}
+html[data-field-study="cloud"] .intro-sector-list > li::before,
+html[data-field-study="chips"] .intro-sector-list > li::before,
+html[data-field-study="ribbon"] .intro-sector-list > li::before {
+  content: none;
+}
+
+/* Soft, outlined labels with enough space to read at narrow widths. */
+html[data-field-study="chips"] .intro-sector-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+html[data-field-study="chips"] .intro-sector-list > li {
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--portfolio-accent) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--portfolio-accent) 8%, transparent);
+  color: var(--portfolio-text-strong);
+}
+
+/* An understated typographic index with two equal, flexible columns. */
+html[data-field-study="index"] .intro-sector-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  counter-reset: field-study-index;
+}
+html[data-field-study="index"] .intro-sector-list > li {
+  counter-increment: field-study-index;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--portfolio-border-soft);
+  color: var(--portfolio-text-strong);
+}
+html[data-field-study="index"] .intro-sector-list > li::before {
+  content: counter(field-study-index, decimal-leading-zero);
+  position: static;
+  flex: none;
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--portfolio-accent);
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
+/* Open bands group the words without turning them into interactive controls. */
+html[data-field-study="ribbon"] .intro-sector-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 0;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--portfolio-accent) 48%, transparent);
+  border-bottom: 1px solid var(--portfolio-border-soft);
+}
+html[data-field-study="ribbon"] .intro-sector-list > li {
+  padding: 2px 11px;
+  border-left: 1px solid var(--portfolio-border-soft);
+  color: var(--portfolio-text-strong);
+  font-weight: var(--portfolio-weight-medium);
+}
+html[data-field-study="ribbon"] .intro-sector-list > li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+html[data-field-study="ribbon"] .intro-sector-list > li:nth-child(3n + 2) {
+  color: var(--portfolio-accent);
+}
+
+/* The optional achievement-tags study uses the real source labels and a native
+   disclosure. Expanding it grows the panel and preserves ordinary page scroll. */
+html[data-field-study="tags"] .intro-field-tags {
+  margin-top: 10px;
+}
+html[data-field-study="tags"] .intro-field-tags-featured,
+html[data-field-study="tags"] .intro-field-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-field-study="tags"] .intro-field-tags-featured > li,
+html[data-field-study="tags"] .intro-field-tags-list > li {
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--portfolio-border-soft);
+  border-radius: 5px;
+  color: var(--portfolio-text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+html[data-field-study="tags"] .intro-field-tags-featured > li {
+  border-color: color-mix(in srgb, var(--portfolio-accent) 36%, transparent);
+  background: color-mix(in srgb, var(--portfolio-accent) 8%, transparent);
+  color: var(--portfolio-text-strong);
+}
+html[data-field-study="tags"] .intro-field-tags-all > summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--portfolio-accent);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+html[data-field-study="tags"] .intro-field-tags-all > summary::-webkit-details-marker { display: none; }
+html[data-field-study="tags"] .intro-field-tags-all > summary::after {
+  content: '+';
+  margin-left: 8px;
+  font-size: 18px;
+  line-height: 1;
+}
+html[data-field-study="tags"] .intro-field-tags-all[open] > summary::after { content: '−'; }
+html[data-field-study="tags"] .intro-field-tags-all > summary:focus-visible {
+  outline: 2px solid var(--portfolio-accent);
+  outline-offset: 3px;
+}
+html[data-field-study="tags"] .intro-field-tags-list { padding-bottom: 4px; }
+
+@media (max-width: 760px) {
+  html[data-field-study="cloud"] .intro-sector-list,
+  html[data-field-study="chips"] .intro-sector-list,
+  html[data-field-study="index"] .intro-sector-list,
+  html[data-field-study="ribbon"] .intro-sector-list { margin-top: 8px; }
+  html[data-field-study="cloud"] .intro-sector-list { gap: 4px 11px; }
+  html[data-field-study="cloud"] .intro-sector-list > li:nth-child(3n + 1) { font-size: 16px; }
+  html[data-field-study="index"] .intro-sector-list { gap: 0 12px; }
+  html[data-field-study="ribbon"] .intro-sector-list > li { padding-inline: 8px; }
+  html[data-field-study="ribbon"] .intro-sector-list > li:first-child { padding-left: 0; }
+}

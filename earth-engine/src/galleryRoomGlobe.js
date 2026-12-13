@@ -9,6 +9,7 @@ const DOT = new THREE.Color('#2b4f5f');
 const HOVER = new THREE.Color('#fff0d3');
 const satelliteUrl = record => `${record.url}?v=${record.revision}`;
 const TEXTURE_URL = satelliteUrl(GALLERY_SATELLITE_DATA.global);
+const SMALL_TEXTURE_URL = satelliteUrl(GALLERY_SATELLITE_DATA.smallGlobal);
 export const GALLERY_GLOBE_MAX_ZOOM = 1024;
 export const GALLERY_GLOBE_PROJECT_ZOOM = 320;
 let creditPanelId = 0;
@@ -253,6 +254,9 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
   const live = document.createElement('span');
   live.className = 'gallery-room-globe-status';
   live.setAttribute('aria-live', 'polite');
+  const retry = document.createElement('button');
+  retry.type = 'button';retry.className = 'gallery-room-globe-retry';retry.hidden = true;
+  retry.textContent = 'Retry map';
   const attribution = document.createElement('div');attribution.className = 'gallery-room-globe-credit';
   attribution.hidden = true;attribution.id = `gallery-room-globe-credit-${++creditPanelId}`;
   attribution.setAttribute('role', 'region');attribution.setAttribute('aria-label', 'Map imagery credits');
@@ -269,7 +273,7 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
   const creditHistory = document.createElement('span');creditHistory.className = 'gallery-room-globe-credit-history';
   creditHistory.textContent = 'Historical imagery from 2016–17.';
   attribution.append(creditYears, creditHistory);
-  container.append(canvas, clusterLayer, tools, attribution, clusterList, select, live);
+  container.append(canvas, clusterLayer, tools, attribution, clusterList, select, live, retry);
 
   const scene = new THREE.Scene(), earth = new THREE.Group();
   const camera = new THREE.OrthographicCamera(-1.23, 1.23, 1.23, -1.23, .1, 10);
@@ -578,9 +582,20 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
       updateImagery();
       updateClusters();
       pulse.scale.setScalar((1 + .15 * phase) / zoom);pulse.material.opacity = .8 + .12 * phase;
-      renderer.render(scene, camera);frames++;lastFrame = time;
+      // Advance the camera even while loading, but never paint the bare white material.
+      // The first textured frame bypasses throttling, even on the otherwise idle entrance.
+      if (textureLoaded) {
+        renderer.render(scene, camera);frames++;lastFrame = time;
+        if (frames === 1) {
+          container.classList.remove('is-globe-loading');
+          container.removeAttribute('aria-busy');
+        }
+      }
+    } else {
+      // A one-off update (resize, restored context or imagery) must not be dropped.
+      requestRender();return;
     }
-    if (flight || !motion.matches && activeSlug) requestRender();
+    if (flight || textureLoaded && !motion.matches && activeSlug) requestRender();
   }
 
   function setActive(slug, {recenter = false} = {}) {
@@ -684,7 +699,7 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
     }
   });
   listen(container, 'wheel', event => {
-    if (!clusterList.hidden && clusterList.contains(event.target)
+    if (!textureLoaded || !clusterList.hidden && clusterList.contains(event.target)
       || !attribution.hidden && attribution.contains(event.target)) return;
     event.preventDefault();event.stopPropagation();cancelGesture();
     changeZoom(Math.exp(-THREE.MathUtils.clamp(event.deltaY, -120, 120) * .004));
@@ -737,21 +752,52 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
   for (let ancestor = container; ancestor && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
     mutationObserver.observe(ancestor, {attributes: true, attributeFilter: ['hidden', 'style', 'class']});
   }
-  try {
-    renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: true, powerPreference: 'low-power'});
-    renderer.setClearColor(0x000000, 0);renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;renderer.toneMappingExposure = .85;
-    image = new window.Image();image.decoding = 'async';
-    image.onload = () => {
-      if (disposed) return;
-      texture = new THREE.Texture(image);texture.colorSpace = THREE.SRGBColorSpace;
+  function loadWorld(url) {
+    const next = new window.Image();image = next;
+    next.decoding = 'async';
+    if (initialSlug === null) next.fetchPriority = 'high';
+    const failed = () => {
+      if (disposed || image !== next) return;
+      next.onload = next.onerror = null;image = null;
+      // A missed high-resolution download gets one smaller, local alternative.
+      if (url === TEXTURE_URL) return loadWorld(SMALL_TEXTURE_URL);
+      container.classList.remove('is-globe-loading');
+      container.classList.add('is-fallback');
+      container.removeAttribute('aria-busy');
+      retry.hidden = false;
+      live.textContent = 'Map imagery unavailable. Retry or choose an achievement from the list.';
+    };
+    next.onerror = failed;
+    next.onload = async () => {
+      try {if (next.decode) await next.decode();} catch {failed();return;}
+      if (disposed || image !== next) return;
+      next.onload = next.onerror = null;
+      texture = new THREE.Texture(next);texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());texture.needsUpdate = true;
       surface.material.map = texture;surface.material.needsUpdate = true;
       textureLoaded = true;requestRender();
     };
-    image.onerror = () => {if (!disposed) container.classList.add('has-image-fallback');};
-    image.src = textureUrl === TEXTURE_URL && (container.getBoundingClientRect().width < 240 || window.navigator?.deviceMemory <= 4)
-      ? satelliteUrl(GALLERY_SATELLITE_DATA.smallGlobal) : textureUrl;
+    next.src = url;
+  }
+  function startWorld() {
+    if (disposed || !renderer || image) return;
+    if (!retry.hidden) {hideCredits();live.textContent = '';}
+    retry.hidden = true;
+    container.classList.remove('is-fallback');
+    container.classList.add('is-globe-loading');
+    container.setAttribute('aria-busy', 'true');
+    const connection = window.navigator?.connection;
+    const compact = container.getBoundingClientRect().width < 240 || window.navigator?.deviceMemory <= 4
+      || connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+    loadWorld(textureUrl === TEXTURE_URL && compact ? SMALL_TEXTURE_URL : textureUrl);
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: true, powerPreference: 'low-power'});
+    renderer.setClearColor(0x000000, 0);renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;renderer.toneMappingExposure = .85;
+    startWorld();
+    listen(retry, 'click', startWorld);
+    listen(window, 'online', startWorld);
   } catch {
     container.classList.add('is-fallback');canvas.tabIndex = -1;
     canvas.setAttribute('aria-hidden', 'true');
@@ -773,11 +819,12 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
     if (image) {image.onload = image.onerror = null;image.removeAttribute('src');image = null;}
     surface.material.map = null;
     scene.clear();renderer?.dispose();renderer?.forceContextLoss();renderer = null;
-    canvas.remove();clusterLayer.remove();tools.remove();clusterList.remove();select.remove();live.remove();attribution.remove();
+    canvas.remove();clusterLayer.remove();tools.remove();clusterList.remove();select.remove();live.remove();retry.remove();attribution.remove();
     clusterButtons.clear();markerButtons.clear();delete container.dataset.zoom;delete container.dataset.clusterCount;
     delete container.dataset.imagery;
     if (!originalClass) container.classList.remove('gallery-room-globe');
-    container.classList.remove('is-fallback', 'has-image-fallback');
+    container.classList.remove('is-fallback', 'is-globe-loading');
+    container.removeAttribute('aria-busy');
   }
   return {setActive, resize, dispose, getMarkerPositions, getClusters: () => clusters,
     getStats: () => ({projects: locations.length, activeSlug, frames, running: !!frame, hidden: !isVisible(),

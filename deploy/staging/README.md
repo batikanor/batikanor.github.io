@@ -367,3 +367,15 @@ mottos and narrative marketing paragraphs are removed. Cottbus is labelled
 points: the biggest space event in Cottbus's history, an official NASA Space Apps
 hackathon, and the owner's ongoing organisation as Cottbus Local Lead.
 Evidence: `release-handoffs/gallery-project-marketing-20261015`.
+
+## Device previews and achievement animations · 12 December 2026
+
+Use the existing Hetzner staging origin for [/devices/](https://staging.batikanor.com/devices/). The comparison view uses live same-origin frames so a new selection, path, query and fragment can follow you from one size to another. Open it with the Devices button in the amber STAGING banner on any portfolio page or press Alt + Shift + D. The fixed banner is hidden in frames and print. For example, `/devices/?event=masters-thesis&panel=story` opens that story, and `/devices/?path=/cv/` opens the CV. Use the screen selector to interact, then Compare to return to the grid. These are browser viewports with touch layout selection, without physical folds or device-specific performance emulation.
+
+The [mobile project cards comparison](https://staging.batikanor.com/devices/cards/) shows the opt-in home page variations `?cards=rows`, `?cards=grid` and `?cards=spotlight`. The default homepage uses List on screens up to 760px wide and on touch screens and mobile preview frames up to 1000px. Larger desktop views keep the overlapping cards. List uses the same native project selection, links, stats and shareable URL on the regular homepage and in the comparison. Open each variation in the device viewer from its page selector.
+
+The staging overlay installs the viewer under `devices/` and adds its top-level shortcut. Keep these review tools on staging. Before a future production promotion, preserve the reviewed application and media bytes and exclude the staging review directory and its shortcut tags from the production candidate. Do not copy the retired `lab-tour/` bundle back into the export. The older Next project browser at `/lab/` is unrelated.
+
+Each of the three illustrations uses a still preview and a muted loop with WebM and MP4 alternatives in `earth-engine/public/assets/achievement-motion/`. Version the filenames when replacing bytes because the host caches assets immutably. The originals remain linked separately in the stories. Static reading pages use native playback. Slower connections can receive the smaller local globe image. The renderer holds its footprint until a textured frame is ready.
+
+Use `EARTH_ROOM_PROTOTYPE=true ./deploy/staging/build.sh`, verify the isolated tree, then publish only to the existing staging service with `./deploy/staging/deploy.sh --publish`. Production remains on GitHub Pages under its existing specific exception and requires a separate owner request. Other hosting and review assets stay on Hetzner. No Vercel services or DNS changes are required.

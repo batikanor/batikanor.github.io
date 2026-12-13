@@ -57,6 +57,7 @@ class Element {
   closest(selector) { for (let element = this; element; element = element.parentElement) if (selector.split(',').some(part => element.matches?.(part.trim()))) return element; return null; }
   contains(target) { for (let node = target; node; node = node.parentElement) if (node === this) return true; return false; }
   remove() { if (this.parentElement) this.parentElement.children = this.parentElement.children.filter(child => child !== this); this.parentElement = null; }
+  async play() { this.paused = false; }
   pause() { this.paused = true; }
   load() { this.loaded = true; }
   focus() { document.activeElement = this; }

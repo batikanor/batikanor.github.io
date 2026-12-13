@@ -35,6 +35,41 @@
   outline: 2px solid var(--portfolio-accent);
   outline-offset: 2px;
 }
+/* Keep the mount measurable. Reveal the textured map and its controls in the same paint. */
+.gallery-room-globe.is-globe-loading > :is(.gallery-room-globe-canvas, .gallery-room-globe-clusters, .gallery-room-globe-tools),
+.gallery-room-globe.is-fallback > .gallery-room-globe-canvas { visibility: hidden; }
+.gallery-room-globe.is-globe-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 23px;
+  height: 23px;
+  border: 2px solid var(--portfolio-border-soft);
+  border-top-color: var(--portfolio-accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-room-globe.is-globe-loading::after { animation: gallery-globe-loading 1.2s linear infinite; }
+}
+@keyframes gallery-globe-loading { to { transform: rotate(1turn); } }
+.gallery-room-globe-retry {
+  position: absolute;
+  top: min(35%, calc(100% - 88px));
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--portfolio-surface-deep);
+  border: 1px solid var(--portfolio-border);
+  border-radius: 6px;
+  color: var(--portfolio-accent-hover);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
 .gallery-room-globe-credit {
   position: absolute;
   right: 4px;
@@ -55,7 +90,7 @@
   background: color-mix(in srgb, var(--portfolio-surface-deep) 96%, transparent);
   color: var(--portfolio-text-secondary);
   box-shadow: 0 4px 16px #101b2366;
-  font: 11px/1.4 var(--portfolio-font-body);
+  font: var(--portfolio-weight-regular) 11px/1.4 var(--portfolio-font-body);
   scrollbar-width: thin;
   pointer-events: auto;
   touch-action: pan-y;
@@ -98,7 +133,7 @@
   background: var(--portfolio-surface-deep);
   color: var(--portfolio-text);
   box-shadow: 0 2px 8px #121c22ad, 0 0 0 2px #b5a79226;
-  font: 600 12px/1 var(--portfolio-font-body);
+  font: var(--portfolio-weight-semibold) 12px/1 var(--portfolio-font-body);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   pointer-events: auto;
@@ -151,7 +186,7 @@
   border-radius: 5px;
   background: transparent;
   color: var(--portfolio-text-secondary);
-  font: 400 21px/1 var(--portfolio-font-body);
+  font: var(--portfolio-weight-regular) 21px/1 var(--portfolio-font-body);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -178,7 +213,7 @@
   pointer-events: auto;
 }
 .gallery-room-globe-cluster-list[hidden] { display: none; }
-.gallery-room-globe-cluster-heading { margin: 0; padding: 0 25px 0 1px; color: var(--portfolio-accent); font-size: 12px; font-weight: 500; line-height: 1.35; }
+.gallery-room-globe-cluster-heading { margin: 0; padding: 0 25px 0 1px; color: var(--portfolio-accent); font-size: 12px; font-weight: var(--portfolio-weight-medium); line-height: 1.35; }
 .gallery-room-globe-cluster-close {
   position: absolute;
   right: 7px;
@@ -190,7 +225,7 @@
   border-radius: 5px;
   background: transparent;
   color: var(--portfolio-muted);
-  font: 24px/1 var(--portfolio-font-body);
+  font: var(--portfolio-weight-regular) 24px/1 var(--portfolio-font-body);
   cursor: pointer;
 }
 .gallery-room-globe-cluster-close:hover { background: var(--portfolio-surface-hover); }
@@ -214,7 +249,7 @@
   color: var(--portfolio-text);
   background: var(--portfolio-surface-deep);
   text-align: left;
-  font: 400 12px/1.35 var(--portfolio-font-body);
+  font: var(--portfolio-weight-regular) 12px/1.35 var(--portfolio-font-body);
   cursor: pointer;
   touch-action: manipulation;
 }

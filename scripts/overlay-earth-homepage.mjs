@@ -196,4 +196,8 @@ for (const [item, before] of checksums) {
 }
 await writeLegacyProjectRoutes(out);
 if (staging) await rm(join(out, 'CNAME'));
+if (staging) {
+  const {addDevicePreview} = await import('../deploy/staging/devices.mjs');
+  await addDevicePreview(out);
+}
 console.log(`Overlayed ${target} Earth homepage, both CV routes and ${assetFiles.length} built assets; preserved legacy content and added project-anchor compatibility.`);

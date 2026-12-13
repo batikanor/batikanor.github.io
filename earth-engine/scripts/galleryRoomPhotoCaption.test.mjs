@@ -10,12 +10,14 @@ test('photo-caption measurements stay tied to the shipped DM Sans font files and
   assert.ok(theme.includes(`--portfolio-font-body: '${GALLERY_PHOTO_CAPTION_FONT_METRICS.family}'`),
     'changing the body font requires regenerating the caption advances');
   assert.equal(GALLERY_PHOTO_CAPTION_FONT_METRICS.unitsPerEm, 1000);
-  assert.equal(GALLERY_PHOTO_CAPTION_FONT_METRICS.titleWeight, 500);
-  assert.equal(GALLERY_PHOTO_CAPTION_FONT_METRICS.creditWeight, 400);
+  assert.equal(GALLERY_PHOTO_CAPTION_FONT_METRICS.titleWeight, 600);
+  assert.equal(GALLERY_PHOTO_CAPTION_FONT_METRICS.creditWeight, 500);
+  assert.ok(theme.includes(`--portfolio-weight-regular: ${GALLERY_PHOTO_CAPTION_FONT_METRICS.creditWeight};`));
+  assert.ok(theme.includes(`--portfolio-weight-medium: ${GALLERY_PHOTO_CAPTION_FONT_METRICS.titleWeight};`));
   for (const [file, expected] of Object.entries(GALLERY_PHOTO_CAPTION_FONT_METRICS.files)) {
     const bytes = await readFile(new URL(`../public/fonts/${file}`, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), expected,
-      `${file} changed; regenerate the exact 400/500 caption metrics`);
+      `${file} changed; regenerate the exact 500/600 caption metrics`);
   }
 });
 
@@ -34,12 +36,15 @@ test('the reported Decarbon photographs budget the complete original caption and
   assert.equal(JSON.stringify([group, question]), before, 'measurement never changes authored media metadata');
 });
 
-test('caption wrapping uses the heavier title advances and the original regular-weight credit advances', () => {
-  // Six 500-weight a glyphs are 3342 font units; at this width the 400-weight
-  // total of 3264 would incorrectly fit. The .03em safety reserve is included.
-  assert.equal(galleryPhotoCaptionMetrics({abovePhotoCaption: 'aaaaaa'}, 72, {uiScale: 1}).titleLines, 2);
-  assert.equal(galleryPhotoCaptionMetrics({credit: 'aaaaaa'}, 61.9, {uiScale: 1}).creditLines, 1,
-    'the same glyphs in the smaller regular credit retain their real, narrower advances');
+test('caption wrapping uses the exact title and credit advances at their different weights', () => {
+  // Six a glyphs advance 3438 units at weight 600 and 3342 at weight 500.
+  // With the .03em reserve and padding, the wrap thresholds are 74.488 and 62.836px.
+  const media = {abovePhotoCaption: 'aaaaaa', credit: 'aaaaaa'};
+  const measure = width => galleryPhotoCaptionMetrics(media, width, {uiScale: 1});
+  assert.equal(measure(74).titleLines, 2);
+  assert.equal(measure(75).titleLines, 1);
+  assert.equal(measure(62.6).creditLines, 2);
+  assert.equal(measure(63).creditLines, 1);
 });
 
 test('word boundaries and long source labels wrap without losing characters', () => {

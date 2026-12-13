@@ -103,7 +103,7 @@ h4,
 h5,
 h6 {
   font-family: var(--portfolio-font-display);
-  font-weight: 500;
+  font-weight: var(--portfolio-weight-medium);
   color: var(--portfolio-text-strong);
   line-height: 1.2;
   margin-top: 0;
@@ -152,7 +152,7 @@ a {
   border-radius: var(--portfolio-radius);
   background: var(--portfolio-accent-strong);
   color: var(--portfolio-on-accent);
-  font: 600 14px/1.4 var(--portfolio-font-body);
+  font: var(--portfolio-weight-semibold) 14px/1.4 var(--portfolio-font-body);
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .btn:hover { background: var(--portfolio-accent-hover); color: var(--portfolio-on-accent); }
@@ -384,7 +384,7 @@ p,
 .portfolio-brand {
   color: var(--portfolio-text-strong);
   font-family: var(--portfolio-font-display);
-  font-weight: 500;
+  font-weight: var(--portfolio-weight-medium);
 }
 .portfolio-brand-rule { background: var(--portfolio-accent-strong); }
 .portfolio-page-label { color: var(--portfolio-accent); }
@@ -431,7 +431,7 @@ p,
 }
 .hero-name {
   font-family: var(--portfolio-font-display);
-  font-weight: 500;
+  font-weight: var(--portfolio-weight-medium);
   letter-spacing: -0.045em;
   color: var(--portfolio-text-strong);
   background: none;

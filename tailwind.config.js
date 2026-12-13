@@ -12,6 +12,12 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontWeight: {
+        normal: "var(--portfolio-weight-regular)",
+        medium: "var(--portfolio-weight-medium)",
+        semibold: "var(--portfolio-weight-semibold)",
+        bold: "var(--portfolio-weight-bold)",
+      },
       fontFamily: {
         sans: ["var(--portfolio-font-body)"],
         display: ["var(--portfolio-font-display)"],

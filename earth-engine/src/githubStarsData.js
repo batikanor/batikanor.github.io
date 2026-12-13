@@ -3,6 +3,6 @@ export const GITHUB_STARS_URL = "https://staging.batikanor.com/site-data/gralobe
 export const GITHUB_STARS_SOURCE_URL = "https://batikanor-releases.157.180.20.129.sslip.io/stats/github/batikanor/gralobe.json";
 export const GITHUB_STARS_SNAPSHOT = Object.freeze({
   "full_name": "batikanor/gralobe",
-  "stargazers_count": 127,
-  "verified_at": "2026-10-27T10:17:02Z"
+  "stargazers_count": 129,
+  "verified_at": "2026-10-27T19:31:37Z"
 });

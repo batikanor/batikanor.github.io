@@ -70,7 +70,7 @@ a.stat-pennant:hover::before {
   justify-content: flex-end;
   gap: .190476em;
   font-size: var(--stat-font-size, 1.375em);
-  font-weight: 600;
+  font-weight: var(--portfolio-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.02381em;
   line-height: 1;
@@ -87,7 +87,7 @@ a.stat-pennant:hover::before {
   grid-row: 2;
   text-align: right;
   font-size: var(--stat-label-size, .6875em);
-  font-weight: 400;
+  font-weight: var(--portfolio-weight-regular);
   letter-spacing: 0;
   line-height: 1.2;
   opacity: .8;
@@ -111,7 +111,7 @@ a.stat-pennant:hover::before {
   grid-column: 2;
   grid-row: 1;
   font-size: var(--stat-label-size, .6875em);
-  font-weight: 400;
+  font-weight: var(--portfolio-weight-regular);
   line-height: 1.3;
   text-align: right;
   white-space: nowrap;

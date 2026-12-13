@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta http-equiv="Content-Security-Policy" content="frame-src 'self'; base-uri 'none'; object-src 'none'">
+  <title>Screen comparison · Batıkanor</title>
+  <link rel="canonical" href="https://staging.batikanor.com/devices/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="devices.css">
+  <script type="module" src="devices.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="open" viewBox="0 0 24 24"><path d="M12 5H5v14h14v-7M14 4h6v6M20 4l-9 9"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 2-2a4.25 4.25 0 0 1 6 6l-2 2m-4 4-2 2a4.25 4.25 0 0 1-6-6l2-2"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <header>
+    <div class="toolbar">
+      <h1><a href="/devices/" aria-label="Batıkanor screen comparison home">Batıkan<span>or</span></a><small>Staging</small></h1>
+      <label class="picker">
+        <select id="page" aria-label="Preview page">
+          <option value="/">Home</option>
+          <option value="/?view=world">Achievements</option>
+          <option value="/cv/">CV</option>
+          <optgroup label="Live projects">
+            <option value="/?view=live-projects&amp;project=maptheory">Maptheory</option>
+            <option value="/?view=live-projects&amp;project=space-cottbus">NASA Space Apps Cottbus</option>
+            <option value="/?view=live-projects&amp;project=cottbus">Map of Cottbus</option>
+            <option value="/?view=live-projects&amp;project=gralobe">Gralobe</option>
+          </optgroup>
+          <optgroup label="Mobile project cards">
+            <option value="/?cards=rows">A · List</option>
+            <option value="/?cards=grid">B · Grid</option>
+            <option value="/?cards=spotlight">C · Spotlight</option>
+          </optgroup>
+          <optgroup id="achievements" label="Achievements"></optgroup>
+        </select>
+        <svg aria-hidden="true"><use href="#down"/></svg>
+      </label>
+      <div id="groups" role="group" aria-label="Screen sizes">
+        <button data-group="all" aria-pressed="true"><svg aria-hidden="true"><use href="#grid"/></svg>All</button>
+        <button data-group="phones" aria-pressed="false">Phones</button>
+        <button data-group="foldables" aria-pressed="false">Foldables</button>
+        <button data-group="large" aria-pressed="false">Larger screens</button>
+      </div>
+      <div id="controls" hidden>
+        <button id="back"><svg aria-hidden="true"><use href="#grid"/></svg>Compare</button>
+        <button id="previous" aria-label="Previous size"><svg aria-hidden="true"><use href="#left"/></svg></button>
+        <button id="next" aria-label="Next size"><svg aria-hidden="true"><use href="#right"/></svg></button>
+        <button id="scale" title="Show at full size">1:1</button>
+      </div>
+      <div class="actions">
+        <a id="direct" href="/" title="Open page in a new tab" aria-label="Open page in a new tab" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#open"/></svg></a>
+        <button id="copy" aria-label="Copy comparison link" title="Copy comparison link"><svg aria-hidden="true"><use href="#link"/></svg><span>Copy link</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="guide">Select a screen to interact. The other sizes will follow the page you open. <a href="/devices/cards/">Compare project cards</a></p>
+    <div id="gallery"></div>
+    <noscript>Enable JavaScript to compare screen sizes, or <a href="/">open staging</a>.</noscript>
+  </main>
+  <footer>Live layouts in CSS pixels. Hardware folds, browser controls and touch behavior may differ on a device.</footer>
+  <div id="notice" role="status"></div>
+  <template id="screen">
+    <article>
+      <div class="label"><div><h2></h2><span></span></div><svg aria-hidden="true"><use href="#expand"/></svg></div>
+      <div class="case"><div class="screen"></div></div>
+      <button class="activate"></button>
+    </article>
+  </template>
+</body>
+</html>

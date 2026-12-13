@@ -7,6 +7,13 @@
   color-scheme: dark;
   --portfolio-font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
   --portfolio-font-display: 'Playfair Display', Georgia, serif;
+  /* Variable weights. The caption and References width tables use the
+     regular and medium advances from these same local font files. */
+  --portfolio-weight-regular: 500;
+  --portfolio-weight-medium: 600;
+  --portfolio-weight-semibold: 700;
+  --portfolio-weight-bold: 800;
+  font-weight: var(--portfolio-weight-regular);
   --portfolio-bg: #3b4345;
   --portfolio-bg-raised: #444b4c;
   --portfolio-surface: #2c3435;
@@ -28,4 +35,6 @@
   --portfolio-radius: 4px;
   --portfolio-shadow: 0 16px 48px #19222440;
 }
+:where(button, input, select, textarea) { font-weight: inherit; }
+:where(b, strong, h1, h2, h3, h4, h5, h6) { font-weight: var(--portfolio-weight-bold); }
 .portfolio-wordmark-accent { color: var(--portfolio-wordmark-accent); }

@@ -52,6 +52,7 @@ class Element {
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   closest(selector) { for (let element = this; element; element = element.parentElement) if (selector.split(',').some(part => element.matches?.(part))) return element; return null; }
   remove() { if (this.parentElement) this.parentElement.children = this.parentElement.children.filter(child => child !== this); this.parentElement = null; }
+  async play() { this.paused = false; }
   pause() { this.paused = true; this.pauseCalls = (this.pauseCalls || 0) + 1; }
   load() { this.loaded = true; this.loadCalls = (this.loadCalls || 0) + 1; }
   getContext() { return null; }
@@ -76,6 +77,7 @@ source = source.replaceAll("'./projectContent.js'", JSON.stringify(new URL('../s
 source = source.replace("'three/addons/renderers/CSS3DRenderer.js'", JSON.stringify(import.meta.resolve('three/addons/renderers/CSS3DRenderer.js')));
 source = source.replaceAll("'./galleryRoomLayout.js'", JSON.stringify(new URL('../src/galleryRoomLayout.js', import.meta.url).href));
 source = source.replaceAll("'./galleryRoomCamera.js'", JSON.stringify(new URL('../src/galleryRoomCamera.js', import.meta.url).href));
+source = source.replaceAll("'./storyAnimation.js'", JSON.stringify(new URL('../src/storyAnimation.js', import.meta.url).href));
 const {createGalleryRoomContent, galleryMediaPreview, galleryStationMedia, galleryStationLinks, galleryStoryCanvasWidth} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const stations = contestsAndActivities.map((project, index) => ({slug: project.slug, index, x: index * 18}));
 const authoredBlocks = host => descendants(host).filter(element => /(?:project-copy-(?:paragraph|heading|bullet)|gallery-room-story-(?:paragraph|heading|bullet))/.test(element.className || '')).map(element => element.textContent);
@@ -302,6 +304,9 @@ test('continuous scene and native content share the same bounded neighbor window
       room.setActive(project.slug); gallery.setActiveSlug(project.slug); gallery.setVisibleSlugs(room.visibleSlugs);
       const expected = new Set(contestsAndActivities.slice(Math.max(0, index - 1), index + 2).map(item => item.slug));
       assert.deepEqual(gallery.visibleSlugs, expected); assert.deepEqual(new Set(room.visibleSlugs), expected);
+      // A story animation initially has a poster only. Let the active
+      // article intersect, as it would when the wall comes into view.
+      for (const observer of observers) if (observer.items.size) observer.reveal();
       assert.equal(room.getStats().visibleStations, expected.size); assert.ok(expected.size <= 3);
       for (const panel of allPanels) {
         const visible = expected.has(panel.slug);
@@ -1000,4 +1005,36 @@ test('every focused story and References panel has useful reading space and nati
   assert.ok(mdsi.usefulHeight>=40,'former 302×36 MDSI story has a useful scroll viewport after approaching');
   assert.deepEqual(failures.slice(0,12),[],`${failures.length} focused text metrics failed`);
   gallery.dispose();room.dispose();
+});
+
+test('three story illustrations use posters until visible, pause, retain identity, and release playback on departure', () => {
+  const cases = [['masters-thesis', 'cartpole'], ['draeger-2023', 'monitor'], ['mdsi-bundesliga-2024', 'pass']];
+  const room = createGalleryRoomContent({scene: new Scene(), stations: cases.map(([slug]) => ({slug}))});
+  for (const [slug, name] of cases) {
+    room.setActiveSlug(slug);
+    const story = room.stationSurfaces.get(slug).story.element;
+    const figure = story.querySelector('.story-animation');
+    const player = figure.querySelector('video');
+    const toggle = figure.querySelector('button');
+    assert.equal(player.src, '');
+    assert.ok(player.poster.endsWith('/' + name + '-v1.webp'));
+    const observer = observers.find(item => item.items.has(figure.querySelector('.story-animation-picture')));
+    observer.reveal();
+    assert.ok(player.src.endsWith('/' + name + '-v1.mp4'));
+    assert.ok(player.muted && player.loop && player.playsInline);
+    assert.equal(player.paused, false);
+    room.setFocusedSurface('story');
+    assert.equal(figure.querySelector('video'), player);
+    toggle.dispatch('click', {});
+    assert.equal(player.paused, true);
+    observer.reveal();
+    assert.equal(player.paused, true);
+    toggle.dispatch('click', {});
+    assert.equal(player.paused, false);
+    room.setActiveSlug(cases.find(([key]) => key !== slug)[0]);
+    assert.ok(observer.disconnected);
+    assert.ok(player.paused);
+    assert.ok(!player.hasAttribute('src'));
+  }
+  room.dispose();
 });

@@ -4,8 +4,8 @@
 .achievement-summary-dialog [hidden]{display:none!important}
 .achievement-summary-form{margin:0}
 .achievement-summary-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.achievement-summary-title{margin:0;font-family:var(--portfolio-font-display);font-size:23px;font-weight:500;line-height:1.25;letter-spacing:-.35px}
-.achievement-summary-close{flex:0 0 auto;padding:5px 8px;border:1px solid var(--portfolio-border-soft);border-radius:4px;background:transparent;color:var(--portfolio-text-secondary);font:11px var(--portfolio-font-body);cursor:pointer}
+.achievement-summary-title{margin:0;font-family:var(--portfolio-font-display);font-size:23px;font-weight:var(--portfolio-weight-medium);line-height:1.25;letter-spacing:-.35px}
+.achievement-summary-close{flex:0 0 auto;padding:5px 8px;border:1px solid var(--portfolio-border-soft);border-radius:4px;background:transparent;color:var(--portfolio-text-secondary);font:var(--portfolio-weight-regular) 11px var(--portfolio-font-body);cursor:pointer}
 .achievement-summary-close:hover{background:var(--portfolio-surface-hover);color:var(--portfolio-text-strong)}
 
 .achievement-summary-fields{display:grid;grid-template-columns:minmax(0,1fr) 122px;align-items:start;gap:24px;min-width:0;margin:21px 0 0;padding:0;border:0}
@@ -28,7 +28,7 @@
 .achievement-summary-status{margin:10px 0 0;font-size:11px;line-height:1.45;color:var(--portfolio-text-secondary)}
 .achievement-summary-footer{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:23px;padding-top:17px;border-top:1px solid var(--portfolio-border-soft)}
 
-.achievement-summary-download{flex:0 0 auto;min-height:34px;padding:7px 14px;border:1px solid var(--portfolio-accent);border-radius:4px;background:var(--portfolio-accent);color:var(--portfolio-on-accent);font:500 12px var(--portfolio-font-body);line-height:1.3;cursor:pointer}
+.achievement-summary-download{flex:0 0 auto;min-height:34px;padding:7px 14px;border:1px solid var(--portfolio-accent);border-radius:4px;background:var(--portfolio-accent);color:var(--portfolio-on-accent);font:var(--portfolio-weight-medium) 12px var(--portfolio-font-body);line-height:1.3;cursor:pointer}
 .achievement-summary-download:hover:not(:disabled){background:var(--portfolio-accent-hover);border-color:var(--portfolio-accent-hover)}
 .achievement-summary-download:disabled,.achievement-summary-fields:disabled{opacity:.6}
 .achievement-summary-download:disabled{cursor:progress}

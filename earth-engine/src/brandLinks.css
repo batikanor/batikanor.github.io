@@ -12,7 +12,7 @@
   border-radius: 4px;
   font-family: var(--portfolio-font-body, sans-serif);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--portfolio-weight-semibold);
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;

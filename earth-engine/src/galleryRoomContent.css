@@ -25,11 +25,11 @@
 .gallery-room-title { display: flex; align-items: center; gap: 24px; padding: 6px 28px; background: linear-gradient(160deg,var(--portfolio-surface-hover),var(--portfolio-surface)); border: var(--room-border-width) solid var(--portfolio-border); }
 .gallery-room-title-copy { flex: 1; min-width: 0; }
 .gallery-room-title-content { display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 0; min-height: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; }
-.gallery-room-title h1 { margin: 0 0 4px; font-family: var(--portfolio-font-display); font-size: 36px; line-height: 1.1; font-weight: 400; overflow-wrap: break-word; }
+.gallery-room-title h1 { margin: 0 0 4px; font-family: var(--portfolio-font-display); font-size: 36px; line-height: 1.1; font-weight: var(--portfolio-weight-medium); overflow-wrap: break-word; }
 .gallery-room-title.has-long-title h1 { font-size: 30px; }
 .gallery-room-story { display: flex; flex-direction: column; background: linear-gradient(155deg,var(--portfolio-surface-hover),var(--portfolio-surface) 70%); border: var(--room-border-width) solid var(--portfolio-border); --room-copy: 16px; --room-heading: 25px; }
 .gallery-room-story-scroll { flex: 1; min-height: 0; padding: 20px 22px; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; font-size: var(--room-copy); line-height: 1.42; }
-.gallery-room-story-title { margin: 0 0 16px; font-family: var(--portfolio-font-display); font-size: var(--room-heading); font-weight: 400; line-height: 1.2; overflow-wrap: break-word; }
+.gallery-room-story-title { margin: 0 0 16px; font-family: var(--portfolio-font-display); font-size: var(--room-heading); font-weight: var(--portfolio-weight-medium); line-height: 1.2; overflow-wrap: break-word; }
 .gallery-room-story h3 { margin: 20px 0 9px; font-size: calc(var(--room-copy) * 1.06); line-height: 1.3; }
 .gallery-room-story p { margin: 0 0 14px; }
 .gallery-room-summary { padding: 0 0 1px 13px; border-left: 2px solid var(--portfolio-accent); margin-bottom: 18px; }
@@ -54,7 +54,7 @@
 .gallery-room-title.is-compact .gallery-room-technologies { font-size: 12px; }
 .gallery-room-media { display: flex; flex-direction: column; background: var(--portfolio-surface-deep); border: 4px solid var(--portfolio-surface-deep); border-radius: var(--portfolio-radius); }
 .gallery-room-screen-header { flex: 0 0 auto; min-width: 0; padding: 8px 12px; background: var(--portfolio-surface); border-bottom: var(--room-border-width) solid var(--portfolio-border-soft); }
-.gallery-room-screen-caption { margin: 0; font-weight: 500; font-family: var(--portfolio-font-body); font-size: 16px; line-height: 1.3; max-height: 63px; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; touch-action: pan-y; }
+.gallery-room-screen-caption { margin: 0; font-weight: var(--portfolio-weight-medium); font-family: var(--portfolio-font-body); font-size: 16px; line-height: 1.3; max-height: 63px; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; touch-action: pan-y; }
 .gallery-room-screen-content { position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 100px; overflow: hidden; background: var(--portfolio-surface-deep); }
 .gallery-room-media-viewport { position: relative; flex: 1 1 0; width: 100%; min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center; background: var(--portfolio-surface-deep); }
 /* Native viewers obey the physical aperture rather than their intrinsic size. */
@@ -73,7 +73,7 @@
 .gallery-room-credit { margin: 6px 0 0; font-size: 16px; line-height: 1.3; color: var(--portfolio-muted); max-height: 42px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .gallery-room-references { display: flex; flex-direction: column; background: linear-gradient(150deg,var(--portfolio-surface-hover),var(--portfolio-surface)); border: var(--room-border-width) solid var(--portfolio-border-soft); }
 .gallery-room-references-header { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 8px; padding: 7px 10px; border-bottom: var(--room-border-width) solid var(--portfolio-border-soft); }
-.gallery-room-references-header h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 1.2; font-weight: 500; }
+.gallery-room-references-header h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 1.2; font-weight: var(--portfolio-weight-medium); }
 .gallery-room-references-count { flex-shrink: 0; color: var(--portfolio-muted); font-size: 12px; }
 .gallery-room-references-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); align-content: start; gap: 3px 16px; flex: 1; min-height: 0; margin: 0; padding: 7px 10px; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; list-style: none; font-size: 14px; line-height: 1.35; scrollbar-width: thin; }
 .gallery-room-references-list li { min-width: 0; margin: 0; }
@@ -163,7 +163,7 @@
 }
 .gallery-room-photo-caption-title {
   margin: 0;
-  font: 500 calc(16px * var(--photo-ui-scale))/1.3 var(--portfolio-font-body);
+  font: var(--portfolio-weight-medium) calc(16px * var(--photo-ui-scale))/1.3 var(--portfolio-font-body);
   overflow-wrap: anywhere;
 }
 .gallery-room-photo-credit {
@@ -312,8 +312,42 @@
 }
 .gallery-room-story.is-reading-story .gallery-room-summary h3 {
   margin: 0 0 9px; color: var(--portfolio-wordmark-accent);
-  font-size: 11px; font-weight: 700; line-height: 1.3; letter-spacing: .12em; text-transform: uppercase;
+  font-size: 11px; font-weight: var(--portfolio-weight-bold); line-height: 1.3; letter-spacing: .12em; text-transform: uppercase;
 }
 .gallery-room-story.is-reading-story .gallery-room-summary p {
-  margin: 0; color: var(--portfolio-text-strong); font-size: 16px; font-weight: 500; line-height: 1.5;
+  margin: 0; color: var(--portfolio-text-strong); font-size: 16px; font-weight: var(--portfolio-weight-medium); line-height: 1.5;
+}
+
+/* These authored demonstrations move with the article in the native reader,
+   in the room and on approach. The caption and pause control stay off the art. */
+.gallery-room-story-scroll > .story-animation {
+  width: min(100%, 720px);
+  margin: 0 auto 16px;
+  overflow: hidden;
+  border: 1px solid var(--portfolio-border-soft);
+  border-radius: 4px;
+  background: #222c2e;
+}
+.story-animation-picture { width: 100%; }
+.story-animation video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.story-animation figcaption {
+  display: flex; align-items: center; gap: 8px; padding: 3px 5px 3px 11px;
+  font: var(--portfolio-weight-medium) 12px/1.35 var(--portfolio-font-body);
+  color: var(--portfolio-text-secondary);
+}
+.story-animation button {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0;
+  margin-left: auto; border: 0; border-radius: 3px; color: var(--portfolio-wordmark-accent);
+  background: transparent; cursor: pointer;
+}
+.story-animation button:is(:hover, :focus-visible) { background: var(--portfolio-surface-hover); }
+.story-animation button svg { width: 17px; height: 17px; fill: currentColor; pointer-events: none; }
+/* A wide thesis panel can show the abstract alongside the balancing rigs. */
+.gallery-room-story.is-wall-panel[data-gallery-slug="masters-thesis"] .gallery-room-story-scroll {
+  container-type: inline-size;
+}
+@container (min-width: 800px) {
+  .gallery-room-story.is-wall-panel:not(.is-focused)[data-gallery-slug="masters-thesis"] .story-animation {
+    float: right; width: 52%; margin: 0 0 12px 24px;
+  }
 }

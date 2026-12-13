@@ -1,4 +1,5 @@
 import {getProject, projectHref, projectMedia} from './projectContent.js';
+import {storyAnimation} from './storyAnimation.js';
 import {galleryPhotoSource} from './galleryRoomMediaDimensions.js';
 import {galleryPhotoCaptionMetrics} from './galleryRoomPhotoCaption.js';
 import {galleryWallCuration} from './galleryRoomCuration.js';
@@ -54,27 +55,27 @@ export function galleryStationLinks(project) {
   return links;
 }
 
-// DM Sans Regular (weight 400), extracted with FreeType FT_Get_Advance and
+// DM Sans (weight 500), extracted with FreeType FT_Get_Advance and
 // FT_LOAD_NO_SCALE from the shipped Latin/LatinExt WOFF2 files. Their head table
 // uses 1000 units/em. These are the same fonts used by --portfolio-font-body;
 // changing that font requires regenerating this table, not reusing Arial widths.
 // The artifact hashes are checked by the layout tests to make upgrades explicit.
 export const GALLERY_REFERENCE_FONT_METRICS = Object.freeze({
-  family: 'DM Sans', weight: 400, unitsPerEm: 1000,
+  family: 'DM Sans', weight: 500, unitsPerEm: 1000,
   files: Object.freeze({
     'DM-Sans-Latin-wght.woff2': '9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543',
     'DM-Sans-LatinExt-wght.woff2': 'a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49',
   }),
 });
 // ASCII 32–126, followed by authored non-ASCII letters and common punctuation.
-const REFERENCE_ADVANCES = [266,250,291,804,580,786,734,159,373,373,480,550,182,541,198,392,
-  684,312,576,591,607,610,628,534,608,628,202,227,550,550,550,524,1005,664,603,717,688,565,
-  535,758,681,234,501,584,527,841,691,774,580,774,594,580,561,655,669,968,603,580,541,314,
-  392,314,622,660,213,544,626,572,627,568,340,558,575,240,243,504,223,891,574,593,626,627,
-  370,502,392,573,527,763,496,556,458,427,234,427,550];
-const REFERENCE_UNICODE_ADVANCES = {'ß':659,'ä':544,'é':568,'ü':573,'ğ':558,'ı':223,'ş':502,
-  '—':873,'–':669,'‘':210,'’':210,'“':367,'”':367,'…':566,'•':360,'·':198,
-  '€':771,'™':772,'©':794,'®':504,
+const REFERENCE_ADVANCES = [256,269,315,820,588,822,749,171,383,383,490,559,202,552,215,403,
+  690,328,576,595,621,613,630,535,616,630,219,243,559,559,559,529,1018,678,614,723,694,571,
+  542,764,691,246,514,606,537,855,703,777,591,777,605,588,572,664,681,984,624,597,553,334,
+  403,334,639,680,220,557,635,583,636,579,350,570,589,251,253,527,237,907,588,598,635,636,
+  382,511,405,587,539,781,520,571,468,441,246,441,559];
+const REFERENCE_UNICODE_ADVANCES = {'ß':675,'ä':557,'é':579,'ü':587,'ğ':570,'ı':237,'ş':511,
+  '—':887,'–':677,'‘':224,'’':224,'“':394,'”':394,'…':604,'•':368,'·':215,
+  '€':777,'™':792,'©':791,'®':506,
   // ↗ is supplied by the system fallback, rather than either DM Sans subset.
   // Retain its existing .75em allocation and the separately measured .4em gap.
   '↗':750};
@@ -242,7 +243,9 @@ function storyHeightAt(project, width) {
   const inner = Math.max(40, width - 26);
   const summary = project.shortDescription ? 22 + 7 + lines(project.shortDescription, inner - 15) * 22.4 + 25 : 0;
   const paragraphs = String(project.longDescription || '').split(/\n+/u).map(plain).filter(Boolean);
-  return Math.ceil(60 + summary + paragraphs.reduce((sum, text) => sum + lines(text, inner) * 22.4 + 11, 0));
+  const animation = storyAnimation(project.slug);
+  const extra = animation ? Math.min(720, inner) * animation.height / animation.width + 60 : 0;
+  return Math.ceil(60 + summary + extra + paragraphs.reduce((sum, text) => sum + lines(text, inner) * 22.4 + 11, 0));
 }
 
 /** Art-directed media groups retain source/component order and native players. */
@@ -351,7 +354,10 @@ export function galleryStationPlan(project, viewport = {}) {
   const upper = rectangle(margin, startY, width - margin * 2, upperBottom - startY);
   const rightX = Math.max(margin, dock.right + gap);
   const rightRegion = rectangle(rightX, startY, width - margin - rightX, hint.y - gap - startY);
-  const lower = rectangle(rightX, Math.max(startY, dock.top + gap), width - margin - rightX,
+  // Keep the 500-weight reference labels beside the phone globe compact.
+  // An 8px gutter gives the board 128px at a 360px viewport.
+  const lowerX = phone ? Math.max(margin, dock.right + 8) : rightX;
+  const lower = rectangle(lowerX, Math.max(startY, dock.top + gap), width - margin - lowerX,
     hint.y - gap - Math.max(startY, dock.top + gap));
   const media = galleryStationMedia(project), links = galleryStationLinks(project), candidates = [];
   const curation = galleryWallCuration(project), editorial = width >= 1200 && height >= 650;
@@ -473,7 +479,7 @@ export function galleryStationPlan(project, viewport = {}) {
     }
     // Related landscape photos read as one deliberate pair beneath the story;
     // mixed collections can use a lead image and supporting rows in that area.
-    for (const fraction of [.32, .42, .52, .62]) {
+    for (const fraction of !media.length && storyAnimation(project.slug) ? [1] : [.32, .42, .52, .62]) {
       const storyHeight = Math.max(100, Math.min((main.height - gap) * fraction,
         Math.max(130, storyRequiredHeight(main.width))));
       curatedAdd(rectangle(main.x, startY, main.width, storyHeight),

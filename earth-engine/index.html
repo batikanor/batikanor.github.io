@@ -46,6 +46,29 @@
     // Paint the entry screen immediately, without requesting any map modules or tiles.
     try {
       const url = new URL(location.href);
+      // Match the phone layout before first paint, even if the application
+      // bundle is slow. An opened foldable can report a tablet-sized width.
+      const staging = ['staging.batikanor.com', 'localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+      const preview = staging && url.searchParams.get('cards');
+      if (['rows', 'grid', 'spotlight'].includes(preview)) {
+        document.documentElement.dataset.cards = preview;
+      } else if (typeof matchMedia === 'function') {
+        const touchFrame = window.parent !== window && window.name === 'batikanor-device-mobile';
+        const mobile = matchMedia(touchFrame ? '(max-width: 1000px)'
+          : '(max-width: 760px), (max-width: 1000px) and (pointer: coarse)');
+        const layout = () => {
+          if (mobile.matches) document.documentElement.dataset.cards = 'rows';
+          else delete document.documentElement.dataset.cards;
+        };
+        layout();
+        mobile.addEventListener?.('change', layout);
+      }
+      // These in-place list studies are available only on staging and locally.
+      const fieldStudy = url.searchParams.get('fields');
+      if (staging && ['cloud', 'chips', 'index', 'ribbon', 'tags',
+          'tag-cloud', 'tag-index', 'tag-stars', 'tag-pages', 'tag-ribbon-art'].includes(fieldStudy)) {
+        document.documentElement.dataset.fieldStudy = fieldStudy;
+      }
       const path = url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
       let hash = '';
       try { hash = decodeURIComponent(url.hash.slice(1)); } catch { /* Ignore malformed old anchors. */ }
@@ -119,7 +142,7 @@
               <div class="intro-project-window intro-project-gralobe" data-project="gralobe" data-project-name="Gralobe" data-slot="2" data-front="false">
                 <button class="intro-project-surface" type="button" data-select-project="gralobe" aria-label="Bring Gralobe to the front" aria-pressed="false"></button>
                 <div class="intro-project-header" aria-hidden="true"><span class="intro-project-name">Gralobe</span></div>
-                <div class="intro-project-body"><a class="intro-project-open intro-project-brand" href="/?view=live-projects&amp;project=gralobe" aria-label="Explore Gralobe" draggable="false"><span class="intro-gralobe-wordmark">gralobe</span></a><span class="intro-project-stats stat-pennants"><a class="intro-project-stars stat-pennant stat-pennant--github" href="https://github.com/batikanor/gralobe" target="_blank" rel="noopener noreferrer" aria-label="127 GitHub stars — view repository, opens in a new tab" data-github-repo="batikanor/gralobe" draggable="false"><span class="stat-pennant-brand" aria-hidden="true"></span><span class="stat-pennant-value"><span class="stat-pennant-number">127</span></span><span class="stat-pennant-label">stars</span></a><a class="intro-project-downloads stat-pennant stat-pennant--npm" href="https://www.npmjs.com/package/gralobe" target="_blank" rel="noopener noreferrer" aria-label="npm downloads…" data-npm-package="gralobe" data-npm-published-on="2025-11-29" aria-live="polite" draggable="false"><span class="stat-pennant-brand" aria-hidden="true"></span><span class="stat-pennant-value"><span class="stat-pennant-number" data-npm-count>…</span></span><span class="stat-pennant-label">downloads</span></a></span></div>
+                <div class="intro-project-body"><a class="intro-project-open intro-project-brand" href="/?view=live-projects&amp;project=gralobe" aria-label="Explore Gralobe" draggable="false"><span class="intro-gralobe-wordmark">gralobe</span></a><span class="intro-project-stats stat-pennants"><a class="intro-project-stars stat-pennant stat-pennant--github" href="https://github.com/batikanor/gralobe" target="_blank" rel="noopener noreferrer" aria-label="129 GitHub stars — view repository, opens in a new tab" data-github-repo="batikanor/gralobe" draggable="false"><span class="stat-pennant-brand" aria-hidden="true"></span><span class="stat-pennant-value"><span class="stat-pennant-number">129</span></span><span class="stat-pennant-label">stars</span></a><a class="intro-project-downloads stat-pennant stat-pennant--npm" href="https://www.npmjs.com/package/gralobe" target="_blank" rel="noopener noreferrer" aria-label="npm downloads…" data-npm-package="gralobe" data-npm-published-on="2025-11-29" aria-live="polite" draggable="false"><span class="stat-pennant-brand" aria-hidden="true"></span><span class="stat-pennant-value"><span class="stat-pennant-number" data-npm-count>…</span></span><span class="stat-pennant-label">downloads</span></a></span></div>
                 <a class="intro-project-domain" href="https://gralobe.maptheory.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit gralobe.maptheory.org — opens in a new tab" draggable="false">gralobe.maptheory.org</a>
               </div>
             </div>

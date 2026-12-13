@@ -1,0 +1,55 @@
+.toolbar, main {
+  width: min(100% - 5vw, 1280px);
+  padding-inline: 0;
+  margin: auto;
+}
+.toolbar { gap: 12px; }
+a { text-decoration: none; }
+.brand { font: 650 24px/1.2 Playfair, Georgia, serif; letter-spacing: -.05em; }
+.brand span { color: #94703d; }
+.toolbar small { font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .13em; }
+.toolbar small::before {
+  content: ''; display: inline-block; margin: 0 6px 1px 0;
+  width: 6px; height: 6px; border-radius: 50%; background: #df9200;
+}
+.devices, .choice a, .choice button {
+  display: inline-flex; gap: 6px; align-items: center; padding: 0 10px;
+  min-height: 36px; border-radius: 7px; font-size: 13px; font-weight: 650;
+}
+.devices { margin-left: auto; background: var(--ink); color: white; }
+.devices:hover { background: #3a5556; }
+.title, .choice { display: flex; align-items: center; }
+.title { gap: 10px; margin: clamp(18px, 3.5vh, 38px) 0 20px; }
+h1 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -.04em; }
+.title span { margin-left: auto; color: var(--muted); font-size: 13px; }
+.comparisons {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(16px, 2.5vw, 34px); padding-bottom: 48px;
+}
+article {
+  width: 100%; grid-row: span 3; display: grid; grid-template-rows: subgrid;
+  align-items: start;
+}
+.choice { gap: 8px; }
+h2 { margin-right: auto; font-size: 19px; }
+.choice a { background: white; border: 1px solid var(--line); }
+.choice svg { width: 15px; height: 15px; }
+.choice :is(a,button):hover { background: #e8ebe6; }
+article p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 4px 0 16px; }
+.case { width: 100%; }
+.screen { width: 100%; aspect-ratio: 390 / 480; }
+iframe { width: 390px; opacity: 0; }
+iframe.ready { opacity: 1; }
+@media (max-width: 900px) {
+  .toolbar { width: calc(100% - 28px); }
+  main { width: min(100% - 24px, 404px); }
+  .comparisons { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
+  article { display: block; grid-row: auto; }
+  .title { margin: 24px 0 18px; flex-wrap: wrap; }
+  h1 { font-size: clamp(20px, 6vw, 24px); }
+  .title span { font-size: 12px; }
+  .brand { font-size: 21px; }
+  .toolbar { gap: 8px; }
+  .toolbar small { font-size: 9px; }
+  article p { margin: 2px 0 12px; }
+}

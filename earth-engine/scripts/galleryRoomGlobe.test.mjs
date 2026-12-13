@@ -490,6 +490,7 @@ test('ordinary gallery globes retain the first active project and fitted satelli
 test('native cluster, zoom, keyboard, chooser and reset wiring preserve the fixed phone viewport', () => {
   const fixture = globeDocument(188), selections = [];
   const globe = createFixtureGlobe({container: fixture.container, achievements: projects, onSelect: slug => selections.push(slug)});
+  fixture.images[0].onload();fixture.tick(0);
   const find = className => fixture.descendants().find(element => element.classList.contains(className));
   const canvas = find('gallery-room-globe-canvas');
   const tools = fixture.descendants().filter(element => element.classList.contains('gallery-room-globe-tool'));
@@ -607,6 +608,7 @@ test('manual globe exploration restores real clusters and a new project choice r
     const fixture = globeDocument(224), selected = 'bayer-ai-2024', selections = [];
     const globe = createFixtureGlobe({container: fixture.container, achievements: projects, initialSlug: selected,
       onSelect: slug => selections.push(slug)});
+    fixture.images[0].onload();fixture.tick(0);
     const canvas = fixture.descendants().find(node => node.classList.contains('gallery-room-globe-canvas'));
     const tools = fixture.descendants().filter(node => node.classList.contains('gallery-room-globe-tool'));
     try {
@@ -711,6 +713,69 @@ test('a native tap interrupting an intercity flight restores exploration instead
   } finally {globe.dispose();}
 });
 
+test('the first entrance paint waits for a decoded Earth, including a fast response inside the frame cap', async () => {
+  const fixture = globeDocument(260, {reducedMotion: false}), {container} = fixture;
+  const globe = createFixtureGlobe({container, achievements: projects, initialSlug: null});
+  const renderer = globeFixtureRenderers.at(-1), [image] = fixture.images;
+  let decoded;
+  image.decode = () => new Promise(resolve => {decoded = resolve;});
+  const loading = () => container.classList.contains('is-globe-loading');
+  try {
+    assert.equal(image.fetchPriority, 'high');
+    fixture.tick(0);
+    assert.equal(loading(), true);assert.equal(container.getAttribute('aria-busy'), 'true');
+    assert.equal(container.dispatch('wheel', {deltaY: -120}).prevented, undefined, 'no invisible zoom trap');
+    const loadingImage = image.onload();fixture.tick(10);
+    assert.equal(renderer.info.render.calls, 0);assert.equal(globe.getStats().textureLoaded, false);
+    decoded();await loadingImage;
+    assert.equal(loading(), true, 'the image alone is not a painted frame');
+    fixture.tick(16);
+    assert.equal(renderer.info.render.calls, 1);
+    assert.equal(renderer.scene.getObjectByName('gallery-globe-daylight-earth').material.map.image, image);
+    assert.equal(loading(), false);assert.equal(container.getAttribute('aria-busy'), null);
+    globe.resize();fixture.tick(29);fixture.tick(55);
+    assert.equal(renderer.info.render.calls, 2, 'a one-off resize still repaints an idle globe');
+    assert.equal(fixture.pending.size, 0);
+  } finally {globe.dispose();}
+});
+
+test('a failed world image retries the compact map once, then offers native selection and recovery', async () => {
+  const fixture = globeDocument(260), {container, images} = fixture, selected = [];
+  const globe = createFixtureGlobe({container, achievements: projects, initialSlug: null, onSelect: slug => selected.push(slug)});
+  const retry = fixture.descendants().find(node => node.classList.contains('gallery-room-globe-retry'));
+  try {
+    images[0].onerror();
+    assert.equal(images.length, 2);assert.match(images[1].src, /world-small\.jpg/);
+    assert.equal(retry.hidden, true);
+    images[1].decode = () => Promise.reject(new Error('corrupt image'));
+    await images[1].onload();fixture.tick(300);
+    assert.equal(images.length, 2);assert.equal(globe.getStats().frames, 0);
+    assert.ok(container.classList.contains('is-fallback'));assert.equal(retry.hidden, false);
+    const select = fixture.descendants().find(node => node.tagName === 'SELECT');
+    select.value = projects[2].slug;select.dispatch('change');assert.deepEqual(selected, [projects[2].slug]);
+    retry.dispatch('click');fixture.window.dispatch('online');
+    assert.equal(images.length, 3, 'concurrent triggers share a single retry');
+    images[2].onload();fixture.tick(350);
+    assert.equal(globe.getStats().frames, 1);assert.equal(retry.hidden, true);
+    assert.equal(container.classList.contains('is-fallback'), false);
+  } finally {globe.dispose();}
+});
+
+test('slower connections start small and a late reconnect or decode cannot revive a disposed map', async () => {
+  const fixture = globeDocument(260), {container, images, window} = fixture;
+  window.navigator = {connection: {effectiveType: '3g'}};
+  const globe = createFixtureGlobe({container, achievements: projects, initialSlug: null});
+  assert.match(images[0].src, /world-small\.jpg/);
+  images[0].onerror();window.dispatch('online');assert.equal(images.length, 2);
+  let decoded;
+  images[1].decode = () => new Promise(resolve => {decoded = resolve;});
+  const loading = images[1].onload();
+  globe.dispose();decoded();await loading;window.dispatch('online');fixture.tick(1000);
+  assert.equal(globe.getStats().textureLoaded, false);assert.equal(images.length, 2);
+  assert.equal(window.listeners.get('online').size, 0);assert.equal(fixture.pending.size, 0);
+  assert.equal(container.getAttribute('aria-busy'), null);assert.equal(container.children.length, 0);
+});
+
 test('natural Earth texture keeps its original daylight colors across the entire globe', () => {
   const fixture = globeDocument(), globe = createFixtureGlobe({container: fixture.container, achievements: projects});
   const image = fixture.images[0];assert.match(image.src, /^\/assets\/gallery\/satellite\/world\.jpg\?v=[0-9a-f]{12}$/);
@@ -806,6 +871,7 @@ test('imagery credits open only on request, preserve linked attribution, and clo
 
 test('selected marker and pulse keep their screen size from city zoom through maximum zoom while graticules hide', () => {
   const fixture = globeDocument(), globe = createFixtureGlobe({container: fixture.container, achievements: projects});
+  fixture.images[0].onload();
   const tools = fixture.descendants().filter(node => node.classList.contains('gallery-room-globe-tool'));
   const canvas = fixture.descendants().find(node => node.classList.contains('gallery-room-globe-canvas'));
   for (let step = 0; step < 5; step++) {

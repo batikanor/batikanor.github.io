@@ -9,7 +9,7 @@
   box-shadow: 0 8px 25px #06111691;
   font-family: var(--portfolio-font-body);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: var(--portfolio-weight-bold);
   letter-spacing: .08em;
   white-space: nowrap;
 }
@@ -82,7 +82,7 @@
 .explorer-head strong {
   color: var(--portfolio-text-strong);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: var(--portfolio-weight-bold);
   letter-spacing: .13em;
   text-transform: uppercase;
 }
@@ -117,7 +117,7 @@
   padding: 5px 13px 9px;
   color: var(--portfolio-accent);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: var(--portfolio-weight-bold);
   letter-spacing: .07em;
 }
 #explorer-list {
@@ -144,9 +144,9 @@
 .explorer-event:hover,
 .explorer-event:focus-visible,
 .explorer-event[aria-current="true"] { background: color-mix(in srgb, var(--portfolio-accent) 16%, transparent); }
-.explorer-event-number { flex: none; width: 23px; padding-top: 3px; color: var(--portfolio-accent); font-size: 10px; font-weight: 700; }
+.explorer-event-number { flex: none; width: 23px; padding-top: 3px; color: var(--portfolio-accent); font-size: 10px; font-weight: var(--portfolio-weight-bold); }
 .explorer-event-copy { display: grid; gap: 4px; min-width: 0; }
-.explorer-event-copy strong { overflow: hidden; color: var(--portfolio-text-strong); font-size: 12px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.explorer-event-copy strong { overflow: hidden; color: var(--portfolio-text-strong); font-size: 12px; font-weight: var(--portfolio-weight-bold); line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
 .explorer-event-copy small { color: var(--portfolio-muted); font-size: 10px; line-height: 1.35; }
 #explorer-empty { margin: 0; padding: 22px 14px; color: var(--portfolio-text-secondary); font-size: 12px; }
 

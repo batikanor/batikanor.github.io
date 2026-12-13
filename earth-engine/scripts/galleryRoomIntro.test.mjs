@@ -481,3 +481,27 @@ test('direct gallery aliases name the selected wall without adding Back entries'
   await classic.paint();await classic.enter();await classic.ready('earth-ready');
   assert.equal(classic.location.href, 'https://batikanor.com/?experience=earth&view=world');
 });
+
+test('the entrance selects the list before paint, responds to resizing and honors only staging design overrides', () => {
+  function entrance(href, matches, name = '') {
+    const root = {dataset:{portfolioExperience:'gallery'}, classList:classes()};
+    const window = {name};
+    window.parent = name ? {} : window;
+    const media = {matches, addEventListener(type, cb) { assert.equal(type, 'change'); this.update = cb; }};
+    vm.runInNewContext(classifier,{URL, location:{href}, window, document:{documentElement:root},
+      matchMedia(query) { media.query = query; return media; }});
+    return {root,media};
+  }
+  const {root,media} = entrance('https://staging.batikanor.com/?project=gralobe',true);
+  assert.equal(root.dataset.cards,'rows');
+  assert.match(media.query,/760px.*1000px.*pointer: coarse/);
+  media.matches = false; media.update();
+  assert.equal(root.dataset.cards,undefined);
+  media.matches = true; media.update();
+  assert.equal(root.dataset.cards,'rows');
+  assert.equal(entrance('https://staging.batikanor.com/',true,'batikanor-device-mobile').media.query,'(max-width: 1000px)');
+  assert.equal(entrance('https://staging.batikanor.com/?cards=grid',true).root.dataset.cards,'grid');
+  assert.equal(entrance('https://staging.batikanor.com/?cards=rows',false).root.dataset.cards,'rows');
+  assert.equal(entrance('https://batikanor.com/?cards=rows',false).root.dataset.cards,undefined);
+  assert.equal(entrance('https://batikanor.com/?cards=spotlight',true).root.dataset.cards,'rows');
+});

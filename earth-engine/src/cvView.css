@@ -47,7 +47,7 @@
   display: inline-flex;
   align-items: baseline;
   color: var(--portfolio-text-strong);
-  font: 500 27px/1.1 var(--portfolio-font-display);
+  font: var(--portfolio-weight-medium) 27px/1.1 var(--portfolio-font-display);
   letter-spacing: -1.2px;
   text-decoration: none;
   white-space: nowrap;
@@ -57,12 +57,12 @@
 .cv-view-kicker {
   color: var(--portfolio-accent);
   font-size: 9px;
-  font-weight: 700;
+  font-weight: var(--portfolio-weight-bold);
   letter-spacing: .18em;
 }
 .cv-view-heading h2 {
   margin: 4px 0 0;
-  font: 500 22px/1.15 var(--portfolio-font-display);
+  font: var(--portfolio-weight-medium) 22px/1.15 var(--portfolio-font-display);
   color: var(--portfolio-text-strong);
 }
 .cv-view-actions { display: flex; flex: 1 1 520px; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px; }
@@ -79,7 +79,7 @@
   color: var(--portfolio-text-secondary);
   font-family: inherit;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--portfolio-weight-medium);
   line-height: 1.2;
   letter-spacing: .015em;
   text-decoration: none;
