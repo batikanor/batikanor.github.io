@@ -334,3 +334,28 @@ test('the mobile list exposes one project link and keeps keyboard focus on the n
   api.dispose();
   assert.ok(disconnected);
 });
+
+test('mobile tiles describe visible counts and only expose links on the selected tile', () => {
+  const f = fixture();
+  f.document.documentElement = {dataset: {cards: 'rows'}};
+  const gralobe = f.cards.find(card => card.project.id === 'gralobe');
+  const stats = new f.Element('span', 'intro-project-stats');
+  const stars = new f.Element('a'), downloads = new f.Element('a');
+  stars.setAttribute('aria-label', '129 GitHub stars — view repository');
+  downloads.setAttribute('aria-label', '10,429 npm downloads');
+  stats.append(stars, downloads);
+  gralobe.body.append(stats);
+  const visitors = new f.Element('span', 'stat-pennant--visitors');
+  visitors.textContent = '~100 daily unique visitors';
+  f.cards[0].body.append(visitors);
+  const api = f.mount();
+  assert.equal(stats.inert, true);
+  assert.match(gralobe.surface.getAttribute('aria-label'), /129 GitHub stars, 10,429 npm downloads/);
+  assert.match(f.cards[0].surface.getAttribute('aria-label'), /~100 daily unique visitors/);
+  api.select('gralobe');
+  assert.equal(stats.inert, false);
+  api.select('cottbus');
+  assert.equal(stats.inert, true);
+  assert.equal(stats.parentElement, gralobe.body);
+  api.dispose();
+});

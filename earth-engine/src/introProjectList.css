@@ -1,5 +1,4 @@
-/* The list and the staging comparisons share the same four native links.
-   A collapsed row uses its existing selection button over the inactive logo. */
+/* Mobile project layouts reuse the desktop links and selection buttons. */
 html[data-cards] #intro-screen .intro-exploration {
   --intro-visual-size: 238px;
   --intro-map-size: clamp(120px, 35vw, 180px);
@@ -50,34 +49,89 @@ html[data-cards] #intro-project-fan .stat-pennant-caption > .stat-pennant-unique
 html[data-cards] #intro-project-fan .stat-pennant--visitors .stat-pennant-value { color: #78d6c6; }
 html[data-cards] #intro-project-fan .intro-project-surface { display: none; }
 
-/* List: keep all projects visible, expanding only the active one. */
-html[data-cards="rows"] #intro-project-fan {
-  border: 1px solid var(--portfolio-border-soft); border-radius: 9px;
-  overflow: hidden; background: var(--portfolio-surface-deep);
-}
-html[data-cards="rows"] #intro-project-fan .intro-project-window {
-  flex: 0 0 46px; justify-content: center;
-}
-html[data-cards="rows"] #intro-project-fan .intro-project-window + .intro-project-window {
-  border-top: 1px solid #e8eeed24;
-}
-html[data-cards="rows"] #intro-project-fan .intro-project-window[data-front="true"] {
-  flex: 1; background: #d7bf9516; box-shadow: inset 3px 0 #d7bf95;
-}
-html[data-cards="rows"] #intro-project-fan [data-front="false"] :is(.intro-project-stats, .intro-project-domain) { display:none; }
+/* Only the selected tile exposes its domain and links. Unselected tiles
+   keep their figures visible underneath the full-tile selection button. */
+html[data-cards="rows"] #intro-project-fan [data-front="false"] .intro-project-domain { display: none; }
 html[data-cards="rows"] #intro-project-fan [data-front="false"] .intro-project-surface {
   display: block; z-index: 2; cursor: pointer;
 }
-html[data-cards="rows"] #intro-project-fan [data-front="false"] .intro-project-brand { padding: 0 8px; gap: 6px; text-align: center; pointer-events: none; }
-html[data-cards="rows"] #intro-project-fan .intro-project-surface:hover { background:#ffffff0b; }
-html[data-cards="rows"] #intro-project-fan .intro-project-space .intro-project-mark { display: none; }
-html[data-cards="rows"] #intro-project-fan .intro-project-space .intro-project-brand { font-size: 12px; text-align: center; }
-html[data-cards="rows"] #intro-project-fan [data-front="true"] .intro-project-brand { min-height: 28px; padding: 0 8px; }
-html[data-cards="rows"] #intro-project-fan .intro-project-stats { gap: 7px; --stat-brand-width: 28px; }
-html[data-cards="rows"] #intro-project-fan .stat-pennant { font-size: 11px; }
-html[data-cards="rows"] #intro-project-fan .intro-project-gralobe .stat-pennant { font-size: 10px; }
+html[data-cards="rows"] #intro-project-fan [data-front="false"] .intro-project-brand { pointer-events: none; }
+html[data-cards="rows"] #intro-project-fan .intro-project-surface:hover { background: #ffffff0b; }
+
+/* Staging can explicitly select an older comparison layout. */
+html[data-cards="rows"]:where(:not([data-metrics])) #intro-project-fan {
+  & .intro-project-window .intro-project-brand { min-height: 24px; }
+  & [data-front="true"] .intro-project-brand { min-height: 28px; }
+  & .intro-project-window .intro-project-stats {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    --stat-brand-width: 32px;
+  }
+  & .intro-project-window .stat-pennant {
+    min-height: 24px;
+    color: #e9eeeb; font-size: 12px;
+    gap: 4px;
+  }
+  & .stat-pennant--github .stat-pennant-value::after {
+    font-size: .86em;
+    color: #f4c572;
+    text-shadow: none;
+  }
+  & .stat-pennant--npm .stat-pennant-brand {
+    color: #ff9a94;
+    min-width: 22px; min-height: 7.5px;
+  }
+  & .stat-pennant--visitors .stat-pennant-value { color: #84e4cf; font-weight: 800; }
+  & .stat-pennant-caption { color: var(--portfolio-text-secondary); }
+  & .intro-project-window .intro-project-surface { border-radius: inherit; }
+  & .intro-project-window .intro-project-surface:focus-visible { outline-offset: -3px; }
+  & .intro-project-window .intro-project-domain { line-height: 1.25; }
+  & [data-front="true"] a.stat-pennant:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+html[data-cards="rows"]:where(:not([data-metrics])) #intro-screen {
+  & .intro-exploration { grid-template-columns: minmax(0, 1fr); gap: 14px; --intro-map-size: 118px; }
+  & .intro-achievement-choice {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  & .intro-actions { grid-column: 2; grid-row: 1; }
+  & .intro-live-choice { gap: 10px; }
+  & .intro-live-choice .intro-enter { font-size: 13px; padding-inline: 14px; }
+}
+html[data-cards="rows"]:where(:not([data-metrics])) #intro-screen .intro-exploration { --intro-visual-size: 236px; }
+html[data-cards="rows"]:where(:not([data-metrics])) #intro-project-fan {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr;
+  gap: 8px; background: none; border: 0; border-radius: 9px; overflow: visible;
+  & .intro-project-window {
+    justify-content: center;
+    background: var(--portfolio-surface-deep);
+    border-radius: 9px;
+    border: 1px solid var(--portfolio-border-soft);
+  }
+  & .intro-project-window + .intro-project-window { border-top-color: #e8eeed24; }
+  & .intro-project-window[data-front="true"] {
+    box-shadow: none;
+    border-color: var(--portfolio-wordmark-accent);
+    background: #d7bf9510;
+  }
+  & .intro-project-window .intro-project-brand {
+    flex-direction: column; gap: 4px; padding: 0 5px;
+    font-size: 14px; text-align: center; text-wrap: balance;
+  }
+  & .intro-project-window .intro-project-mark { width: 30px; height: 30px; }
+  & .intro-project-space .intro-project-mark { display: block; width: 84px; }
+  & .intro-project-space .intro-project-brand { font-size: 12px; }
+  & .intro-project-gralobe .intro-gralobe-wordmark { font-size: 23px; }
+  & .intro-project-window .intro-project-stats { gap: 2px; }
+  & .intro-project-gralobe .stat-pennant { flex-direction: column-reverse; gap: 3px; width: 46%; }
+  & .intro-project-gralobe .stat-pennant-brand { --stat-brand-width: 38px; }
+  & .intro-project-gralobe .stat-pennant + .stat-pennant { border-left: 1px solid var(--portfolio-border-soft); }
+  & .intro-project-window .stat-pennant-value { font-size: 15px; }
+  & .intro-project-window .stat-pennant-caption { font-size: 11px; }
+  & .intro-project-body { gap: 5px; }
+}
 @media (max-width: 360px) {
-  html[data-cards="rows"] #intro-project-fan .intro-project-brand { font-size: 11px; }
-  html[data-cards="rows"] #intro-project-fan .intro-project-space .intro-project-brand { font-size: 11.5px; }
-  html[data-cards="rows"] #intro-project-fan .intro-project-stats { --stat-brand-width: 23px; gap: 5px; }
+  html[data-cards="rows"]:where(:not([data-metrics])) #intro-project-fan .intro-project-window .stat-pennant-value { font-size: 13px; }
+  html[data-cards="rows"]:where(:not([data-metrics])) #intro-project-fan .intro-project-window .intro-project-brand { font-size: 12px; }
 }

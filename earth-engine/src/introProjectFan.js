@@ -4,6 +4,47 @@ import {mountGithubStars} from './githubStars.js';
 const mountedFans = new WeakMap();
 const modified = event => event.ctrlKey || event.metaKey || event.altKey || event.shiftKey;
 
+// Keep a verified count on mobile tiles while npm is pending or unavailable.
+// The normal link renderer replaces this value on every successful refresh.
+function tileDownloads(link, host) {
+  const number = link?.querySelector('[data-npm-count]');
+  if (!number || link.dataset.npmPackage !== 'gralobe') return () => {};
+  const key = 'batikanor:gralobe:downloads';
+  const valid = value => typeof value === 'string' && /^\d{1,3}(,\d{3})*$/.test(value);
+  let saved = {count: '10,429', checked: '2026-12-15'};
+  let original;
+  try {
+    const local = JSON.parse(host.localStorage.getItem(key));
+    if (valid(local?.count) && /^\d{4}-\d{2}-\d{2}$/.test(local.checked) &&
+        local.checked >= saved.checked) saved = local;
+  } catch { /* Storage is optional. */ }
+  return mobile => {
+    const count = number.textContent;
+    if (original && count === saved.count && link.title === original.snapshotTitle) {
+      if (mobile) return;
+      number.textContent = original.count;
+      link.title = original.title;
+      link.setAttribute('aria-label', original.label);
+    }
+    original = null;
+    delete link.dataset.snapshot;
+    if (!mobile) return;
+    if (valid(count)) {
+      const checked = new Date().toISOString().slice(0, 10);
+      if (count === saved.count && saved.checked === checked) return;
+      saved = {count, checked};
+      try { host.localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Storage is optional. */ }
+      return;
+    }
+    const snapshotTitle = saved.count + ' npm downloads, last checked ' + saved.checked;
+    original = {count, title: link.title, label: link.getAttribute('aria-label'), snapshotTitle};
+    number.textContent = saved.count;
+    link.title = snapshotTitle;
+    link.setAttribute('aria-label', snapshotTitle);
+    link.dataset.snapshot = saved.checked;
+  };
+}
+
 /** Keep visual stacking separate from native links, focus and DOM order. */
 export function mountIntroProjectFan(fan, {
   link = fan?.ownerDocument?.getElementById?.('intro-live-projects'),
@@ -31,6 +72,24 @@ export function mountIntroProjectFan(fan, {
   const help = fan.ownerDocument?.getElementById?.('intro-project-fan-help');
   const fanHelp = help?.textContent;
   const inList = () => root?.dataset?.cards === 'rows';
+  const gralobe = cards.find(card => card.id === 'gralobe');
+  const stats = gralobe?.node.querySelector('.intro-project-stats');
+  const visitors = fan.querySelector('.stat-pennant--visitors');
+  let refreshDownloads;
+  function syncStats() {
+    const mobile = inList();
+    if (mobile) refreshDownloads ??= tileDownloads(fan.querySelector('.intro-project-downloads'), host);
+    refreshDownloads?.(mobile);
+    if (!stats || !mobile) return;
+    const descriptions = [...stats.querySelectorAll('a')].filter(link => !link.hidden)
+      .map(link => link.getAttribute('aria-label')?.split(' — ')[0]);
+    gralobe.surface.setAttribute('aria-label', ['Select ' + gralobe.name, ...descriptions].join(', '));
+  }
+  function setCovered(card, covered) {
+    // The full-tile button covers inactive links. Skip them in the Tab order.
+    card.logo.inert = covered;
+    if (card === gralobe && stats) stats.inert = covered;
+  }
   function syncLayout() {
     if (disposed || !cards.length) return;
     const list = inList();
@@ -38,9 +97,12 @@ export function mountIntroProjectFan(fan, {
       help.textContent = list ? 'Select a project to see its details. Open the selected name to explore.' : fanHelp;
     }
     for (const [index, card] of cards.entries()) {
-      card.logo.inert = list && index !== selectedIndex;
-      card.surface.setAttribute('aria-label', list ? `Select ${card.name}` : `Bring ${card.name} to the front`);
+      setCovered(card, list && index !== selectedIndex);
+      const label = list ? `Select ${card.name}` : `Bring ${card.name} to the front`;
+      const describe = list && card.id === 'maptheory' && visitors;
+      card.surface.setAttribute('aria-label', describe ? label + ', ' + visitors.textContent.trim() : label);
     }
+    syncStats();
   }
 
   function applySelection(index) {
@@ -54,7 +116,7 @@ export function mountIntroProjectFan(fan, {
       card.node.dataset.front = String(selected);
       card.node.dataset.slot = String(selected ? cards.length - 1 : rearSlot++);
       card.surface.setAttribute('aria-pressed', String(selected));
-      card.logo.inert = inList() && !selected;
+      setCovered(card, inList() && !selected);
     }
     const selected = cards[index], href = selected.logo.getAttribute('href');
     if (link && href) {
@@ -228,6 +290,11 @@ export function mountIntroProjectFan(fan, {
   const initial = cards.findIndex(card => card.node.dataset.front === 'true');
   applySelection(shared >= 0 ? shared : Math.max(0, initial));
   syncLayout();
+  if (stats && host?.MutationObserver) {
+    const observer = new host.MutationObserver(syncStats);
+    observer.observe(stats, {subtree: true, attributeFilter: ['aria-label', 'hidden']});
+    listeners.push(() => observer.disconnect());
+  }
   if (root && host?.MutationObserver) {
     const observer = new host.MutationObserver(syncLayout);
     observer.observe(root, {attributeFilter: ['data-cards']});
