@@ -47,7 +47,7 @@ function fixture(study) {
 const labels = getAchievementTags(contestsAndActivities).map(tag => tag.label).sort((a, b) => a.localeCompare(b, 'en'));
 function mounted(study) {
   const f = fixture(study);
-  assert.deepEqual(mountCompactAchievementTags({ document: f.document, projects: contestsAndActivities }), { count: 92 });
+  assert.deepEqual(mountCompactAchievementTags({ document: f.document, projects: contestsAndActivities }), { count: 94 });
   assert.equal(f.original.hidden, true);
   assert.equal(f.label.nodeValue, 'From my achievements:');
   assert.equal(mountCompactAchievementTags({ document: f.document, projects: contestsAndActivities }), null);
@@ -55,16 +55,16 @@ function mounted(study) {
 }
 
 test('cloud and index expose each actual tag once in a keyboard-focusable region', () => {
-  assert.equal(labels.length, 92);
+  assert.equal(labels.length, 94);
   for (const study of ['tag-cloud', 'tag-index']) {
     const wrapper = mounted(study);
     const scroll = wrapper.querySelector('.intro-compact-scroll');
     assert.equal(scroll.attributes.tabindex, '0');
     assert.equal(scroll.attributes.role, 'region');
     assert.equal(scroll.attributes['aria-label'], 'Achievement tags, scroll to explore');
-    assert.equal(wrapper.querySelector('.intro-compact-caption').textContent, '92 tags · Scroll to explore');
+    assert.equal(wrapper.querySelector('.intro-compact-caption').textContent, '94 tags · Scroll to explore');
     const list = wrapper.querySelector(study === 'tag-cloud' ? '.intro-compact-cloud' : '.intro-compact-index');
-    assert.equal(list.children.length, 92);
+    assert.equal(list.children.length, 94);
     assert.deepEqual(list.children.map(item => study === 'tag-cloud' ? item.textContent : item.querySelector('.intro-compact-name').textContent), labels);
     if (study === 'tag-index') {
       let previous = '';
@@ -105,7 +105,7 @@ test('native paging reaches all labels once, clamps endpoints and returns to the
   assert.equal(position.attributes['aria-live'], 'polite');
   assert.equal(previous.attributes['aria-label'], 'Previous achievement tags');
   assert.equal(next.attributes['aria-label'], 'Next achievement tags');
-  assert.equal(position.textContent, '1–6 of 92');
+  assert.equal(position.textContent, '1–6 of 94');
   assert.equal(previous.attributes['aria-disabled'], 'true');
   const visited = [];
   for (;;) {
@@ -117,12 +117,12 @@ test('native paging reaches all labels once, clamps endpoints and returns to the
     assert.equal(page.scrollTop, 0, 'a new page starts at its first tag');
   }
   assert.deepEqual(visited, labels);
-  assert.equal(position.textContent, '91–92 of 92');
+  assert.equal(position.textContent, '91–94 of 94');
   next.fire('click');
-  assert.equal(position.textContent, '91–92 of 92');
+  assert.equal(position.textContent, '91–94 of 94');
   while (previous.attributes['aria-disabled'] !== 'true') previous.fire('click');
   previous.fire('click');
-  assert.equal(position.textContent, '1–6 of 92');
+  assert.equal(position.textContent, '1–6 of 94');
   assert.deepEqual(list.children.map(item => item.textContent), labels.slice(0, 6));
 });
 
@@ -136,18 +136,18 @@ test('select and slider stay synchronized with position, dot and accessible valu
   assert.equal(select.attributes['aria-label'], 'Choose achievement tag');
   assert.deepEqual(select.children.map(option => option.textContent), labels);
   assert.equal(range.attributes['aria-label'], 'Browse achievement tags');
-  assert.equal(range.min, '0'); assert.equal(range.max, '91'); assert.equal(range.step, '1');
+  assert.equal(range.min, '0'); assert.equal(range.max, '93'); assert.equal(range.step, '1');
   assert.equal(dots.attributes['aria-hidden'], 'true');
-  assert.equal(dots.children.length, 92);
+  assert.equal(dots.children.length, 94);
   const check = index => {
     assert.equal(select.value, String(index)); assert.equal(range.value, String(index));
     assert.equal(range.attributes['aria-valuetext'], labels[index]);
     assert.equal(selected.textContent, labels[index], 'long selected labels remain visibly readable');
-    assert.equal(position.textContent, `${index + 1}/92`);
+    assert.equal(position.textContent, `${index + 1}/94`);
     assert.deepEqual(dots.children.flatMap((dot, i) => dot.className === 'is-current' ? [i] : []), [index]);
   };
   check(0);
-  select.value = '91'; select.fire('change'); check(91);
+  select.value = '93'; select.fire('change'); check(93);
   range.value = '46'; range.fire('input'); check(46);
 });
 

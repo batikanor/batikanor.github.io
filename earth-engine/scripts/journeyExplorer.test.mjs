@@ -16,7 +16,7 @@ test('two staging explorer variants, with the labeled tab as default', () => {
 
 test('the unfiltered index has every achievement in existing newest-first order', () => {
   const result = filterExplorerEvents(ordered, '', event => event.title);
-  assert.equal(result.length, 32);
+  assert.equal(result.length, 33);
   assert.deepEqual(result.map(event => event.slug), ordered.map(event => event.slug));
   assert.notEqual(result, ordered, 'the helper does not expose the original array for mutation');
 });

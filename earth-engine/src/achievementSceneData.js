@@ -4,6 +4,7 @@
  * that any physical installation exists at a venue. No new achievement copy.
  */
 export const ACHIEVEMENT_SCENE_SUBJECTS = Object.freeze({
+  'nasa-space-apps-cottbus-2026':{subject:'satellite',label:'NASA Space Apps Cottbus'},
   'tesla-gigathon-2026':{subject:'supply-chain',label:'Supply chain & logistics'},
   'hong-kong-talent-engage-eurotech-healthtech-2026':{subject:'health-imaging',label:'Hemoglobin estimation'},
   'decarbon-days-climathon-2026':{subject:'energy-forum',label:'Climate tech · jury & mentoring'},

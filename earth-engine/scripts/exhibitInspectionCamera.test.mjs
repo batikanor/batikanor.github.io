@@ -55,7 +55,7 @@ function assertPerspectiveFits(camera,width,height,options,label){
 
 
 
-test('all 32 authored exhibits fit the available mobile and desktop viewport without changing their geographic centre',()=>{
+test('all 33 authored exhibits fit the available mobile and desktop viewport without changing their geographic centre',()=>{
   for(const project of contestsAndActivities){
     const centre=[project.mapData.coordinates.lng,project.mapData.coordinates.lat],original=[...centre];
     for(const width of [320,390,600,1024,1440]){
@@ -161,7 +161,7 @@ test('horizontal offset is recalculated at the final native-quality zoom rather 
 });
 
 test('adaptive exterior bridge and full ground-reaching ladder fit inspection on every existing roof, including portrait and short landscape',()=>{
-  const data=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v2.json',import.meta.url)));
+  const data=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v3.json',import.meta.url)));
   for(const chapter of data.chapters){
     const host=selectExhibitRoof(chapter),plan=planCapsuleAccessFoot({hostRing:host.building.ring,site:host.site,nearbyBuildings:chapter.buildings});
     const base=host.building.height+.15,layout=resolveCapsuleAccess({roofBaseM:base,groundFootDeltaM:-.12,groundRailDeltasM:[-.12,-.12],footOffsetM:plan.footOffsetM});

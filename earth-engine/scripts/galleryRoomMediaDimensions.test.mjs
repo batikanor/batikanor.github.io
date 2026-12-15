@@ -20,10 +20,10 @@ function dimensions(bytes) {
   throw new Error('JPEG has no dimensions');
 }
 
-test('all 36 measured gallery images refer to authored sources and retain finite original dimensions', () => {
+test('all 46 measured gallery images refer to authored sources and retain finite original dimensions', () => {
   const authored = new Set(contestsAndActivities.flatMap(project => galleryStationMedia(project).map(media => media.url)));
   const entries = Object.entries(GALLERY_ROOM_MEDIA_DIMENSIONS);
-  assert.equal(entries.length, 36);assert.equal(entries.filter(([url]) => url.startsWith('https://drive.google.com/')).length, 32);
+  assert.equal(entries.length, 46);assert.equal(entries.filter(([url]) => url.startsWith('https://drive.google.com/')).length, 32);
   assert.ok(Object.isFrozen(GALLERY_ROOM_MEDIA_DIMENSIONS));
   for (const [url, photo] of entries) {
     assert.ok(authored.has(url), 'no fictional media source was added');

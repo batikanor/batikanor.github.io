@@ -29,6 +29,8 @@ function profile(family, leadMedia, rationale, preferredAspect) {
 }
 
 export const GALLERY_WALL_CURATION = Object.freeze({
+  'nasa-space-apps-cottbus-2026': profile('gallery-led', ['embed:4', 'embed:3'],
+    'Keep the winners in the middle of the portrait row and the team photographs together in the landscape row.'),
   'tesla-gigathon-2026': profile('portrait-led', ['embed:0'],
     'The prize portrait should fill the available height left of the short story, rather than become a thumbnail above the globe.'),
   'hong-kong-talent-engage-eurotech-healthtech-2026': profile('story-led', ['embed:0', 'embed:1'],

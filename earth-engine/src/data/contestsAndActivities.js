@@ -1,5 +1,166 @@
 export const contestsAndActivities = [
   {
+    slug: "nasa-space-apps-cottbus-2026",
+    // Concise monitor notes, grounded in the full account below.
+    exhibitNotes: {
+      overview: [
+        "Led the organisation at BTU Cottbus",
+        "100+ registrations and 25+ teams",
+        "Served on the first-stage jury",
+      ],
+      details: [
+        "Five finalists and three winning teams",
+        "Live rock concert on Saturday",
+        "Custom watches for winners and volunteers",
+        "Some watch faces used 3D printing and real gold foil",
+      ],
+    },
+    importance: 9,
+    categories: ["Jury"],
+    title: "Local Lead at NASA Space Apps Cottbus 2026",
+    mapData: {
+      venue: "Audimax 2, BTU Cottbus",
+      city: "Cottbus",
+      country: "Germany",
+      coordinates: { lat: 51.767384, lng: 14.326165 },
+    },
+    date: "11/14/2026 - 11/15/2026",
+    shortDescription:
+      "The first official NASA Space Apps hackathon in Cottbus drew 100+ registrations and 25+ teams.",
+    longDescription: `On 14 and 15 November, we hosted NASA Space Apps at BTU Cottbus. I led the organisation and served on the first-stage jury.
+
+[Watch more footage from the weekend on Instagram](https://www.instagram.com/nasaspaceappscottbus/)
+
+{{gdrive_embed[0]}}
+
+[Local Lead acceptance letter](/certificates/space-apps-cottbus-2026/local-lead-acceptance.pdf) · [Stellar Lead certificate](/certificates/space-apps-cottbus-2026/stellar-lead.pdf)
+
+**The global challenges**
+
+Teams had one weekend to tackle one of 14 challenges using open data from NASA and its partner agencies.
+
+How would you plan a day’s work at the Moon’s south pole when sunlight and radio contact come and go? Other challenges asked teams to combine data from different Mars missions or monitor astronauts’ health on long journeys.
+
+On Saturday, we took a break from the hackathon for a live rock concert in the lecture hall.
+
+{{gdrive_embed[1]}}
+
+**The final**
+
+Five teams made it to the final. JuniorAstroAcademy won with LUNA: Mission Survival. Git Push to Space came second with FireChronos, and Landfall took third with The Song of Cold & Heat. Our other two finalists were TT with Blinkscope and AMERAT-01 with HEALTH-01.
+
+**A watch with a story**
+
+We gave the winners and volunteers custom watches. Some had 3D-printed faces with real gold foil.
+
+{{gdrive_embed[2]}}
+
+What I love about these watches is that when someone asks where you got yours, you get to tell them about the weekend you spent building a project or helping run the first NASA Space Apps in Cottbus.
+
+{{gdrive_embed[3]}}
+
+{{gdrive_embed[4]}}
+
+{{gdrive_embed[5]}}
+
+{{gdrive_embed[6]}}
+
+{{gdrive_embed[7]}}
+
+{{gdrive_embed[8]}}
+
+{{gdrive_embed[9]}}`,
+    technologies: ["Space Tech", "Event Organisation", "Jury", "3D Printing"],
+    links: [
+      {
+        label: "Event footage on Instagram",
+        url: "https://www.instagram.com/nasaspaceappscottbus/",
+      },
+      {
+        label: "Local Lead acceptance letter (PDF)",
+        url: "/certificates/space-apps-cottbus-2026/local-lead-acceptance.pdf",
+      },
+      {
+        label: "Stellar Lead certificate (PDF)",
+        url: "/certificates/space-apps-cottbus-2026/stellar-lead.pdf",
+      },
+      {
+        label: "NASA Space Apps Cottbus",
+        url: "https://spacecottbus.com/",
+      },
+      {
+        label: "Finalists, results and certificates",
+        url: "https://spacecottbus.com/#announcements",
+      },
+      {
+        label: "My LinkedIn recap and photos",
+        url: "https://www.linkedin.com/posts/batikanor_last-weekend-we-held-the-first-official-ugcPost-7528509055158480898-gyrn/",
+      },
+    ],
+    gdrive_embed: [
+      {
+        url: "/photos/space-apps-cottbus-2026/stage.jpg",
+        abovePhotoCaption: "On stage in Audimax 2 at BTU Cottbus",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/concert.jpg",
+        abovePhotoCaption: "Saturday’s concert in the lecture hall",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/watches.jpg",
+        abovePhotoCaption: "The custom watches we gave out in Cottbus",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/group.jpg",
+        abovePhotoCaption: "Organisation team",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/winners.png",
+        abovePhotoCaption: "Winning team · JuniorAstroAcademy",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/awards.jpg",
+        abovePhotoCaption: "The jury on stage",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/auditorium.jpg",
+        abovePhotoCaption: "In the lecture hall",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/jury.jpg",
+        abovePhotoCaption: "The jury",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/entrance.jpg",
+        abovePhotoCaption: "At the BTU entrance",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+      {
+        url: "/photos/space-apps-cottbus-2026/watch-modding.png",
+        abovePhotoCaption: "Modding the prize watches",
+        desktopSize: "L",
+        mobileSize: "L",
+      },
+    ],
+  },
+  {
     slug: "tesla-gigathon-2026",
     // Concise monitor notes, grounded in the full account below.
     exhibitNotes: {

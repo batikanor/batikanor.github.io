@@ -16,7 +16,7 @@ import {validateAchievementContext,pointInFootprint,footprintIntersectsExhibit,c
   createAchievementSceneLayer} from '../src/achievementSceneLayer.js';
 
 const achievements=JSON.parse(readFileSync(new URL('../src/data/achievements.json',import.meta.url)));
-const contextBytes=readFileSync(new URL('../public/data/achievement-context-v2.json',import.meta.url));
+const contextBytes=readFileSync(new URL('../public/data/achievement-context-v3.json',import.meta.url));
 const context=JSON.parse(contextBytes);
 const subjects=Object.keys(ACHIEVEMENT_SCENE_SUBJECTS);
 
@@ -43,7 +43,7 @@ function geometryStats(root){let triangles=0,bytes=0,draws=0;
   });return {triangles,bytes,draws};}
 
 test('every actual achievement has an authored factual topic, without generated names',()=>{
-  assert.equal(achievements.length,32);
+  assert.equal(achievements.length,33);
   assert.deepEqual(subjects.toSorted(),achievements.map(event=>event.slug).toSorted());
   for(const descriptor of Object.values(ACHIEVEMENT_SCENE_SUBJECTS)){
     assert.equal(typeof descriptor.subject,'string');assert.equal(typeof descriptor.label,'string');
@@ -53,10 +53,10 @@ test('every actual achievement has an authored factual topic, without generated 
   assert.match(ACHIEVEMENT_SCENE_CREDIT,/heights estimated/);
 });
 
-test('offline context covers all 32 points with actual OSM provenance in 30 coordinate pockets',()=>{
+test('offline context covers all 33 points with actual OSM provenance in 30 coordinate pockets',()=>{
   assert.equal(validateAchievementContext(context,achievements),context);
   assert.equal(context.chapters.length,30);
-  assert.equal(context.chapters.flatMap(chapter=>chapter.slugs).length,32);
+  assert.equal(context.chapters.flatMap(chapter=>chapter.slugs).length,33);
   assert.ok(context.chapters.every(chapter=>chapter.buildings.length>0));
   assert.equal(context.chapters.reduce((sum,chapter)=>sum+chapter.buildings.length,0),1696);
   assert.equal(context.chapters.reduce((sum,chapter)=>sum+chapter.trees.length,0),1235);
@@ -90,15 +90,23 @@ test('Hong Kong real venue context includes Revenue Tower rather than the obsole
   assert.equal(chapter.source.sha256,'a696616be9fded37c118065e104dafcf43caa5254d67ac89f3449b620f405a59');
 });
 
-test('v2 corrects only Hong Kong while the immutable v1 response remains compatible with previously cached JavaScript',()=>{
+test('v3 adds Space Apps at the mapped Cottbus venue and preserves both earlier contexts for cached clients',()=>{
+  const priorBytes=readFileSync(new URL('../public/data/achievement-context-v2.json',import.meta.url));
+  assert.equal(createHash('sha256').update(priorBytes).digest('hex'),'1eb5a074891fae112764fa93276c97974838ad2ecba3440befeeea5fb9126c3e');
+  const prior=JSON.parse(priorBytes),spaceApps='nasa-space-apps-cottbus-2026';
+  const priorAchievements=achievements.filter(event=>event.slug!==spaceApps);
+  assert.equal(validateAchievementContext(prior,priorAchievements),prior);
+  const expected=structuredClone(prior);
+  expected.chapters.find(chapter=>chapter.slugs.includes('decarbon-days-climathon-2026')).slugs.unshift(spaceApps);
+  assert.deepEqual(context,expected,'all source footprints, trees and metadata remain unchanged');
   const legacyBytes=readFileSync(new URL('../public/data/achievement-context-v1.json',import.meta.url));
   assert.equal(createHash('sha256').update(legacyBytes).digest('hex'),'0de40738708627c3aecda3da3c90b3bd2c79cd3c32c1dc9248f99a915fd4dbf4');
   const legacy=JSON.parse(legacyBytes),slug='hong-kong-talent-engage-eurotech-healthtech-2026';
-  const oldAchievements=structuredClone(achievements);
+  const oldAchievements=structuredClone(priorAchievements);
   oldAchievements.find(event=>event.slug===slug).coordinates={lng:114.1698,lat:22.2745};
   assert.equal(validateAchievementContext(legacy,oldAchievements),legacy);
   legacy.chapters.forEach((chapter,index)=>{
-    if(!chapter.slugs.includes(slug))assert.deepEqual(context.chapters[index],chapter,'Unrelated pinned geographic pockets are unchanged');
+    if(!chapter.slugs.includes(slug))assert.deepEqual(prior.chapters[index],chapter,'Unrelated pinned geographic pockets are unchanged');
   });
 });
 
@@ -227,7 +235,9 @@ test('one active GPU scene only: rapid navigation, official context and city-det
     const layer=createAchievementSceneLayer({achievements,rendererFactory:()=>renderer});
     layer.setFocus(achievements[0].slug);assert.equal(layer.getStats().ready,false);
     layer.onAdd(map,{});assert.equal(layer.getStats().ready,true);
-    await layer.prepareAll();assert.equal(layer.getStats().buildings,8);
+    await layer.prepareAll();
+    const activeChapter=context.chapters.find(chapter=>chapter.slugs.includes(achievements[0].slug));
+    assert.equal(layer.getStats().buildings,activeChapter.buildings.length);
     for(const event of achievements){layer.setFocus(event.slug);assert.equal(layer.getStats().activeScenes,1);}
     assert.equal(layer.getStats().eventSlug,'tgu-perfect-gpa');assert.equal(layer.getStats().buildings,24);
     layer.setOfficialContext(true);assert.equal(layer.getStats().buildings,0);assert.equal(layer.getStats().trees,0);

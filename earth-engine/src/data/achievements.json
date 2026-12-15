@@ -1,5 +1,19 @@
 [
   {
+    "slug": "nasa-space-apps-cottbus-2026",
+    "title": "Local Lead at NASA Space Apps Cottbus 2026",
+    "city": "Cottbus",
+    "country": "Germany",
+    "venue": "Audimax 2, BTU Cottbus",
+    "coordinates": {
+      "lat": 51.767384,
+      "lng": 14.326165
+    },
+    "date": "11/14/2026 - 11/15/2026",
+    "importance": 9,
+    "highlighted": false
+  },
+  {
     "slug": "tesla-gigathon-2026",
     "title": "1st Place at Tesla Gigathon 2026",
     "city": "Grünheide",

@@ -11,8 +11,9 @@ const FONT_FILE = 'BatiPortfolioSans-Regular.ttf';
 const FONT_NAME = 'BatiPortfolioSans';
 const BOLD_FONT_URL = '/fonts/BatiPortfolioSans-Bold.ttf';
 const PUBLIC_SITE = 'https://batikanor.com';
+const STAGING_SITE = 'https://staging.batikanor.com';
 const INLINE_MEDIA = /\{\{(image|embed|gdrive_embed)\[(\d+)\]\}\}/g;
-const MARKDOWN_LINK = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
+const MARKDOWN_LINK = /\[([^\]]+)\]\(((?:https?:\/\/|\/(?!\/))[^)]+)\)/g;
 const PAGE = Object.freeze({margin: 18, top: 23, bottom: 20, line: 4.8});
 
 /** One scale factor preserves portrait and landscape proportions. */
@@ -230,6 +231,8 @@ function writeDocument(pdf, projects, {includeImages, compressPdf, compressionSt
   let pageNumber = 1;
   const destinations = [];
   const qrCache = new Map();
+  // Keep photos and supporting documents on their release host.
+  const resourceOrigin = globalThis.location?.origin === STAGING_SITE ? STAGING_SITE : PUBLIC_SITE;
 
   async function qrImage(url) {
     if (!QRCode || typeof document === 'undefined') return null;
@@ -261,7 +264,7 @@ function writeDocument(pdf, projects, {includeImages, compressPdf, compressionSt
     y += gap;
   }
   function link(label, url) {
-    const safe = isUsableUrl(url) ? new URL(url, PUBLIC_SITE).href : null;
+    const safe = isUsableUrl(url) ? new URL(url, resourceOrigin).href : null;
     if (!safe) return;
     pdf.setFont(FONT_NAME, 'normal');
     pdf.setTextColor(47, 91, 147);
@@ -279,7 +282,7 @@ function writeDocument(pdf, projects, {includeImages, compressPdf, compressionSt
     const url = mediaUrl(item);
     const caption = typeof item === 'string' ? `${kind === 'image' ? 'Image' : 'Media'} ${index + 1}` :
       item.abovePhotoCaption || `${kind === 'image' ? 'Image' : 'Media'} ${index + 1}`;
-    const safe = url && isUsableUrl(url) ? new URL(url, PUBLIC_SITE).href : null;
+    const safe = url && isUsableUrl(url) ? new URL(url, resourceOrigin).href : null;
     const qr = safe ? await qrImage(safe) : null;
     const image = includeImages ? await imageData(item, fetcher, {compressPdf, compressionStrength, imageScale, signal}) : null;
     checkAbort(signal);
@@ -304,7 +307,7 @@ function writeDocument(pdf, projects, {includeImages, compressPdf, compressionSt
         pdf.textWithLink('Open original media', PAGE.margin + 15, y + 7.5, {url: safe});
         pdf.link(PAGE.margin, y, contentWidth, 12, {url: safe});
         y += 15;
-      } else link('Open original media', url);
+      } else if (safe) link('Open original media', safe);
     }
     if (!fitted) return;
     pdf.addImage(image.data, 'JPEG', PAGE.margin, y, fitted.width, fitted.height);

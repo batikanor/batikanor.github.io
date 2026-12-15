@@ -10,8 +10,9 @@ import {getProject} from '../src/projectContent.js';
 
 const mainSource=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
 const events=JSON.parse(readFileSync(new URL('../src/data/achievements.json',import.meta.url),'utf8'));
-const chapters=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v2.json',import.meta.url),'utf8')).chapters;
+const chapters=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v3.json',import.meta.url),'utf8')).chapters;
 const first=events.find(event=>event.slug==='tesla-gigathon-2026');
+const eventRegions=runInNewContext(mainSource.match(/const ISOMETRIC_EVENT_REGIONS = (new Map\(\[[\s\S]*?\]\));/)[1]);
 const second=events.find(event=>event.slug==='pdm-kill-the-search-bar-2026');
 const hero=events.find(event=>event.slug==='european-defense-tech-2025-munich');
 const heroLocation=[11.666695,48.262270];
@@ -97,7 +98,7 @@ function fixture({ready=false,width=1440,height=900,panelOffset=[-260,-210]}={})
     keyOf:event=>`${event.city}|${event.country}`,
     destinationPatch:()=>null,
     arrivalLanding:layers(),orthophoto:layers(),isometricRegions:layers(),romeVenue:layers(),heroVenue:layers(),
-    ISOMETRIC_EVENT_REGIONS:new Map([[first.slug,'tesla-gigafactory']]),
+    ISOMETRIC_EVENT_REGIONS:eventRegions,
     persistentCache:{prefetch:()=>Promise.resolve(true)},regionalPreparationUrls:()=>[],
     driveStarts:new Set([hero.slug]),prefersReducedMotion:false,
     finishDrive(){state.drive.active=false;},closePopovers(){},syncSceneContext(){},syncTerrain(){},resumeTerrainAfterFlight(){},renderJourney(){},
@@ -196,6 +197,19 @@ test('reselecting the same pending achievement still invalidates its earlier fli
   const bounds=sphereProjection(f.calls.flights[0].camera,1440,900,{base:realRoof(first).base});
   assert.ok(Math.abs((bounds.left+bounds.right)/2-(1440/2-260))<1e-8,'only the latest perspective-compensated popup framing should execute');
   assert.equal(f.map.listenerCount('movestart'),0);
+});
+
+test('both 2026 Cottbus events share the same surveyed venue and roof without sharing their selection',()=>{
+  const slugs=['nasa-space-apps-cottbus-2026','decarbon-days-climathon-2026'];
+  const f=fixture({ready:true});
+  const cameras=slugs.map(slug=>{
+    assert.equal(eventRegions.get(slug),'cottbus-climathon-2026');
+    f.runtime.activate(events.find(event=>event.slug===slug));
+    assert.equal(f.state.sceneFocus,slug);
+    return f.runtime.capsuleArrivalCamera(true);
+  });
+  assert.ok(cameras[0]);
+  assert.deepEqual(cameras[0],cameras[1]);
 });
 
 test('every actual roof-zone arrival keeps its perspective globe inside the left popup map region, including high Real Coin roofs',()=>{

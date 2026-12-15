@@ -29,7 +29,7 @@ test('entrance delegates all actual project locations to the shared gallery glob
   assert.equal(state.factories.length, 1);
   assert.equal(options.container, state.container);
   assert.equal(options.initialSlug, null, 'the entrance starts worldwide rather than focused on the first event');
-  assert.equal(options.achievements.length, 32);
+  assert.equal(options.achievements.length, 33);
   assert.deepEqual(options.achievements, sortAchievementsNewestFirst(achievements));
   for (const achievement of achievements) {
     const location = options.achievements.find(item => item.slug === achievement.slug);
@@ -37,7 +37,7 @@ test('entrance delegates all actual project locations to the shared gallery glob
     assert.equal(location.coordinates, achievement.coordinates);
   }
   assert.equal(JSON.stringify(achievements), before, 'source editorial order remains untouched');
-  assert.equal(state.map.getStats().projects, 32);
+  assert.equal(state.map.getStats().projects, 33);
   assert.equal(state.map.getStats().activeSlug, null);
   assert.equal(state.map.getStats().webgl, false, 'shared native no-WebGL fallback remains usable');
   state.map.dispose();

@@ -329,8 +329,8 @@ function sculpture(subject, slug, index, shapes, material, owned, position) {
 /** A reusable architectural gallery; content and input stay in separate layers. */
 export function createGalleryRoomScene({scene, projects, reducedMotion=false, viewport={width:1280,height:900}}={}) {
   if(!scene?.isScene)throw new TypeError('Gallery room requires a Three.js scene');
-  if(!Array.isArray(projects)||!projects.length||projects.length>32||projects.some(p=>!p?.slug)
-    ||new Set(projects.map(p=>p.slug)).size!==projects.length)throw new TypeError('Gallery needs 1–32 unique project slugs');
+  if(!Array.isArray(projects)||!projects.length||projects.length>Object.keys(ACHIEVEMENT_SCENE_SUBJECTS).length||projects.some(p=>!p?.slug)
+    ||new Set(projects.map(p=>p.slug)).size!==projects.length)throw new TypeError('Gallery needs unique project slugs within the exhibit catalogue limit');
   const owned=resources(),shapes=primitives(owned),root=new THREE.Group();root.name='project-gallery-room';scene.add(root);
   const material=Object.fromEntries(Object.entries(PALETTE).map(([name,color])=>[name,owned.material(new THREE.MeshStandardMaterial({
     color:ROOM_SURFACES.has(name)?0xffffff:color,vertexColors:ROOM_SURFACES.has(name),

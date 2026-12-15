@@ -16,7 +16,7 @@ test('the local portfolio snapshot still matches the existing-site source', () =
   // A preview/deployment may contain only earth-engine; when both repos are in
   // the development workspace this detects stale copied author content.
   if (existsSync(source)) assert.equal(readFileSync(snapshot, 'utf8'), readFileSync(source, 'utf8'));
-  assert.equal(projectCount, 32);
+  assert.equal(projectCount, 33);
   assert.deepEqual(new Set(mapEvents.map(event => event.slug)), new Set(contestsAndActivities.map(project => project.slug)));
   for (const project of contestsAndActivities) {
     assert.equal(getProject(project.slug), project);

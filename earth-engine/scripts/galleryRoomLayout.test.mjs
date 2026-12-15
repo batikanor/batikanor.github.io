@@ -33,7 +33,7 @@ test('every original media source and authored destination survives on one front
     if(!media.length)assert.equal(components.some(pose=>pose.id==='media'),false);
     mediaCount+=media.length;linkCount+=links.length;
   }
-  assert.equal(mediaCount,66);assert.equal(linkCount,107);assert.equal(panels,26);
+  assert.equal(mediaCount,76);assert.equal(linkCount,113);assert.equal(panels,27);
 });
 
 test('all distinct inline Markdown destinations remain in References while authored prose stays intact',()=>{
@@ -212,7 +212,7 @@ test('every component fits the same front wall and clears header, globe and hint
   }
 });
 
-test('all 36 photographs preserve native image apertures and separate captions/actions after every reflow',()=>{
+test('all 46 photographs preserve native image apertures and separate captions/actions after every reflow',()=>{
   for(const [width,height]of sizes){
     let photos=0;
     for(const project of projects)for(const pose of galleryStationComponents(project,{width,height}).filter(pose=>pose.kind==='media')){
@@ -226,7 +226,7 @@ test('all 36 photographs preserve native image apertures and separate captions/a
       assert.ok(pose.photo.captionWorldHeight>0&&pose.photo.controlsWorldHeight>0);
       assert.ok(Math.abs(pose.worldHeight-pose.photo.worldHeight-pose.photo.captionWorldHeight-pose.photo.controlsWorldHeight)<1e-9);
     }
-    assert.equal(photos,36);
+    assert.equal(photos,46);
   }
 });
 

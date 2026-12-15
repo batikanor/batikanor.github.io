@@ -35,7 +35,7 @@ test('geographic cardinal directions and longitude seam agree with the Earth tex
 });
 
 test('all32 actual project coordinates round-trip without a fictional map position', () => {
-  assert.equal(projects.length, 32);
+  assert.equal(projects.length, 33);
   for (const project of projects) {
     const [x, y, z] = galleryGlobeCoordinate(project.coordinates.lat, project.coordinates.lng, 1.018);
     near(Math.hypot(x, y, z), 1.018);
@@ -293,7 +293,7 @@ function munichClusterFixture(size) {
     if (cluster) break;
     zoomOut.dispatch('click');
   }
-  assert.ok(cluster, `the actual Munich group must be reachable in the complete 32-project scene at ${size}px`);
+  assert.ok(cluster, `the actual Munich group must be reachable in the complete 33-project scene at ${size}px`);
   return {fixture, globe, cluster, selections};
 }
 
@@ -496,7 +496,7 @@ test('native cluster, zoom, keyboard, chooser and reset wiring preserve the fixe
   const tools = fixture.descendants().filter(element => element.classList.contains('gallery-room-globe-tool'));
   tools[2].dispatch('click'); // Reset the initially selected regional view to inspect world clusters.
   const initial = globe.getStats();assert.equal(initial.zoom, 1);assert.ok(initial.clusters > 0);
-  assert.equal(find('gallery-room-globe-locations').children.length, 32);
+  assert.equal(find('gallery-room-globe-locations').children.length, 33);
   const cluster = fixture.descendants().filter(element => element.classList.contains('gallery-room-globe-cluster'))
     .sort((a, b) => Number(b.textContent) - Number(a.textContent))[0];
   const clickedMembers = globe.getClusters().find(group => group.id === cluster.dataset.clusterId).members;
@@ -510,7 +510,9 @@ test('native cluster, zoom, keyboard, chooser and reset wiring preserve the fixe
 
   const sameLocation = projects.find(project => projects.some(other => other.slug !== project.slug
     && other.coordinates.lat === project.coordinates.lat && other.coordinates.lng === project.coordinates.lng));
-  globe.setActive(sameLocation.slug);
+  // The first achievement can itself be at a shared venue. Match the room's
+  // explicit location selection even after the initial view was reset.
+  globe.setActive(sameLocation.slug, {recenter: true});
   for (let step = 0; step < 9; step++) tools[0].dispatch('click');
   assert.equal(globe.getStats().zoom, GALLERY_GLOBE_MAX_ZOOM);
   const currentCluster = fixture.descendants().find(element => element.classList.contains('gallery-room-globe-cluster')
@@ -792,16 +794,20 @@ test('natural Earth texture keeps its original daylight colors across the entire
 
 test('city satellite LOD loads lazily, keeps a three-texture LRU and releases evicted and disposed GPU resources', () => {
   const fixture = globeDocument(), selections = [], loaded = new WeakSet();
-  const globe = createFixtureGlobe({container: fixture.container, achievements: projects, onSelect: slug => selections.push(slug)});
+  const globe = createFixtureGlobe({container: fixture.container, achievements: projects,
+    initialSlug: 'nasa-space-apps-cottbus-2026', onSelect: slug => selections.push(slug)});
   const decode = () => {
     for (const image of [...fixture.images]) if (image.onload && !loaded.has(image)) {loaded.add(image);image.onload();}
   };
   assert.equal(fixture.images.length, 3, 'initial load is world plus two active-city LOD images');
   assert.ok(fixture.images.every(image => image.src.startsWith('/assets/gallery/satellite/')), 'imagery requests never go to another host');
-  decode();fixture.tick(0);assert.equal(globe.getStats().imagery, 'city-00-city');
-  const firstPatch = globeFixtureRenderers.at(-1).scene.getObjectByName('gallery-satellite-city-00-city');
+  decode();fixture.tick(0);assert.equal(globe.getStats().imagery, 'city-02-city');
+  const firstPatch = globeFixtureRenderers.at(-1).scene.getObjectByName('gallery-satellite-city-02-city');
   assert.ok(firstPatch?.visible);assert.equal(firstPatch.material.toneMapped, false);
   assert.equal(firstPatch.material.color.getHex(), 0xffffff);
+  globe.setActive('decarbon-days-climathon-2026');fixture.tick(20);
+  assert.equal(globe.getStats().imagery, 'city-02-city');
+  assert.equal(fixture.images.length, 3, 'both 2026 Cottbus achievements reuse the same imagery');
   const retired = {geometry: 0, material: 0, texture: 0};
   firstPatch.geometry.addEventListener('dispose', () => retired.geometry++);
   firstPatch.material.addEventListener('dispose', () => retired.material++);
@@ -870,14 +876,17 @@ test('imagery credits open only on request, preserve linked attribution, and clo
 });
 
 test('selected marker and pulse keep their screen size from city zoom through maximum zoom while graticules hide', () => {
-  const fixture = globeDocument(), globe = createFixtureGlobe({container: fixture.container, achievements: projects});
+  // Manual zoom groups shared venues and intentionally hides individual pulses.
+  const initialSlug = 'tesla-gigathon-2026', markerIndex = projects.findIndex(project => project.slug === initialSlug);
+  const fixture = globeDocument(), globe = createFixtureGlobe({container: fixture.container, achievements: projects, initialSlug});
   fixture.images[0].onload();
   const tools = fixture.descendants().filter(node => node.classList.contains('gallery-room-globe-tool'));
   const canvas = fixture.descendants().find(node => node.classList.contains('gallery-room-globe-canvas'));
   for (let step = 0; step < 5; step++) {
     fixture.tick(step*40);const {scene} = globeFixtureRenderers.at(-1);
     let dots, pulse, grid;scene.traverse(node => {if (node.isInstancedMesh) dots=node;if (node.geometry?.type === 'RingGeometry') pulse=node;if (node.isLineSegments) grid=node;});
-    const matrix = new THREE.Matrix4();dots.getMatrixAt(0, matrix);
+    const matrix = new THREE.Matrix4();dots.getMatrixAt(markerIndex, matrix);
+    assert.equal(pulse.visible, true);
     near(new THREE.Vector3().setFromMatrixScale(matrix).x * globe.getStats().zoom, .029, 1e-8);
     near(pulse.scale.x * globe.getStats().zoom, 1);assert.equal(grid.visible, false);
     tools[0].dispatch('click');
@@ -944,7 +953,7 @@ test('distant achievements pull out, rotate north-up on the short path, then set
 
 test('nearby, identical and seam-crossing project locations avoid a gratuitous world-view flight', () => {
   const fixture = globeDocument(), motion = fixture.window.matchMedia();
-  const globe = createFixtureGlobe({container: fixture.container, achievements: projects});
+  const globe = createFixtureGlobe({container: fixture.container, achievements: projects, initialSlug: 'tesla-gigathon-2026'});
   const nearby = projects.find(project => project.slug === 'pdm-kill-the-search-bar-2026');
   motion.matches = false;motion.dispatch('change');globe.setActive(nearby.slug);
   fixture.tick(300);assert.ok(globe.getStats().zoom >= GALLERY_GLOBE_PROJECT_ZOOM,

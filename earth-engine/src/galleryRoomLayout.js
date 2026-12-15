@@ -248,8 +248,28 @@ function storyHeightAt(project, width) {
   return Math.ceil(60 + summary + extra + paragraphs.reduce((sum, text) => sum + lines(text, inner) * 22.4 + 11, 0));
 }
 
+// Group the two Cottbus rows visually, leaving shared links in story order.
+function photoRowsFor(media, slug) {
+  if (slug !== 'nasa-space-apps-cottbus-2026' || media.length !== 10) return null;
+  const portraits = [], landscapes = [];
+  for (const record of media) {
+    const source = galleryPhotoSource(record);
+    if (!source) return null;
+    (source.height > source.width ? portraits : landscapes).push(record);
+  }
+  if (portraits.length !== 6) return null;
+  // mediaInCells scales the controls and caption down below 150px. Reserve
+  // room for each full caption and the footer before sizing either row.
+  const row = records => ({records, ratio: Math.max(...records.map(record => {
+    const source = galleryPhotoSource(record);
+    const caption = galleryPhotoCaptionMetrics(record, 150).requiredHeight;
+    return source.height / source.width + (Math.max(48, caption) + 32) / 150;
+  }))});
+  return {top: row(portraits), lower: row(landscapes)};
+}
+
 /** Art-directed media groups retain source/component order and native players. */
-function editorialMedia(media, region, gap, curation) {
+function editorialMedia(media, region, gap, curation, rows) {
   if (!media.length) return [];
   const preferredAspect = curation.preferredAspect || {};
   const remap = entries => entries?.map(entry => {
@@ -261,6 +281,18 @@ function editorialMedia(media, region, gap, curation) {
     const rank = record => {const i = curation.leadMedia.indexOf(record.key); return i < 0 ? media.length : i;};
     return rank(a) - rank(b);
   });
+  if (rows) {
+    const fitRow = ({records, ratio}, y, height) => {
+      const cellWidth = (height - 2) / ratio; // Allow for fractional line rounding.
+      const width = Math.min(region.width, cellWidth * records.length + gap * (records.length - 1));
+      const rect = rectangle(region.x + (region.width - width) / 2, y, width, height);
+      return mediaInCells(records, rect, records.length, gap, false, preferredAspect, true);
+    };
+    const height = (region.height - gap) * .62;
+    const top = fitRow(rows.top, region.y, height);
+    const lower = fitRow(rows.lower, region.y + height + gap, region.height - height - gap);
+    if (top && lower) return remap([...top, ...lower]);
+  }
   const options = [remap(grid(media, region))].filter(Boolean);
   if (media.length > 2) {
     // A portrait anchor can span the full height, with supporting sources in
@@ -302,7 +334,11 @@ export function galleryStationPlan(project, viewport = {}) {
   const headerInset = Math.max(Number(headerBounds?.left) || 0, width - (Number(headerBounds?.right) || width));
   const ordinaryHeaderInset = width < 360 ? 14 : phone ? 19 : width <= 900 ? 24 : 32;
   const margin = Math.max(phone ? 12 : width <= 900 ? 18 : 24, headerInset > ordinaryHeaderInset ? headerInset + 2 : 0);
-  const gap = phone ? 10 : 14, scale = WALL_HEIGHT / height;
+  const media = galleryStationMedia(project);
+  const curation = galleryWallCuration(project);
+  const photoRows = photoRowsFor(media, project.slug);
+  const gap = photoRows ? (phone ? 6 : 8) : phone ? 10 : 14;
+  const scale = WALL_HEIGHT / height;
   const dock = roomDockRectangle(width, height, dockBounds);
   const focusedSafe = roomSafeArea(width, height, true, dockBounds, headerBounds);
   const header = phone ? Math.max(68, Number.isFinite(headerBounds?.bottom) ? headerBounds.bottom + 12 : 0) : focusedSafe.top;
@@ -359,8 +395,9 @@ export function galleryStationPlan(project, viewport = {}) {
   const lowerX = phone ? Math.max(margin, dock.right + 8) : rightX;
   const lower = rectangle(lowerX, Math.max(startY, dock.top + gap), width - margin - lowerX,
     hint.y - gap - Math.max(startY, dock.top + gap));
-  const media = galleryStationMedia(project), links = galleryStationLinks(project), candidates = [];
-  const curation = galleryWallCuration(project), editorial = width >= 1200 && height >= 650;
+  const links = galleryStationLinks(project), candidates = [];
+  const editorial = width >= 1200 && height >= 650;
+  const storyAboveGlobe = editorial && photoRows && upper.height >= 245;
   const storyHeightCache = new Map();
   const storyRequiredHeight = panelWidth => {
     if (!storyHeightCache.has(panelWidth)) storyHeightCache.set(panelWidth, storyHeightAt(project, panelWidth));
@@ -439,7 +476,16 @@ export function galleryStationPlan(project, viewport = {}) {
     const left = rectangle(margin, startY, Math.max(rightX - margin - gap, width >= 1600 ? 430 : 0), upper.height);
     const main = rectangle(right(left) + gap, startY, width - margin - right(left) - gap, rightRegion.height);
     const curatedAdd = (story, mediaRegion, refs, screens) => add(story, mediaRegion, refs,
-      screens ?? editorialMedia(media, mediaRegion || rectangle(0, 0, 0, 0), gap, curation), false, true);
+      screens ?? editorialMedia(media, mediaRegion || rectangle(0, 0, 0, 0), gap, curation, photoRows), false, true);
+    // On taller screens put the story over the globe and the references
+    // under the photos. Leave the walking instructions clear at bottom right.
+    if (storyAboveGlobe && links.length) {
+      const refsWidth = hint.x - gap - main.x;
+      const refsHeight = Math.max(referenceReadingHeight, galleryReferencesMetrics(links, refsWidth).requiredHeight);
+      const galleryHeight = Math.min(main.height, floor - main.y - gap - refsHeight);
+      const refsY = main.y + galleryHeight + gap;
+      curatedAdd({...left}, {...main, height: galleryHeight}, rectangle(main.x, refsY, refsWidth, floor - refsY));
+    }
     // The large, full-height portrait belongs beside the story, not in the
     // shallow leftover space above the map. Both boards share top and bottom.
     if (curation.family === 'portrait-led') {
@@ -471,7 +517,7 @@ export function galleryStationPlan(project, viewport = {}) {
     }
     // Shared top/bottom aligned columns keep text legible while freeing the
     // whole right-hand height for broad photos, documents and demonstrations.
-    for (const share of [.34, .42, .5]) {
+    for (const share of photoRows ? [.29, .34, .42] : [.34, .42, .5]) {
       const storyWidth = (main.width - gap) * share;
       curatedAdd(rectangle(main.x, startY, storyWidth, main.height),
         rectangle(main.x + storyWidth + gap, startY, main.width - storyWidth - gap, main.height),
@@ -507,7 +553,14 @@ export function galleryStationPlan(project, viewport = {}) {
     const storyRect = rectangle(margin, startY, leftWidth, upper.height);
     const referencesRect = rectangle(rightX, Math.max(startY, dock.top + gap), cut - gap / 2 - rightX,
       floor - Math.max(startY, dock.top + gap));
-    if (!links.length || (referencesRect.width >= 105 && referencesRect.height >= 80)) add(storyRect, mediaRegion, referencesRect);
+    if (!links.length || (referencesRect.width >= 105 && referencesRect.height >= 80)) {
+      add(storyRect, mediaRegion, referencesRect);
+      // A taller laptop can fit the story over the globe, freeing more width
+      // for both rows. Keep this option out of short, shallow reading areas.
+      if (storyAboveGlobe && referencesRect.width >= 140) {
+        add(storyRect, mediaRegion, referencesRect, editorialMedia(media, mediaRegion, gap, curation, photoRows), false, true);
+      }
+    }
   }
   // At shorter heights the right-hand wall becomes the reading surface; the
   // compact references list uses the otherwise empty area above the globe.
@@ -601,7 +654,11 @@ export function galleryStationPlan(project, viewport = {}) {
       entry.media?.key === curation.leadMedia[0] && entry.rect.height >= rightRegion.height - 1 &&
       candidate.entries.find(part => part.id === 'story').rect.x >= right(entry.rect))) : [];
   const curatedCandidates = editorial ? candidates.filter(candidate => candidate.curated) : [];
+  // Keep the smallest photo close to its best feasible width. A fixed target
+  // can disqualify every candidate and leave a row of tiny previews instead.
+  const narrowestPhoto = candidate => Math.min(...candidate.entries.filter(entry => entry.photo).map(entry => entry.rect.width));
   const mediaMinimum = curation.family === 'paired-photos' ? Math.min(500, width * .22)
+    : photoRows ? .96 * Math.max(0, ...curatedCandidates.map(narrowestPhoto))
     : curation.family === 'gallery-led' ? Math.min(150, height * .17) : 0;
   const prominentChoices = curatedCandidates.filter(candidate => candidate.entries
     .filter(entry => entry.kind === 'media').every(entry => entry.rect.width >= mediaMinimum));

@@ -309,8 +309,8 @@ test('native importance picker keeps fractional stars, selection, focus and read
     const current = api.getStats().activeSlug, toggle = f.one('gallery-room-sort-button');toggle.focus();toggle.dispatch('click');
     const important = sortAchievementsByImportance(recent);
     assert.equal(api.getStats().sortMode, 'importance');assert.equal(api.getStats().activeSlug, current);assert.equal(api.flow.scrollTop, 722);
-    assert.equal(f.document.activeElement, toggle);assert.equal(f.all('gallery-room-picker-stars').length, 32);
-    assert.equal(f.all('gallery-room-picker-star-fill').length, 160);
+    assert.equal(f.document.activeElement, toggle);assert.equal(f.all('gallery-room-picker-stars').length, 33);
+    assert.equal(f.all('gallery-room-picker-star-fill').length, recent.length * 5);
     assert.deepEqual([...api.getStats().projectOrder], important.map(project => project.slug));
     const index = important.findIndex(project => project.slug === current);
     assert.equal(f.one('gallery-room-current-number').textContent, String(index + 1));

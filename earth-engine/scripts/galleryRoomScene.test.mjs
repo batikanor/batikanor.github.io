@@ -21,9 +21,9 @@ function projected(box,camera){
   return bounds;
 }
 
-test('all 32 stations expose one viewport-sized frontal wall and exact physical surface metadata',()=>{
+test('all 33 stations expose one viewport-sized frontal wall and exact physical surface metadata',()=>{
   const scene=new THREE.Scene(),room=createGalleryRoomScene({scene,projects});
-  assert.equal(room.stations.size,32);assert.equal(scene.children[0],room.root);
+  assert.equal(room.stations.size,33);assert.equal(scene.children[0],room.root);
   let index=0,count=0;
   for(const project of projects){
     const station=room.stations.get(project.slug),expected=galleryStationComponents(project);
@@ -41,7 +41,7 @@ test('all 32 stations expose one viewport-sized frontal wall and exact physical 
       count++;
     }
   }
-  assert.equal(count,156,'titles, stories, 66 originals and 26 References boards are present');room.dispose();
+  assert.equal(count,169,'titles, stories, 76 originals and 27 References boards are present');room.dispose();
 });
 
 test('station, surface and mask identities survive responsive reflow without accumulating geometry',()=>{
@@ -280,7 +280,7 @@ test('room structure never obstructs any interior display sightline and complete
       }
     }
   }
-  assert.equal(checked,156*9*4);room.dispose();
+  assert.equal(checked,169*9*4);room.dispose();
 });
 
 test('cohesive shared materials and bounded geometry remain stable while switching and resizing walls',()=>{
@@ -327,7 +327,7 @@ test('the removed corner engraving creates no atlas or mapped plaque on creation
 
 test('invalid or duplicate station inputs are rejected before adding scene objects',()=>{
   const scene=new THREE.Scene();
-  for(const value of[[],[{slug:'duplicate'},{slug:'duplicate'}],Array.from({length:33},(_,i)=>({slug:String(i)})),[{}]])
+  for(const value of[[],[{slug:'duplicate'},{slug:'duplicate'}],Array.from({length:projects.length+1},(_,i)=>({slug:String(i)})),[{}]])
     assert.throws(()=>createGalleryRoomScene({scene,projects:value}),/unique project/);
   assert.equal(scene.children.length,0);
 });

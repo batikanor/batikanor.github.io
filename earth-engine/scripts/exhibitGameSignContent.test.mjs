@@ -15,7 +15,7 @@ function until(game,state,predicate){
 
 test('every existing project has two immutable passive game signs without modifying its catalog',()=>{
   const achievements=JSON.parse(readFileSync(new URL('../src/data/achievements.json',import.meta.url),'utf8'));
-  assert.equal(achievements.length,32);
+  assert.equal(achievements.length,33);
   assert.deepEqual(Object.keys(EXHIBIT_GAME_SIGN_CONTENT).sort(),achievements.map(a=>a.slug).sort());
   const original=JSON.stringify(EXHIBIT_GAME_CATALOG);
   for(const game of games){

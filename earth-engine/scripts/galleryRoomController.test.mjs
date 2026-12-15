@@ -98,7 +98,7 @@ function integratedMovement(f){
 
 // Run the actual startup and public API with native scene/camera math. Only
 // browser surfaces, scheduling and GPU rendering are replaced in this fixture.
-function startupFixture({reducedMotion=true,coarse=false,loadSummaryExporter,loadGalleryMobile,createRendererError}={}){
+function startupFixture({achievements=projects,reducedMotion=true,coarse=false,loadSummaryExporter,loadGalleryMobile,createRendererError}={}){
   const pending=new Map(),timers=new Map(),events=[],pushed=[],replaced=[],resizes=[],globeSelections=[];
   let sequence=0,clock=0,picker;
   class Target{
@@ -165,7 +165,7 @@ function startupFixture({reducedMotion=true,coarse=false,loadSummaryExporter,loa
   class CssRenderer{constructor(){this.domElement=new Element('div');}setSize(){}render(){}}
   const window=new Target(),reducedQuery=new Target();reducedQuery.matches=reducedMotion;document.defaultView=window;
   const context=vm.createContext({
-    THREE:{...THREE,WebGLRenderer:Renderer},CSS3DRenderer:CssRenderer,achievements:projects,
+    THREE:{...THREE,WebGLRenderer:Renderer},CSS3DRenderer:CssRenderer,achievements,
     sortAchievementsNewestFirst,sortAchievementsByImportance,getChronologyState,readPortfolioRoute,portfolioUrl,linkedGalleryPanel,createGalleryRoomScene,
     overviewCameraPlan,surfaceCameraPlan,roomCameraFov,roomWalkingVector,roomTransitionDuration,
     renderGalleryRoomDom,createRoomJumpState,stepRoomJump,document,window,Element,AbortController,Event,
@@ -1009,8 +1009,11 @@ test('deferred and disposed galleries cannot be reordered by old controls or the
 });
 
 test('Back to the original bare gallery URL restores its original achievement after importance sorting',async()=>{
-  const recent=sortAchievementsNewestFirst(projects),important=sortAchievementsByImportance(recent);
-  const f=startupFixture(),api=await f.context.startGalleryRoom({spatial:true});
+  // Exercise different first items even when the real newest achievement also ranks highest.
+  const recent=sortAchievementsNewestFirst(projects);
+  const achievements=recent.map((project,i)=>i===0?{...project,importance:6}:project);
+  const f=startupFixture({achievements}),important=sortAchievementsByImportance(achievements);
+  const api=await f.context.startGalleryRoom({spatial:true});
   try{
     assert.notEqual(recent[0].slug,important[0].slug);
     f.picker.changeSort('importance');assert.equal(api.getStats().activeSlug,recent[0].slug);

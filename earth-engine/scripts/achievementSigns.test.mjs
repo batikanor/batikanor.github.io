@@ -28,8 +28,8 @@ function release(group){
 }
 const tesla=contestsAndActivities.find(project=>project.slug==='tesla-gigathon-2026');
 
-test('all 32 monitors use explicit itemized source notes without repeated titles or prose blocks',()=>{
-  assert.equal(contestsAndActivities.length,32);
+test('all 33 monitors use explicit itemized source notes without repeated titles or prose blocks',()=>{
+  assert.equal(contestsAndActivities.length,33);
   for(const project of contestsAndActivities){
     const content=selectAchievementSignContent(project);
     assert.equal(content.slug,project.slug);assert.equal(content.title,authoredSignProse(project.title));
@@ -95,7 +95,7 @@ test('two printed game signs retain the existing face, texture and geometry budg
   assert.deepEqual(group.userData.gameContent,getExhibitGameSignContent(tesla.slug));release(group);
 });
 
-test('all 32 games print their actual rules and the exact disclaimer without reading actions',()=>{
+test('all 33 games print their actual rules and the exact disclaimer without reading actions',()=>{
   for(const project of contestsAndActivities){
     const fixture=canvasFixture(),group=createAchievementSigns(project,{canvasFactory:fixture.canvasFactory});
     const content=getExhibitGameSignContent(project.slug);

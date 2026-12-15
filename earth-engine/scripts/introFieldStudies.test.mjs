@@ -6,10 +6,10 @@ import { contestsAndActivities } from '../src/data/contestsAndActivities.js';
 import { getAchievementTags, mountAchievementTags } from '../src/introFieldTags.js';
 
 test('achievement tags reflect the actual project data without omissions or invented labels', () => {
-  assert.equal(contestsAndActivities.length, 32);
+  assert.equal(contestsAndActivities.length, 33);
   const actual = getAchievementTags(contestsAndActivities);
   const sourceLabels = new Set(contestsAndActivities.flatMap(project => project.technologies || []));
-  assert.equal(sourceLabels.size, 92);
+  assert.equal(sourceLabels.size, 94);
   assert.equal(actual.length, sourceLabels.size);
   assert.deepEqual(new Set(actual.map(tag => tag.label)), sourceLabels);
   for (const tag of actual) {
@@ -69,7 +69,7 @@ function fixture(study = 'tags') {
 
 test('tag study exposes the real tags in a native expandable list', () => {
   const { doc, field, original, label } = fixture();
-  assert.deepEqual(mountAchievementTags({ document: doc, projects: contestsAndActivities }), { count: 92 });
+  assert.deepEqual(mountAchievementTags({ document: doc, projects: contestsAndActivities }), { count: 94 });
   assert.equal(original.hidden, true);
   assert.equal(label.nodeValue, 'From my achievements:');
   const wrapper = field.querySelector('.intro-field-tags');
@@ -82,10 +82,10 @@ test('tag study exposes the real tags in a native expandable list', () => {
   assert.deepEqual(featured.children.map(item => item.textContent), getAchievementTags(contestsAndActivities).slice(0, 8).map(tag => tag.label));
   assert.equal(details.tagName, 'DETAILS');
   assert.equal(details.children[0].tagName, 'SUMMARY');
-  assert.equal(details.children[0].textContent, 'All 92 achievement tags');
+  assert.equal(details.children[0].textContent, 'All 94 achievement tags');
   assert.equal(all.tagName, 'UL');
   assert.equal(all.attributes['aria-label'], 'All achievement tags');
-  assert.equal(all.children.length, 92);
+  assert.equal(all.children.length, 94);
   assert.deepEqual(new Set(all.children.map(item => item.textContent)), new Set(contestsAndActivities.flatMap(project => project.technologies || [])));
   assert.equal(mountAchievementTags({ document: doc, projects: contestsAndActivities }), null, 'a second mount does not duplicate the study');
 });

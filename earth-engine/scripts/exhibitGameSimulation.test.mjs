@@ -54,10 +54,10 @@ function solve(config,state){
   assert.equal(state.progress,1,config.slug);
 }
 
-test('all 32 existing project slugs have immutable physical scenes with 11 distinct mechanics',()=>{
+test('all 33 existing project slugs have immutable physical scenes with 11 distinct mechanics',()=>{
   const achievements=JSON.parse(readFileSync(new URL('../src/data/achievements.json',import.meta.url),'utf8'));
   assert.deepEqual(games.map(g=>g.slug).sort(),achievements.map(a=>a.slug).sort());
-  assert.equal(new Set(games.map(g=>g.theme)).size,32);
+  assert.equal(new Set(games.map(g=>g.theme)).size,games.length);
   assert.equal(new Set(games.map(g=>g.mechanic)).size,11);
   for(const game of games){
     assert.equal(getExhibitGame(game.slug),game);
@@ -70,7 +70,7 @@ test('all 32 existing project slugs have immutable physical scenes with 11 disti
   for(const slug of ['__proto__','constructor','toString','missing',null,7])assert.equal(getExhibitGame(slug),null);
 });
 
-test('all 32 playgrounds finish using real clicks and simulated motion, preserving their configurations',()=>{
+test('all 33 playgrounds finish using real clicks and simulated motion, preserving their configurations',()=>{
   for(const config of games){
     const original=JSON.stringify(config),state=create(config),other=create(config);
     assert.deepEqual(state,other);solve(config,state);

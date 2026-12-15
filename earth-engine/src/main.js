@@ -128,6 +128,7 @@ const ISOMETRIC_EVENT_REGIONS = new Map([
   ['bayer-ai-2024','munich-google'],
   ['real-coin-map-2025','berlin-library'],
   ['decarbon-days-climathon-2025','cottbus-climathon-2025'],
+  ['nasa-space-apps-cottbus-2026','cottbus-climathon-2026'],
   ['decarbon-days-climathon-2026','cottbus-climathon-2026']
 ]);
 const reducedPhotoTier=Number.isFinite(navigator.deviceMemory)&&navigator.deviceMemory<=2;
@@ -362,7 +363,7 @@ function safeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function keyOf(e){return `${e.city}|${e.country}`;}
 
 function warmEntryDestinations() {
-  // One small, compressed offline geography database covers all 32, even on
+  // One small, compressed offline geography database covers all events, even on
   // Save Data. It is needed content, not speculative high-resolution imagery.
   void achievementScenes.prepareAll();
   if(!tileWarmup.profile.enabled)return;

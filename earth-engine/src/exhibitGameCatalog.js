@@ -66,6 +66,7 @@ function routeGame(slug,theme,kinds,{color=C.mint}={}){
 }
 
 const entries=[
+  routeGame('nasa-space-apps-cottbus-2026','space-apps-team-relay',['satellite','globe','pitchOrb','recordCube'],{color:C.blue}),
   cargoGame('tesla-gigathon-2026','scan-and-dispatch',{barriers:[obstacle('rack-a',[-.8,.02,-2.1],[1.25,1.25,1.3]),obstacle('rack-b',[.8,.02,1.4],[1.25,1.25,1.3])] }),
   opticsGame('hong-kong-talent-engage-eurotech-healthtech-2026','capture-reference-light',['lens','lens','mirror'],{sourceKind:'camera',receiverKind:'receiver',decor:[item('capture-reference','recordCube',[0,.02,-4.4],C.rose,{size:[1.4,.15,1.2]})]}),
   balanceGame('decarbon-days-climathon-2026','grow-the-pitch-garden','pitchOrb',[2,1,2,1],{targetKinds:['tree','tree','tree','tree']}),

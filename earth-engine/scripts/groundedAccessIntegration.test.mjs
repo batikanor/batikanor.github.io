@@ -7,7 +7,7 @@ import {CAPSULE_SCALE} from '../src/achievementCapsule.js';
 import {ACHIEVEMENT_GAME_STATION} from '../src/achievementGameStation.js';
 import {planCapsuleAccessFoot,resolveCapsuleAccess,createCapsuleAccess} from '../src/achievementAccess.js';
 const events=JSON.parse(readFileSync(new URL('../src/data/achievements.json',import.meta.url)));
-const context=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v2.json',import.meta.url)));
+const context=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v3.json',import.meta.url)));
 function fixture(){const listeners=new Map(),map={zoom:20,center:events[0].coordinates,repaints:0,
   getZoom(){return this.zoom;},getCenter(){return this.center;},triggerRepaint(){this.repaints++;},getBearing:()=>42,getPitch:()=>54,
   getCanvas:()=>({clientWidth:1200,clientHeight:800}),queryTerrainElevation:()=>10,
@@ -18,7 +18,7 @@ function fixture(){const listeners=new Map(),map={zoom:20,center:events[0].coord
 async function prepare(layer){const fetch=globalThis.fetch;globalThis.fetch=async()=>({ok:true,headers:new Map(),arrayBuffer:async()=>new TextEncoder().encode(JSON.stringify(context)).buffer});try{assert.equal(await layer.prepareAll(),true);}finally{globalThis.fetch=fetch;}}
 const accessOf=layer=>layer.scene.children[0].children.find(group=>group.userData.gameStation)?.children.find(mesh=>mesh.name==='terrain-grounded-capsule-access');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} must meet ${b}`);
-test('all 32 active contexts join the existing door to terrain; actual mapped points and longest roof stay unchanged',async()=>{
+test('all 33 active contexts join the existing door to terrain; actual mapped points and longest roof stay unchanged',async()=>{
   const {layer,map}=fixture();await prepare(layer);
   for(const event of events){map.center=event.coordinates;layer.setFocus(event.slug);const chapter=context.chapters.find(c=>c.slugs.includes(event.slug)),host=selectExhibitRoof(chapter);
     const stats=layer.getStats(),access=accessOf(layer),layout=access.userData.access.layout;

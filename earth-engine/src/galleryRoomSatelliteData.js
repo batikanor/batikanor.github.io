@@ -120,6 +120,7 @@ export const GALLERY_SATELLITE_DATA = {
       "latitude": 51.77132669218959,
       "longitude": 14.313602658669996,
       "slugs": [
+        "nasa-space-apps-cottbus-2026",
         "decarbon-days-climathon-2026",
         "decarbon-days-climathon-2025"
       ],

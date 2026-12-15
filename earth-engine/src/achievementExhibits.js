@@ -6,6 +6,7 @@
  */
 
 export const EXHIBIT_MODELS = Object.freeze({
+  'nasa-space-apps-cottbus-2026':{kind:'space-apps-team-table',parts:['satellite bus','solar panel wings','ground-station dish','team laptops','shared worktable','dish feed truss','panel hinge collars','satellite radiator fins','layered sensor optics']},
   'tesla-gigathon-2026':{kind:'supply-chain-cell',parts:['roller conveyor','pallet racks','cargo pallets','logistics terminal','pallet scanning arch','routing buffer lane','forklift with raised forks','loading bay routing diagram','treaded forklift tires','hydraulic mast pistons','rack cross-bracing']},
   'hong-kong-talent-engage-eurotech-healthtech-2026':{kind:'conjunctiva-imaging',parts:['conjunctiva eye study','imaging camera','hemoglobin estimation screen','calibrated capture rig','image-to-estimate panels','adjustable imaging rail fittings','recessed imaging controls']},
   'decarbon-days-climathon-2026':{kind:'climate-jury-forum',parts:['jury desks','pitch display','factory energy demonstrator','jury microphone consoles','ceremonial award cheque','jury chair armrests','framed presentation and cheque displays']},
@@ -832,8 +833,7 @@ function addExhibitSystems(subject,p,slug) {
       for(let i=0;i<3;i++)p.box('gold',[2.15+i*1.05,2.26,1.435],[.24,.14,.028]);
       break;
     case 'satellite':
-      // Earth-observation/communication instruments represent mentoring and
-      // satellite API knowledge, not a spacecraft built by the author.
+      // The satellite illustrates the Space Apps theme at both events.
       p.cylinder('dark',[-1.8,3.9,-1.38],.32,.5,[Math.PI/2,0,0]);
       p.cylinder('signal',[-1.8,3.9,-1.65],.25,.045,[Math.PI/2,0,0]);
       for(const dx of [-.58,.58])for(const dz of [-.52,.52]){
@@ -848,6 +848,16 @@ function addExhibitSystems(subject,p,slug) {
       for(const dx of [-.7,.7])p.rod('metal',[3.6+dx,2.64,-.25],[3.6,3.7,-1.2],.025);
       p.box('gold',[3.6,3.71,-1.2],[.18,.16,.25]);
       p.box('dark',[-1.5,1.15,2.4],[4.6,.22,2.5]);
+      if(slug==='nasa-space-apps-cottbus-2026'){
+        // A shared hackathon table in place of Zürich's geography tiles.
+        for(const x of [-3,-1.5,0]){
+          p.box('metal',[x,1.3,2.4],[1.2,.08,.84]);
+          p.box('dark',[x,1.35,2.5],[1,.02,.4]);
+          p.box('paper',[x,1.35,2.15],[.36,.02,.18]);
+          screen(p,x,1.72,2.82,1.2,.78,{stand:false});
+        }
+        break;
+      }
       for(let row=0;row<2;row++)for(let col=0;col<3;col++){
         const x=-3+col*1.5,z=1.84+row*1.13;
         p.box((row+col)%2?'signal':'leaf',[x,1.3,z],[1.36,.06,1.0]);

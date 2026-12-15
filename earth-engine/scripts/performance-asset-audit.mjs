@@ -139,7 +139,7 @@ if (await exists(landingPath)) {
     missingEvents,assets};
 }
 
-const contextPath = join(publicRoot, 'data/achievement-context-v2.json');
+const contextPath = join(publicRoot, 'data/achievement-context-v3.json');
 if (await exists(contextPath)) {
   const body = await readFile(contextPath);
   const data = JSON.parse(body);

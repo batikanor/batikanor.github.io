@@ -23,13 +23,14 @@ test('shared stars preserve the exact PDF fills, fractional ratings and historic
   }
 });
 
-test('all 32 achievements sort by importance before chronology without changing authored input', () => {
+test('all 33 achievements sort by importance before chronology without changing authored input', () => {
   const before = achievements.map(achievement => achievement.slug);
   const ordered = sortAchievementsByImportance(achievements);
-  assert.equal(ordered.length, 32);
-  assert.equal(new Set(ordered.map(achievement => achievement.slug)).size, 32);
+  assert.equal(ordered.length, 33);
+  assert.equal(new Set(ordered.map(achievement => achievement.slug)).size, 33);
   assert.deepEqual(achievements.map(achievement => achievement.slug), before);
-  assert.deepEqual(ordered.slice(0, 5).map(achievement => achievement.slug), [
+  assert.deepEqual(ordered.slice(0, 6).map(achievement => achievement.slug), [
+    'nasa-space-apps-cottbus-2026',
     'hong-kong-talent-engage-eurotech-healthtech-2026',
     'decarbon-days-climathon-2026',
     'decarbon-days-climathon-2025',

@@ -4,6 +4,7 @@ export const EXHIBIT_GAME_AI_DISCLAIMER='This is just an AI-generated game. It d
 const controls='WASD move, R reset';
 const rules=(action,method,goal)=>Object.freeze([action,method,goal,controls]);
 const gameRules={
+  'nasa-space-apps-cottbus-2026':rules('Click rail arrows','Link the teams.','Visit all 5 nodes'),
   'tesla-gigathon-2026':rules('Click each pallet.','Then its color bay','Deliver all three.'),
   'hong-kong-talent-engage-eurotech-healthtech-2026':rules('Click each optic.','Align both arrows','Light the receiver'),
   'decarbon-days-climathon-2026':rules('Click a gold orb.','Then a tree.','Match ring counts'),

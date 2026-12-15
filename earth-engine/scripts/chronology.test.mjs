@@ -28,8 +28,9 @@ test('rejects malformed calendar values and backwards ranges', () => {
 
 test('orders all real achievements newest to oldest, including exact May 2026 ranges', () => {
   const ordered = sortAchievementsNewestFirst(achievements);
-  assert.equal(ordered.length, 32);
-  assert.deepEqual(ordered.slice(0, 5).map(({ slug }) => slug), [
+  assert.equal(ordered.length, 33);
+  assert.deepEqual(ordered.slice(0, 6).map(({ slug }) => slug), [
+    'nasa-space-apps-cottbus-2026',
     'tesla-gigathon-2026',
     'hong-kong-talent-engage-eurotech-healthtech-2026',
     'decarbon-days-climathon-2026',
@@ -37,7 +38,8 @@ test('orders all real achievements newest to oldest, including exact May 2026 ra
     'pdm-kill-the-search-bar-2026'
   ]);
   assert.deepEqual(ordered.slice(-2).map(({ slug }) => slug), ['bachelors-thesis', 'tgu-perfect-gpa']);
-  assert.deepEqual(achievements.slice(0, 5).map(({ slug }) => slug), [
+  assert.deepEqual(achievements.slice(0, 6).map(({ slug }) => slug), [
+    'nasa-space-apps-cottbus-2026',
     'tesla-gigathon-2026',
     'hong-kong-talent-engage-eurotech-healthtech-2026',
     'decarbon-days-climathon-2026',
@@ -51,7 +53,7 @@ test('orders all real achievements newest to oldest, including exact May 2026 ra
 
 test('one-by-one navigator starts newest, has stable equal-month ties and bounded ends', () => {
   const ordered = sortAchievementsNewestFirst(achievements);
-  assert.equal(stepChronology(ordered, null, 'next').slug, 'tesla-gigathon-2026');
+  assert.equal(stepChronology(ordered, null, 'next').slug, 'nasa-space-apps-cottbus-2026');
   assert.equal(stepChronology(ordered, null, 'previous'), null);
   assert.equal(stepChronology(ordered, ordered[0].slug, 'previous'), null);
   assert.equal(stepChronology(ordered, ordered[0].slug, 'next').slug, ordered[1].slug);
@@ -59,7 +61,7 @@ test('one-by-one navigator starts newest, has stable equal-month ties and bounde
   assert.equal(stepChronology(ordered, ordered.at(-1).slug, 'previous').slug, ordered.at(-2).slug);
   const state = getChronologyState(ordered, ordered[10].slug);
   assert.equal(state.index, 10);
-  assert.equal(state.total, 32);
+  assert.equal(state.total, 33);
   assert.equal(state.previous.slug, ordered[9].slug);
   assert.equal(state.current.slug, ordered[10].slug);
   assert.equal(state.next.slug, ordered[11].slug);

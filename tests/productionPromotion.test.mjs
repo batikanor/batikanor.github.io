@@ -27,7 +27,7 @@ async function fixture() {
     files[`${route}/index.html`] = `<html><head>${meta}</head><body>Original ${route} prose; noindex is a word.</body></html>`;
     files[`${route}/index.txt`] = `${rsc},"${origin}/${route}/"`;
   }
-  for (let i = 1; i <= 32; i++) files[`achievements/project-${i}/index.html`] = `<html><head>${meta}</head><body>Authored achievement ${i}</body></html>`;
+  for (let i = 1; i <= 33; i++) files[`achievements/project-${i}/index.html`] = `<html><head>${meta}</head><body>Authored achievement ${i}</body></html>`;
   const artifacts = {};
   for (const [path, bytes] of Object.entries(files)) {
     await mkdir(join(source, path, '..'), {recursive: true});
@@ -56,7 +56,7 @@ test('frozen promotion keeps every application/media byte, all legacy routes, an
   const f = await fixture();
   try {
     const result = await prepareProduction(f);
-    assert.equal(result.achievementCount, 32);
+    assert.equal(result.achievementCount, 33);
     assert.equal(result.cname, 'www.batikanor.com');
     assert.deepEqual(result.reviewedManifest, manifest);
     for (const [path, original] of Object.entries(f.files)) {
@@ -73,8 +73,8 @@ test('frozen promotion keeps every application/media byte, all legacy routes, an
     assert.equal(await readFile(join(f.output, 'CNAME'), 'utf8'), 'www.batikanor.com');
     assert.equal(await readFile(join(f.output, 'robots.txt'), 'utf8'), 'User-agent: *\nAllow: /\nSitemap: https://batikanor.com/sitemap.xml\n');
     const sitemap = await readFile(join(f.output, 'sitemap.xml'), 'utf8');
-    assert.equal((sitemap.match(/<loc>/g) || []).length, 35);
-    assert.ok(sitemap.includes('https://batikanor.com/achievements/project-32/'));
+    assert.equal((sitemap.match(/<loc>/g) || []).length, 36);
+    assert.ok(sitemap.includes('https://batikanor.com/achievements/project-33/'));
     assert.ok((await readFile(join(f.output, 'index.html'), 'utf8')).includes('data-portfolio-experience="gallery"'));
     assert.ok((await readFile(join(f.output, 'projects/index.html'), 'utf8')).includes('Original projects prose; noindex is a word.'));
     await assert.rejects(prepareProduction(f), /overwrite/);
@@ -94,10 +94,10 @@ test('promotion rejects changed reviewed bytes, malformed paths, a missing revie
         await writeFile(join(f.source, 'assets/earth-current.json'), bytes);
         f.prepared.artifacts['assets/earth-current.json'] = hash(bytes);
       }
-      if (mode === 'article-count') delete f.prepared.artifacts['achievements/project-32/index.html'];
+      if (mode === 'article-count') delete f.prepared.artifacts['achievements/project-33/index.html'];
       if (mode === 'route') { await rm(join(f.source, 'cv/en/index.html')); delete f.prepared.artifacts['cv/en/index.html']; }
       await f.updateReview();
-      await assert.rejects(prepareProduction(f), /hash mismatch|Invalid reviewed|Unreviewed runtime|not the gallery|Expected 32|Missing frozen route/, mode);
+      await assert.rejects(prepareProduction(f), /hash mismatch|Invalid reviewed|Unreviewed runtime|not the gallery|Expected 33|Missing frozen route/, mode);
     } finally { await rm(f.root, {recursive: true, force: true}); }
   }
 });

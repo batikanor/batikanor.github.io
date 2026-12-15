@@ -13,8 +13,8 @@ const sha256=value=>createHash('sha256').update(value).digest('hex');
 const plain=value=>value.replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase();
 const fields=new Set(['shortDescription','longDescription','technologies']);
 
-test('all 32 portfolio projects have short, explicit itemized exhibit notes',()=>{
-  assert.equal(contestsAndActivities.length,32);
+test('all 33 portfolio projects have short, explicit itemized exhibit notes',()=>{
+  assert.equal(contestsAndActivities.length,33);
   assert.deepEqual(Object.keys(evidence.projects),contestsAndActivities.map(project=>project.slug));
   let total=0;
   for(const project of contestsAndActivities){
@@ -33,7 +33,7 @@ test('all 32 portfolio projects have short, explicit itemized exhibit notes',()=
       }
     }
   }
-  assert.equal(total,346,'every curated note must remain covered by its evidence fixture');
+  assert.equal(total,353,'every curated note must remain covered by its evidence fixture');
 });
 
 test('every monitor bullet has exact evidence in its own unchanged source account',()=>{
@@ -77,7 +77,7 @@ test('new source notes preserve every original project field and both data mirro
     assert.equal(sha256(JSON.stringify(original)),evidence.originalProjectHashes[project.slug],`${project.slug}: an original title, explanation, media, link or map field changed`);
   }
   const addedBlocks=/    \/\/ Concise monitor notes, grounded in the full account below\.\n    exhibitNotes: \{\n      overview: \[\n(?:        .*\n)+      \],\n      details: \[\n(?:        .*\n)+      \],\n    \},\n/g;
-  assert.equal([...source.matchAll(addedBlocks)].length,32,'only explicit new field insertions are expected');
+  assert.equal([...source.matchAll(addedBlocks)].length,33,'only explicit new field insertions are expected');
   assert.equal(sha256(source.replace(addedBlocks,'')),evidence.sourceBytesSha256,'all pre-existing source text must remain byte-identical');
 });
 
@@ -127,7 +127,7 @@ test('expanded notes retain the previous 183 facts without filling brief account
   }
   assert.deepEqual({items:oldItems,characters:oldChars},evidence.previousNoteTotals);
   assert.equal(oldItems,183);assert.equal(oldChars,9307);
-  assert.equal(currentItems,346);assert.ok(currentChars>oldChars*2,'supported explanatory content must more than double');
+  assert.equal(currentItems,353);assert.ok(currentChars>oldChars*2,'supported explanatory content must more than double');
   for(const slug of ['hong-kong-talent-engage-eurotech-healthtech-2026','music-ai-osaka-2025','draeger-2023']){
     const notes=contestsAndActivities.find(project=>project.slug===slug).exhibitNotes;
     assert.equal(notes.overview.length,9);assert.equal(notes.details.length,9,'source-rich accounts have three times their prior notes');

@@ -86,7 +86,7 @@ export async function prepareProduction({source, review, output, cname = 'www.ba
   }
   fail(prepared.artifacts['index.html'] && prepared.artifacts['assets/earth-current.json'], 'Homepage and gallery manifest must be reviewed');
   const articlePaths = Object.keys(prepared.artifacts).filter(path => /^achievements\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html$/.test(path));
-  fail(articlePaths.length === 32, `Expected 32 reviewed achievement pages; found ${articlePaths.length}`);
+  fail(articlePaths.length === 33, `Expected 33 reviewed achievement pages; found ${articlePaths.length}`);
   const actualArticles = paths.filter(path => /^achievements\/[^/]+\/index\.html$/.test(path));
   fail(actualArticles.length === articlePaths.length && actualArticles.every(path => articlePaths.includes(path)), 'Frozen achievement routes differ from review');
   const slugs = articlePaths.map(path => path.split('/')[1]);

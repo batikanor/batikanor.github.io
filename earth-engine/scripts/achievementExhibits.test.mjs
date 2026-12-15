@@ -69,8 +69,8 @@ function sourceText(slug){const item=project(slug);return `${item.title}\n${item
 
 const models=new Map(events.map(item=>[item.slug,model(item)]));
 
-test('all 32 authored achievements have complete detailed, meaningful exhibit metadata',()=>{
-  assert.equal(events.length,32);
+test('all 33 authored achievements have complete detailed, meaningful exhibit metadata',()=>{
+  assert.equal(events.length,33);
   assert.deepEqual(Object.keys(EXHIBIT_MODELS).sort(),events.map(item=>item.slug).sort());
   for(const item of events){
     const result=models.get(item.slug);
@@ -203,6 +203,7 @@ test('Salzburg has a physical EEG headband, recommendation kiosk and tourism min
 
 test('shared subjects remain visibly different according to the original project descriptions',()=>{
   const groups=[
+    ['nasa-space-apps-cottbus-2026','nasa-space-apps-zurich-2025'],
     ['salzburg-tourism-2024','hackupc-2024','msg-karlsruhe-2023'],
     ['hong-kong-talent-engage-eurotech-healthtech-2026','draeger-2023'],
     ['music-ai-osaka-2025','huawei-agorize-2024'],
@@ -220,6 +221,14 @@ test('shared subjects remain visibly different according to the original project
   assert.match(sourceText('draeger-2023'),/sensor readings/);
   assert.match(sourceText('music-ai-osaka-2025'),/equalizer/);
   assert.match(sourceText('huawei-agorize-2024'),/pinna images/);
+});
+
+test('Cottbus pairs the illustrative satellite with a shared hackathon table',()=>{
+  const slug='nasa-space-apps-cottbus-2026',result=models.get(slug);
+  assert.match(sourceText(slug),/Space Apps/);
+  assert.equal(ACHIEVEMENT_SCENE_SUBJECTS[slug].subject,'satellite');
+  assert.equal(result.parts.kind,'space-apps-team-table');
+  assert.equal(result.commands.filter(cmd=>cmd.name==='box'&&cmd.material==='metal'&&cmd.args[1][0]===1.2&&cmd.args[1][2]===.84).length,3,'laptop bases on the shared table');
 });
 
 test('master thesis represents offline RL, trajectory encoding and environments, not stale HRTF tags',()=>{
@@ -326,7 +335,7 @@ test('VR pens have aligned recessed emitters and headsets have adjustable crown 
   assert.equal(music.filter(cmd=>cmd.name==='cylinder'&&cmd.material==='metal'&&cmd.args[1]===.115&&cmd.args[2]===.046).length,2,'Both loudspeakers retain actual layered circular diaphragm/dustcap geometry');
 });
 
-test('all 32 craft refinements preserve their existing subject/parts and add actual fitted objects',()=>{
+test('all 32 original craft refinements preserve their existing subject/parts and add actual fitted objects',()=>{
   // Immutable already-rich baseline: primitive count, original part count,
   // SHA256 of {kind,parts}. Exact old noun lists remain intact as a prefix;
   // no unrelated project topic/object is silently replaced by this art pass.
@@ -364,8 +373,9 @@ test('all 32 craft refinements preserve their existing subject/parts and add act
     'bachelors-thesis':[71,6,'eb6240366c7e6e794eb89f2f2eb94084578ed3ae4592ebd0377f78c189523511'],
     'tgu-perfect-gpa':[52,5,'565e334369c02bbebc0912367ede591f25a7d7f78d9cf334ec14d817e514be9a'],
   };
-  for(const [slug,result] of models){
-    const [primitiveCount,partCount,hash]=baseline[slug];
+  assert.equal(Object.keys(baseline).length,32);
+  for(const [slug,[primitiveCount,partCount,hash]] of Object.entries(baseline)){
+    const result=models.get(slug);
     const preserved={kind:result.parts.kind,parts:result.parts.parts.slice(0,partCount)};
     assert.equal(createHash('sha256').update(JSON.stringify(preserved)).digest('hex'),hash,`${slug}: existing meaningful components must remain unchanged`);
     assert.ok(result.parts.parts.length>=partCount+2,`${slug}: craft metadata must describe implemented refinements`);

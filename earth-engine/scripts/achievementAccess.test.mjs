@@ -6,7 +6,7 @@ import {CAPSULE_LAYOUT,CAPSULE_SCALE} from '../src/achievementCapsule.js';
 import {CAPSULE_ACCESS_LIMITS,planCapsuleAccessFoot,resolveCapsuleAccess,createCapsuleAccess} from '../src/achievementAccess.js';
 import {selectExhibitRoof,pointInFootprint,disposeAchievementScene} from '../src/achievementSceneLayer.js';
 
-const context=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v2.json',import.meta.url)));
+const context=JSON.parse(readFileSync(new URL('../public/data/achievement-context-v3.json',import.meta.url)));
 const rectangle=(minX,minZ,maxX,maxZ)=>[[minX,minZ],[maxX,minZ],[maxX,maxZ],[minX,maxZ]];
 const near=(a,b,epsilon=1e-6)=>assert.ok(Math.abs(a-b)<=epsilon,`${a} does not match ${b}`);
 const distanceToRing=(point,ring)=>{

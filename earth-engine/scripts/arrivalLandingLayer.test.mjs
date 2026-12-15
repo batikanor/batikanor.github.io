@@ -63,7 +63,7 @@ function setup(t,{fetcher,imageDecoder,automaticSourceCompletion=false,landingOp
 
 test('all real mosaics use bounded native pixels and exact source-grid coordinates',()=>{
   assert.equal(validateArrivalLandings(actualManifest),actualManifest);
-  assert.equal(Object.keys(actualManifest.events).length,32);
+  assert.equal(Object.keys(actualManifest.events).length,33);
   assert.equal(Object.keys(actualManifest.landings).length,27);
   for(const mutation of [
     item=>{item.coordinates.reverse();}, item=>{item.coordinates[0][0]+=.01;},

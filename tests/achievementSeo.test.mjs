@@ -9,7 +9,7 @@ import {
 
 test('every achievement has a distinct crawlable production page and sitemap URL', () => {
   const sitemap = renderSitemap();
-  assert.equal(achievementPages.length, 32);
+  assert.equal(achievementPages.length, 33);
   assert.equal(new Set(achievementPages.map(item => item.slug)).size, achievementPages.length);
   assert.equal((sitemap.match(/<loc>/g) || []).length, achievementPages.length + 3);
   assert.match(sitemap, /<loc>https:\/\/batikanor\.com\/cv\/<\/loc>/);
@@ -105,5 +105,35 @@ test('the three illustrated achievements include silent, user-started loops on t
       assert.ok(html.includes(path));
       assert.ok((await readFile(new URL('../earth-engine/public' + path, import.meta.url))).length > 1000);
     }
+  }
+});
+
+test('NASA Space Apps Cottbus links the event, results and first-person account with all ten photos', () => {
+  const item = achievementPages.find(page => page.slug === 'nasa-space-apps-cottbus-2026');
+  assert.equal(item.importance, 9);
+  assert.equal(item.date, '11/14/2026 - 11/15/2026');
+  assert.equal(item.mapData.city, 'Cottbus');
+  const html = renderAchievementPage(item, achievementPages.indexOf(item), {staging: true});
+  assert.match(html, /100\+ registrations and 25\+ teams/);
+  assert.ok(html.includes('https://spacecottbus.com/#announcements'));
+  assert.ok(html.includes('ugcPost-7528509055158480898-gyrn/'));
+  assert.deepEqual(item.gdrive_embed.map(photo => photo.url.split('/').pop()),
+    ['stage.jpg', 'concert.jpg', 'watches.jpg', 'group.jpg', 'winners.png', 'awards.jpg', 'auditorium.jpg', 'jury.jpg', 'entrance.jpg', 'watch-modding.png']);
+  assert.equal(item.gdrive_embed[3].abovePhotoCaption, 'Organisation team');
+  assert.equal(item.gdrive_embed[4].abovePhotoCaption, 'Winning team · JuniorAstroAcademy');
+  assert.equal(item.gdrive_embed[5].abovePhotoCaption, 'The jury on stage');
+  assert.equal(item.gdrive_embed[9].abovePhotoCaption, 'Modding the prize watches');
+  assert.ok(html.includes('I led the organisation'));
+  assert.ok(html.includes('14 challenges'));
+  assert.ok(!html.includes('our volunteer team'));
+  const footage = 'https://www.instagram.com/nasaspaceappscottbus/';
+  assert.equal(item.links[0].url, footage);
+  for (const url of [footage, '/certificates/space-apps-cottbus-2026/local-lead-acceptance.pdf',
+    '/certificates/space-apps-cottbus-2026/stellar-lead.pdf']) {
+    assert.equal(html.split('href="' + url + '"').length, 3, 'story and references both link to ' + url);
+  }
+  for (const photo of item.gdrive_embed) {
+    assert.equal(html.split('src="' + photo.url + '"').length, 2, photo.url);
+    assert.ok(html.includes(photo.abovePhotoCaption));
   }
 });

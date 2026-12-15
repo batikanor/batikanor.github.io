@@ -86,7 +86,7 @@ function createFlow(options = {}) {
   return {container, scene, content};
 }
 
-test('mobile reading honors all configured inline media and retains all 66 media and 107 references', () => {
+test('mobile reading honors all configured inline media and retains all 76 media and 113 references', () => {
   const {container, scene, content} = createFlow();
   assert.equal(scene.children.length, 0, 'native boards never enter the transformed CSS3D scene');
   let mediaCount = 0, referenceCount = 0, inlineCount = 0, trailingCount = 0;
@@ -121,8 +121,8 @@ test('mobile reading honors all configured inline media and retains all 66 media
     }
     mediaCount += media.length; referenceCount += links.length;
   }
-  assert.equal(mediaCount, 66); assert.equal(referenceCount, 107);
-  assert.equal(inlineCount, 31); assert.equal(trailingCount, 35);
+  assert.equal(mediaCount, 76); assert.equal(referenceCount, 113);
+  assert.equal(inlineCount, 41); assert.equal(trailingCount, 35);
   content.dispose(); assert.equal(mountedBoards(container).length, 0);
 });
 
@@ -191,7 +191,7 @@ test('desktop keeps independent wall screens and contains no inline media in its
       assert.ok(scene.children.includes(descriptor.object), 'the original spatial media screen remains in the room');
     }
   }
-  assert.equal(mediaCount, 66);content.dispose();
+  assert.equal(mediaCount, 76);content.dispose();
 });
 
 test('phone resizes and approach/return keep the same native content without a fixed-height reference aperture', () => {
@@ -248,7 +248,7 @@ test('every reading panel keeps a clear bottom-row zoom pair and no next-object 
         'passive viewers have no additional center button');
     }
   }
-  assert.equal(panelCount, 32 + 66 + [...content.stationSurfaces.values()].filter(items => items.references).length);
+  assert.equal(panelCount, 33 + 76 + [...content.stationSurfaces.values()].filter(items => items.references).length);
   content.dispose();
 });
 

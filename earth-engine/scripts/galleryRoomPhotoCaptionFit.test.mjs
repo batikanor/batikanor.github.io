@@ -124,7 +124,7 @@ test('nearest component, obstruction and floor cap growth without shrinking phot
   }
 });
 
-test('all 32 walls preserve source order and native photo apertures without frame collisions after caption growth', () => {
+test('all 33 walls preserve source order and native photo apertures without frame collisions after caption growth', () => {
   const viewports = [[320, 568], [390, 844], [568, 320], [700, 1080], [800, 600],
     [1024, 768], [1280, 900], [1440, 900], [1920, 1080], [2992, 1574]];
   for (const [width, height] of viewports) {
@@ -164,6 +164,6 @@ test('all 32 walls preserve source order and native photo apertures without fram
         assert.equal(pose.photo.captionComplete, pose.photo.captionPixels + .01 >= pose.photo.captionRequiredPixels);
       }
     }
-    assert.equal(photos, 36, `${width}×${height}: all original photographs retained`);
+    assert.equal(photos, 46, `${width}×${height}: all original photographs retained`);
   }
 });

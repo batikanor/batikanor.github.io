@@ -82,7 +82,7 @@ const {createGalleryRoomContent, galleryMediaPreview, galleryStationMedia, galle
 const stations = contestsAndActivities.map((project, index) => ({slug: project.slug, index, x: index * 18}));
 const authoredBlocks = host => descendants(host).filter(element => /(?:project-copy-(?:paragraph|heading|bullet)|gallery-room-story-(?:paragraph|heading|bullet))/.test(element.className || '')).map(element => element.textContent);
 
-test('all 32 stories and 66 media sources preserve authored content while 107 resources share 26 References panels', () => {
+test('all 33 stories and 76 media sources preserve authored content while 113 resources share 27 References panels', () => {
   const sourceDescriptions = new Map(contestsAndActivities.map(project => [project.slug, project.longDescription]));
   const obsoletePlacement = {
     'huawei-agorize-2024': ['In case you are interested in our method, feel free to check out the slides attached below.', ''],
@@ -91,7 +91,7 @@ test('all 32 stories and 66 media sources preserve authored content while 107 re
     'circular-bsh-2024': [' See the slide deck for more details.', ''],
   };
   const gallery = createGalleryRoomContent({scene: new Scene(), stations, activeSlug: null});
-  assert.equal(gallery.stationSurfaces.size, 32);
+  assert.equal(gallery.stationSurfaces.size, 33);
   let componentCount = 0, referenceCount = 0, resourceCount = 0, mediaCount = 0;
   for (const project of contestsAndActivities) {
     const original = new Element('div');
@@ -158,8 +158,8 @@ test('all 32 stories and 66 media sources preserve authored content while 107 re
     for (const href of originalInlineLinks) assert.ok(currentLinks.includes(href), `${project.slug} preserved link ${href}`);
   }
   assert.equal(gallery.surfaces.length, componentCount);
-  assert.equal(componentCount, 156);assert.equal(mediaCount, 66);
-  assert.equal(referenceCount, 26);assert.equal(resourceCount, 107);
+  assert.equal(componentCount, 169);assert.equal(mediaCount, 76);
+  assert.equal(referenceCount, 27);assert.equal(resourceCount, 113);
   gallery.dispose();
 });
 
@@ -267,7 +267,8 @@ test('three adjacent walls retain readable content and photographs while crossin
 });
 
 test('native videos on visible neighboring walls unload once and reconnect only when their project becomes active', () => {
-  const selected = contestsAndActivities.slice(10, 13);
+  const selected = ['decarbon-days-climathon-2025', 'music-ai-osaka-2025', 'european-defense-tech-2025-munich']
+    .map(slug => contestsAndActivities.find(project => project.slug === slug));
   const stations = selected.map((project, index) => ({slug: project.slug, x: index * 18,
     components: galleryStationComponents(project).map(pose => pose.kind === 'media' && !pose.photo
       ? {...pose, media: {...pose.media, url: `https://example.com/project-${index}.mp4`}} : pose)}));
@@ -371,7 +372,9 @@ test('approached stories preserve overview type size at the real projected deskt
     assert.equal(Number.parseFloat(/--room-copy:\s*([\d.]+)px/.exec(rule)?.[1]), 16,
       `${selector}: shipped story styles retain the 16px overview text used by projection metrics`);
   }
-  const surface = galleryStationComponents(contestsAndActivities[0]).find(pose => pose.kind === 'story');
+  // Keep the single-portrait wall as the reference for projected widths.
+  const tesla = contestsAndActivities.find(project => project.slug === 'tesla-gigathon-2026');
+  const surface = galleryStationComponents(tesla).find(pose => pose.kind === 'story');
   for (const viewport of [
     {width: 1280, height: 720}, {width: 1280, height: 900}, {width: 1440, height: 900},
     {width: 1024, height: 768}, {width: 700, height: 1080}, {width: 800, height: 600},
@@ -691,7 +694,7 @@ test('all verified photo sources, including extensionless Google images, activat
       count++;
     }
   }
-  assert.equal(count, 36, 'all current authored photographs have verified dimensions');
+  assert.equal(count, 46, 'all current authored photographs have verified dimensions');
   assert.ok(extensionless > 0, 'extensionless Google image sources are covered');
   assert.equal(bounded, 7, 'oversized originals use bounded presentation copies');
   gallery.dispose();
@@ -786,7 +789,7 @@ test('photo and monitor previews have no centered icon and tapping the surface z
     descriptor.element.dispatch('click', {target: descriptor.approach});
     assert.equal(focused.at(-1), descriptor);
   }
-  assert.equal(photos, 36);assert.equal(monitors, 30);
+  assert.equal(photos, 46);assert.equal(monitors, 30);
   const css = await readFile(new URL('../src/galleryRoomContent.css', import.meta.url), 'utf8');
   assert.match(/\.gallery-room-screen-approach\s*\{([^}]+)\}/.exec(css)?.[1], /background:\s*transparent\s*;/);
   gallery.dispose();
@@ -996,8 +999,8 @@ test('every focused story and References panel has useful reading space and nati
       if(station.surfaces.references)measure(station,'references',viewport);
     }
   }
-  assert.equal(metrics.filter(metric=>metric.kind==='story').length,32*viewports.length);
-  assert.equal(metrics.filter(metric=>metric.kind==='references').length,26*viewports.length);
+  assert.equal(metrics.filter(metric=>metric.kind==='story').length,33*viewports.length);
+  assert.equal(metrics.filter(metric=>metric.kind==='references').length,27*viewports.length);
   const narrow={width:900,height:500};room.resize(narrow);gallery.resize(narrow);
   const ethrome=measure(room.stations.get('ethrome-2025'),'references',narrow);
   assert.ok(ethrome.focused[1]>=129.6,'former 560×42 ETHRome References panel reserves fixed chrome and 40px for links');

@@ -8,9 +8,9 @@ const achievements=JSON.parse(readFileSync(new URL('../src/data/achievements.jso
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const publicUrl=url=>new URL(`../public/${url}`,import.meta.url);
 
-test('native aerial quality coverage is explicit: 30 events, not invented detail for the two remaining events',()=>{
+test('native aerial quality coverage is explicit: 31 events with real imagery and two without coverage',()=>{
   assert.equal(manifest.schema,1);
-  assert.equal(Object.keys(manifest.events).length,30);
+  assert.equal(Object.keys(manifest.events).length,31);
   assert.equal(Object.keys(manifest.patches).length,29);
   assert.deepEqual(Object.keys(manifest.missing).sort(),['bachelors-thesis','tgu-perfect-gpa']);
   for(const event of achievements){

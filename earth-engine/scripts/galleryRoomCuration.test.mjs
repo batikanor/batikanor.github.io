@@ -12,7 +12,7 @@ const overlaps = (a, b) => a.x < right(b) - 1e-7 && right(a) > b.x + 1e-7 &&
   a.y < bottom(b) - 1e-7 && bottom(a) > b.y + 1e-7;
 
 test('every existing achievement has an explicit editorial composition using its real media keys', () => {
-  assert.equal(projects.length, 32);
+  assert.equal(projects.length, 33);
   assert.deepEqual(Object.keys(GALLERY_WALL_CURATION).sort(), projects.map(project => project.slug).sort(),
     'a new achievement needs an individual composition review, not a silent generic profile');
   for (const project of projects) {
@@ -124,5 +124,43 @@ test('dense galleries keep useful supporting previews and prominent award photog
     assert.ok(award.photo && award.width >= 450, `${slug}: the actual award photograph is visible at a meaningful scale`);
     assert.ok(supporting.every(component => award.width * award.height >= 2 * component.width * component.height),
       `${slug}: the award photograph leads the composition rather than sharing an equal thumbnail row`);
+  }
+});
+
+test('Cottbus keeps nine links stable, adds watch modding and presents both jury photos and the winning team', () => {
+  const project = projects.find(item => item.slug === 'nasa-space-apps-cottbus-2026');
+  const filenames = ['stage.jpg', 'concert.jpg', 'watches.jpg', 'group.jpg', 'winners.png',
+    'awards.jpg', 'auditorium.jpg', 'jury.jpg', 'entrance.jpg', 'watch-modding.png'];
+  for (const [width, height, minWidth] of [[1200, 650, 72], [1280, 720, 90], [1280, 800, 95], [1280, 900, 120],
+    [1366, 768, 100], [1440, 900, 120], [1920, 1080, 165], [2560, 1440, 240]]) {
+    const plan = galleryStationPlan(project, {width, height,
+      headerBounds: {left: 32, right: width - 32, top: 67, bottom: 103, controlsBottom: 103}});
+    assert.equal(plan.wallLayout.curated, true);
+    assert.equal(plan.wallLayout.constrained, false);
+    assert.deepEqual(plan.components.find(panel => panel.kind === 'references').links, project.links);
+    const photos = plan.components.filter(panel => panel.photo);
+    assert.deepEqual(photos.map(photo => photo.media.url.split('/').pop()), filenames);
+    for (const [i, panel] of photos.entries()) {
+      const label = width + '×' + height + ' ' + panel.id;
+      assert.equal(panel.media.key, 'embed:' + i);
+      assert.equal(panel.id, i ? 'media-' + (i + 1) : 'media');
+      assert.ok(panel.width >= minWidth, label);
+      assert.ok(panel.photo.captionComplete, label + ' has room for its whole caption');
+      assert.ok(Math.abs(panel.photo.worldWidth / panel.photo.worldHeight - panel.photo.width / panel.photo.height) < 1e-9, label);
+      assert.ok(plan.components.every(other => other === panel || !overlaps(panel.pixelRect, other.pixelRect)), label);
+    }
+    const portraits = photos.filter(panel => panel.photo.height > panel.photo.width);
+    const landscapes = photos.filter(panel => !portraits.includes(panel));
+    assert.equal(portraits.length, 6);
+    assert.equal(portraits[2].id, 'media-5');
+    assert.equal(portraits[4].media.abovePhotoCaption, 'The jury');
+    assert.equal(landscapes[2].media.abovePhotoCaption, 'The jury on stage');
+    assert.deepEqual([photos[9].photo.width, photos[9].photo.height], [1173, 2086]);
+    assert.equal(photos[3].media.abovePhotoCaption, 'Organisation team');
+    assert.ok(Math.max(...portraits.map(panel => bottom(panel.pixelRect))) < Math.min(...landscapes.map(panel => panel.pixelRect.y)));
+    for (const row of [portraits, landscapes]) {
+      assert.ok(row.every((panel, i) => panel.pixelRect.y === row[0].pixelRect.y &&
+        (i === 0 || right(row[i - 1].pixelRect) < panel.pixelRect.x)));
+    }
   }
 });

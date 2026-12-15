@@ -36,7 +36,7 @@ const hash = value => [...value].reduce((seed,char) => Math.imul(seed ^ char.cha
 export function validateAchievementContext(data, achievements) {
   assert(data?.version === 1 && data.license === 'ODbL 1.0'
     && data.attribution === '© OpenStreetMap contributors', 'Invalid achievement context provenance');
-  assert(Array.isArray(data.chapters) && data.chapters.length <= 32, 'Invalid achievement context chapter count');
+  assert(Array.isArray(data.chapters) && data.chapters.length <= achievements.length, 'Invalid achievement context chapter count');
   const known = new Map(achievements.map(event=>[event.slug,[event.coordinates.lng,event.coordinates.lat]]));
   const seen = new Set();
   for (const chapter of data.chapters) {
@@ -464,7 +464,7 @@ function localCoordinate(origin,[east,north]) {
  */
 export function createAchievementSceneLayer({achievements, baseUrl=import.meta.env?.BASE_URL ?? '/',
   contextUrl=null, onChange=null, rendererFactory=null, lowMemory=null}={}) {
-  assert(Array.isArray(achievements) && achievements.length>0 && achievements.length<=32,
+  assert(Array.isArray(achievements) && achievements.length>0 && achievements.length<=Object.keys(ACHIEVEMENT_SCENE_SUBJECTS).length,
     'Achievement scene needs the actual portfolio events');
   const memory=typeof navigator==='undefined'?null:navigator.deviceMemory;
   const coarse=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
@@ -632,7 +632,7 @@ export function createAchievementSceneLayer({achievements, baseUrl=import.meta.e
       abort=new AbortController();
       pending=(async()=>{
         try{
-          const response=await fetch(contextUrl ?? `${baseUrl}data/achievement-context-v2.json`,{signal:abort.signal,cache:'force-cache'});
+          const response=await fetch(contextUrl ?? `${baseUrl}data/achievement-context-v3.json`,{signal:abort.signal,cache:'force-cache'});
           assert(response.ok,`Achievement context HTTP ${response.status}`);
           const advertised=Number(response.headers.get('content-length'));
           assert(!Number.isFinite(advertised)||advertised<=MAX_CONTEXT_BYTES,'Achievement context exceeds transfer budget');

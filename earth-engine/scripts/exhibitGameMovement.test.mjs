@@ -78,7 +78,7 @@ function assertScreenTravel(layer,map,slug,clock,{hero=false}={}){
   }
 }
 
-test('all 32 achievement games map WASD/arrows to actual screen travel at default and rotated public camera bearings',async()=>{
+test('all 33 achievement games map WASD/arrows to actual screen travel at default and rotated public camera bearings',async()=>{
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,'performance'),clock={now:0};
   Object.defineProperty(globalThis,'performance',{configurable:true,value:{now:()=>clock.now}});
   let layer;
@@ -86,7 +86,7 @@ test('all 32 achievement games map WASD/arrows to actual screen travel at defaul
     const first=achievements[0].coordinates,{map,renderer}=fixture([first.lng,first.lat]);
     layer=createAchievementSceneLayer({achievements,rendererFactory:()=>renderer});
     layer.setFocus(achievements[0].slug);layer.onAdd(map,{});
-    assert.equal(achievements.length,32);
+    assert.equal(achievements.length,33);
     for(const event of achievements){
       layer.setFocus(event.slug);map.center=event.coordinates;
       assert.equal(await layer.startGame(event.slug),true);

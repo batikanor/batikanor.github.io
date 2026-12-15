@@ -1,6 +1,7 @@
 {
-  "sourceBytesSha256": "97def4fae292cd86c89bc2214c7cae41dd67163abed01aa95eb068aaf4134a52",
+  "sourceBytesSha256": "a1591dc093ace949a4f3aa79944ae64457af3e6aa2950eee772677e8fe0c975d",
   "originalProjectHashes": {
+    "nasa-space-apps-cottbus-2026": "581c54bb1d84d2cdb5c561eb836efdbd2a85292a81596d84a70c027aec3ebb02",
     "tesla-gigathon-2026": "80aa9fee8de35d856351187dd5b17d5e6ea48667a0f0aad6163ce21a153e0c7b",
     "hong-kong-talent-engage-eurotech-healthtech-2026": "93283a0aee4c0d7145c68f3ebf2633a82105293c304ba8c4e1dc2be296d2390f",
     "decarbon-days-climathon-2026": "e6c36c9c04dff255abd03eae25d5cfd183c65b7659d0a5063084090fdf1aff4b",
@@ -35,6 +36,75 @@
     "tgu-perfect-gpa": "bb49fb20d9aca0f2449d56be99a5e70dcba4aea11deb4bc4652000ac8990c093"
   },
   "projects": {
+    "nasa-space-apps-cottbus-2026": {
+      "overview": [
+        {
+          "text": "Led the organisation at BTU Cottbus",
+          "evidence": [
+            {
+              "field": "longDescription",
+              "quote": "we hosted NASA Space Apps at BTU Cottbus. I led the organisation"
+            }
+          ]
+        },
+        {
+          "text": "100+ registrations and 25+ teams",
+          "evidence": [
+            {
+              "field": "shortDescription",
+              "quote": "100+ registrations and 25+ teams"
+            }
+          ]
+        },
+        {
+          "text": "Served on the first-stage jury",
+          "evidence": [
+            {
+              "field": "longDescription",
+              "quote": "served on the first-stage jury"
+            }
+          ]
+        }
+      ],
+      "details": [
+        {
+          "text": "Five finalists and three winning teams",
+          "evidence": [
+            {
+              "field": "longDescription",
+              "quote": "Five teams made it to the final. JuniorAstroAcademy won with LUNA: Mission Survival. Git Push to Space came second with FireChronos, and Landfall took third with The Song of Cold & Heat."
+            }
+          ]
+        },
+        {
+          "text": "Live rock concert on Saturday",
+          "evidence": [
+            {
+              "field": "longDescription",
+              "quote": "On Saturday, we took a break from the hackathon for a live rock concert"
+            }
+          ]
+        },
+        {
+          "text": "Custom watches for winners and volunteers",
+          "evidence": [
+            {
+              "field": "longDescription",
+              "quote": "We gave the winners and volunteers custom watches"
+            }
+          ]
+        },
+        {
+          "text": "Some watch faces used 3D printing and real gold foil",
+          "evidence": [
+            {
+              "field": "longDescription",
+              "quote": "Some had 3D-printed faces with real gold foil"
+            }
+          ]
+        }
+      ]
+    },
     "tesla-gigathon-2026": {
       "overview": [
         {
@@ -3751,6 +3821,10 @@
     }
   },
   "previousNoteCounts": {
+    "nasa-space-apps-cottbus-2026": {
+      "overview": 0,
+      "details": 0
+    },
     "tesla-gigathon-2026": {
       "overview": 3,
       "details": 3
@@ -3881,6 +3955,7 @@
     }
   },
   "previousNoteHashes": {
+    "nasa-space-apps-cottbus-2026": "0262b524a93097045a4d35b15810b8ab11fa462e1e097f2ce91d7c1963065a4b",
     "tesla-gigathon-2026": "9a59d05a0d742cb80dbb4b98c4e7565910dfb5365e48fb4ed4c406d6628341b8",
     "hong-kong-talent-engage-eurotech-healthtech-2026": "c9cc4d0155df427d4954395c8ecf0182bd31bd935482d072c37297ad65faec88",
     "decarbon-days-climathon-2026": "edae67a2a49ce3c362bcbe469e964dd7b00be55d98bdb8587a51617b95cf1877",

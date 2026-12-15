@@ -49,17 +49,17 @@ function fixture(collection = projects, onSortChange = () => {}) {
 
 test('compact progress selects among all original titles and cities without rebuilding choices', () => {
   const f = fixture(), options = f.all('gallery-room-picker-option');
-  assert.equal(options.length, 32);
+  assert.equal(options.length, 33);
   assert.deepEqual(f.all('gallery-room-picker-title').map(element => element.textContent), projects.map(project => project.title));
   assert.deepEqual(f.all('gallery-room-picker-city').map(element => element.textContent), projects.map(project => [project.city, project.country].filter(Boolean).join(', ')));
   assert.equal(f.one('gallery-room-current-number').textContent, '1');
-  assert.equal(f.one('gallery-room-current-total').textContent, '32');
-  assert.equal(f.one('gallery-room-selector-button').textContent, '1/32⌃');
+  assert.equal(f.one('gallery-room-current-total').textContent, '33');
+  assert.equal(f.one('gallery-room-selector-button').textContent, '1/33⌃');
   assert.equal(f.one('gallery-room-current-date').textContent, projects[0].date);
   assert.equal(f.one('gallery-room-current-place').textContent, `${projects[0].venue} · ${projects[0].city}, ${projects[0].country}`);
   assert.ok(f.one('gallery-room-current-place').title.includes(projects[0].venue));
   f.picker.setActive(projects[21].slug);
-  assert.equal(f.one('gallery-room-selector-button').textContent, '22/32⌃');
+  assert.equal(f.one('gallery-room-selector-button').textContent, '22/33⌃');
   assert.equal(f.one('gallery-room-current-date').textContent, projects[21].date);
   assert.equal(f.one('gallery-room-current-place').textContent, `${projects[21].venue} · ${projects[21].city}, ${projects[21].country}`);
   assert.ok(f.one('gallery-room-selector-button').getAttribute('aria-label').includes(projects[21].title));
@@ -94,7 +94,7 @@ test('opening, filtering and keyboard choice operate on real projects and restor
   search.dispatch('keydown', {key: 'Enter'});
   assert.deepEqual(f.selections, ['masters-thesis']);assert.equal(panel.hidden, true);
   assert.equal(f.document.activeElement, trigger);assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-  trigger.dispatch('click');assert.equal(search.value, '');assert.equal(f.all('gallery-room-picker-option').filter(option => !option.hidden).length, 32);
+  trigger.dispatch('click');assert.equal(search.value, '');assert.equal(f.all('gallery-room-picker-option').filter(option => !option.hidden).length, 33);
   search.value = 'nothing-matches-123';search.dispatch('input');
   assert.equal(f.all('gallery-room-picker-option').filter(option => !option.hidden).length, 0);
   assert.equal(f.one('gallery-room-picker-empty').hidden, false);
@@ -172,7 +172,7 @@ test('reordering preserves the selected project, search, open state, option focu
   const reversed = [...projects].reverse();f.picker.setProjects(reversed);
   const reordered = f.all('gallery-room-picker-option'), visibleAfter = reordered.filter(option => !option.hidden);
   assert.deepEqual(reordered, [...originalOptions].reverse());
-  assert.equal(new Set(reordered).size, 32);assert.equal(f.document.activeElement, focused);
+  assert.equal(new Set(reordered).size, 33);assert.equal(f.document.activeElement, focused);
   assert.equal(f.one('gallery-room-picker-options').scrollTop, 88);
   assert.equal(search.value, 'Munich');assert.equal(f.one('gallery-room-picker').hidden, false);
   assert.equal(selector.getAttribute('aria-expanded'), 'true');

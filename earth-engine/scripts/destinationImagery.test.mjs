@@ -6,7 +6,7 @@ import {arrivalResourceUrl} from '../src/arrivalImagery.js';
 
 const EARTH=40075016.68557849;
 test('actual native full/half patches pass runtime geometry/provenance validator',()=>{
-  assert.equal(Object.keys(destinationLandingManifest().events).length,30);
+  assert.equal(Object.keys(destinationLandingManifest().events).length,31);
   assert.equal(Object.keys(destinationLandingManifest({reduced:true}).landings).length,29);
   for(const change of [
     p=>{p.url='/assets/random.webp'},p=>{p.width=4096},p=>{p.resolutionM/=2},

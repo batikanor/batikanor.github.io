@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCES = ROOT / 'design' / 'sources' / 'achievement-context'
-OUT = ROOT / 'public' / 'data' / 'achievement-context-v2.json'
+OUT = ROOT / 'public' / 'data' / 'achievement-context-v3.json'
 R = 6_371_008.8
 RADIUS = 185
 CLIP = 260
@@ -62,7 +62,10 @@ def matches_bbox(raw, bbox):
     return all(abs(a-round(b,7))<1e-7 for a,b in zip(actual,bbox))
 
 def snapshot(events):
-    event=events[0];origin=[event['coordinates']['lng'],event['coordinates']['lat']]
+    # A new event may come first at a venue with a pinned OSM response.
+    # Reuse the existing snapshot if the geographic bounds still match.
+    event=next((e for e in events if (SOURCES/(e['slug']+'.osm.gz')).exists()),events[0])
+    origin=[event['coordinates']['lng'],event['coordinates']['lat']]
     lat_delta=RADIUS/R*180/math.pi;lon_delta=lat_delta/math.cos(origin[1]*math.pi/180)
     bbox=[origin[0]-lon_delta,origin[1]-lat_delta,origin[0]+lon_delta,origin[1]+lat_delta]
     name=event['slug']+'.osm.gz';path=SOURCES/name

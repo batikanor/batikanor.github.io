@@ -8,6 +8,56 @@
  */
 export const GALLERY_ROOM_MEDIA_DIMENSIONS = Object.freeze(Object.fromEntries(
   Object.entries({
+  "/photos/space-apps-cottbus-2026/stage.jpg": {
+    "width": 1152,
+    "height": 1536,
+    "src": "/photos/space-apps-cottbus-2026/stage.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/concert.jpg": {
+    "width": 800,
+    "height": 450,
+    "src": "/photos/space-apps-cottbus-2026/concert.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/watches.jpg": {
+    "width": 864,
+    "height": 1536,
+    "src": "/photos/space-apps-cottbus-2026/watches.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/group.jpg": {
+    "width": 800,
+    "height": 600,
+    "src": "/photos/space-apps-cottbus-2026/group.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/winners.png": {
+    "width": 1280,
+    "height": 2276,
+    "src": "/photos/space-apps-cottbus-2026/winners.png"
+  },
+  "/photos/space-apps-cottbus-2026/awards.jpg": {
+    "width": 800,
+    "height": 450,
+    "src": "/photos/space-apps-cottbus-2026/awards.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/auditorium.jpg": {
+    "width": 1152,
+    "height": 1536,
+    "src": "/photos/space-apps-cottbus-2026/auditorium.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/jury.jpg": {
+    "width": 1152,
+    "height": 1536,
+    "src": "/photos/space-apps-cottbus-2026/jury.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/entrance.jpg": {
+    "width": 800,
+    "height": 600,
+    "src": "/photos/space-apps-cottbus-2026/entrance.jpg"
+  },
+  "/photos/space-apps-cottbus-2026/watch-modding.png": {
+    "width": 1173,
+    "height": 2086,
+    "src": "/photos/space-apps-cottbus-2026/watch-modding.png"
+  },
   "/photos/tesla-gigathon/tesla-gigathon-2026-first-place-prize.jpg": {
     "width": 1350,
     "height": 1800,

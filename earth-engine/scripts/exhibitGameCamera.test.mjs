@@ -6,7 +6,7 @@ import {exhibitInspectionCamera} from '../src/exhibitInspectionCamera.js';
 import {contestsAndActivities} from '../src/data/contestsAndActivities.js';
 import {selectExhibitRoof} from '../src/achievementSceneLayer.js';
 
-const context = JSON.parse(readFileSync(new URL('../public/data/achievement-context-v2.json', import.meta.url), 'utf8'));
+const context = JSON.parse(readFileSync(new URL('../public/data/achievement-context-v3.json', import.meta.url), 'utf8'));
 const viewports = [[1512, 828], [390, 844], [844, 390]];
 
 /** Independent FOV projection of the eight game corners after easeTo. */
@@ -50,8 +50,8 @@ function assertFits(camera, width, height, options = {}, label = '') {
   return bounds;
 }
 
-test('all 32 physical playgrounds fit their real roof elevation on desktop, portrait and landscape screens', () => {
-  assert.equal(contestsAndActivities.length, 32);
+test('all 33 physical playgrounds fit their real roof elevation on desktop, portrait and landscape screens', () => {
+  assert.equal(contestsAndActivities.length, 33);
   for (const project of contestsAndActivities) {
     const center = Object.freeze([project.mapData.coordinates.lng, project.mapData.coordinates.lat]);
     const chapter = context.chapters.find(chapter => chapter.slugs.includes(project.slug));

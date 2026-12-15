@@ -14,8 +14,8 @@ function fontResponse(url) {
   return new Response(fontFiles.get(url));
 }
 
-test('PDF content preserves all original narrative text and all 66 media positions', () => {
-  assert.equal(contestsAndActivities.length, 32);
+test('PDF content preserves all original narrative text and all 76 media positions', () => {
+  assert.equal(contestsAndActivities.length, 33);
   let mediaCount = 0;
   for (const project of contestsAndActivities) {
     const blocks = projectBlocks(project);
@@ -26,12 +26,12 @@ test('PDF content preserves all original narrative text and all 66 media positio
     assert.equal(media.length, (project.images?.length ?? 0) + (project.gdrive_embed?.length ?? 0), `${project.slug}: missing media`);
     for (const item of media) assert.ok(mediaUrl(item.item), `${project.slug}: empty media URL`);
     mediaCount += media.length;
-    for (const link of markdownLinks(project.longDescription)) assert.match(link.url, /^https?:\/\//);
+    for (const link of markdownLinks(project.longDescription)) assert.match(link.url, /^(?:https?:\/\/|\/(?!\/))/);
   }
-  assert.equal(mediaCount, 66);
+  assert.equal(mediaCount, 76);
 });
 
-test('on-demand PDF builds all 32 canonical projects with Unicode fonts and exact clickable destinations', async () => {
+test('on-demand PDF builds all 33 canonical projects with Unicode fonts and exact clickable destinations', async () => {
   const progress = [];
   const requests = [];
   const pdf = await exportProjectsPdf({
@@ -44,9 +44,9 @@ test('on-demand PDF builds all 32 canonical projects with Unicode fonts and exac
   assert.match(bytes.slice(0, 8), /^%PDF-/);
   assert.ok(pdf.getNumberOfPages() > 20);
   assert.match(bytes, /\/Subtype \/Link/);
-  assert.equal([...bytes.matchAll(/\/Dest/g)].length, 32, 'every TOC title must jump to an achievement');
+  assert.equal([...bytes.matchAll(/\/Dest/g)].length, 33, 'every TOC title must jump to an achievement');
   const destinations = [...bytes.matchAll(/\/Dest\s*\[\s*(\d+)\s+0\s+R\s+\/FitH\s+([-\d.]+)\s*\]/g)];
-  assert.equal(destinations.length, 32, 'every TOC link must preserve its header position and horizontal fit');
+  assert.equal(destinations.length, 33, 'every TOC link must preserve its header position and horizontal fit');
   assert.ok(Number(destinations[0][2]) > 700, 'first header target must use PDF points, not millimetres');
   const pointHeight = pdf.internal.pageSize.getHeight() * pdf.internal.scaleFactor;
   for (const [, , top] of destinations) {
@@ -57,9 +57,33 @@ test('on-demand PDF builds all 32 canonical projects with Unicode fonts and exac
   }
   assert.match(bytes, /https:\/\/batikanor\.com\/#tesla-gigathon-2026/);
   assert.doesNotMatch(bytes, /127\.0\.0\.1/, 'PDF links must remain shareable outside localhost');
+  assert.ok(bytes.includes('https://batikanor.com/photos/space-apps-cottbus-2026/winners.png'));
+  assert.ok(bytes.includes('https://batikanor.com/certificates/space-apps-cottbus-2026/local-lead-acceptance.pdf'));
+  assert.ok(!bytes.includes('](/certificates/'));
   assert.match(bytes, /https:\/\/docs\.google\.com/);
-  assert.equal(progress.at(-1).index, 32);
+  assert.equal(progress.at(-1).index, 33);
   assert.deepEqual(requests, [...fontFiles.keys()], 'text-only export must fetch only its two same-origin Unicode fonts');
+});
+
+test('staging PDF links open the Space Apps photos and documents on the preview host', async () => {
+  const prior = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  const origin = 'https://staging.batikanor.com';
+  try {
+    Object.defineProperty(globalThis, 'location', {value: {origin}, configurable: true});
+    const pdf = await exportProjectsPdf({includeImages: false, save: false, fetcher: fontResponse});
+    const bytes = pdf.output();
+    const event = contestsAndActivities.find(item => item.slug === 'nasa-space-apps-cottbus-2026');
+    for (const photo of event.gdrive_embed) assert.ok(bytes.includes(origin + photo.url), photo.url);
+    const documents = event.links.filter(link => link.url.endsWith('.pdf'));
+    assert.equal(documents.length, 2);
+    for (const {url} of documents) assert.ok(bytes.includes(origin + url));
+    assert.ok(bytes.includes('https://www.instagram.com/nasaspaceappscottbus/'));
+    assert.ok(!bytes.includes('https://batikanor.com/certificates/space-apps-cottbus-2026/'));
+    assert.ok(!bytes.includes('https://batikanor.com/photos/space-apps-cottbus-2026/'));
+  } finally {
+    if (prior) Object.defineProperty(globalThis, 'location', prior);
+    else delete globalThis.location;
+  }
 });
 
 test('importance stars preserve authored fractional values instead of rounding every remainder to a half star', () => {

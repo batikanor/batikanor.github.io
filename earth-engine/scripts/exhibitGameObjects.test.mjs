@@ -31,8 +31,8 @@ test('every actor miniature faces its actual travel while control models and flo
   }
 });
 
-test('all 32 authored playgrounds have physical kinds, readable pickups and bounded active assets',()=>{
-  assert.equal(Object.keys(EXHIBIT_GAME_CATALOG).length,32);
+test('all 33 authored playgrounds have physical kinds, readable pickups and bounded active assets',()=>{
+  assert.equal(Object.keys(EXHIBIT_GAME_CATALOG).length,33);
   for(const config of Object.values(EXHIBIT_GAME_CATALOG)){
     const state=createExhibitGameState(config),snapshot=getExhibitGameSnapshot(config,state),view=createExhibitGameObjects(config);
     view.sync(snapshot,0);view.root.updateMatrixWorld(true);

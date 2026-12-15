@@ -165,7 +165,7 @@ test('all project boards are forward-visible, physically framed and UI-clear acr
       references+=station.components.filter(p=>p.kind==='references').length;
       assert.ok(station.components.filter(p=>p.kind==='references').length<=1);
     }
-    assert.equal(media,66);assert.equal(photos,36);assert.equal(references,referenceProjects);
+    assert.equal(media,76);assert.equal(photos,46);assert.equal(references,referenceProjects);
   }
 });
 
