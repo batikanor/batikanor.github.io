@@ -38,13 +38,14 @@ function fixture({href='https://staging.batikanor.com/',experience='gallery',web
   autoRuntime=true,readyOnImport=false,importError=null,mapImportError=null,liveImportError=null,
   autoIntroMap=true,introMapImportError=null}={}){
   const calls={imports:[],start:[],activate:[],activateSelection:[],finish:[],wait:[],cv:0,liveProjects:0,
-    errors:[],replaced:[],focus:[],disposed:0,gpuContexts:0,introMapStart:[],introMapDisposed:0};
+    errors:[],replaced:[],focus:[],disposed:0,gpuContexts:0,introMapStart:[],introMapPreviews:[],introMapDisposed:0};
   const listeners=new Map(),timers=new Map(),rafs=new Map();let clock=0,nextId=0,done=false;
   function target(id){
     const own=new Map();
     return {id,hidden:false,inert:false,disabled:false,textContent:'',dataset:{},style:{},classList:classes(),
       addEventListener(name,handler){if(!own.has(name))own.set(name,[]);own.get(name).push(handler);},
-      dispatch(name){for(const handler of own.get(name)||[])handler({type:name,target:this});},
+      removeEventListener(name,handler){own.set(name,(own.get(name)||[]).filter(item=>item!==handler));},
+      dispatch(name,detail){for(const handler of own.get(name)||[])handler({type:name,target:this,detail});},
       focus(){calls.focus.push(id);},querySelector(){return label;}};
   }
   const label={textContent:'Enter'};
@@ -103,7 +104,7 @@ function fixture({href='https://staging.batikanor.com/',experience='gallery',web
         if(!autoIntroMap)await introMapImport.promise;
         return {startIntroAchievementMap(options){
           calls.introMapStart.push(options);introMapSelect=options.onSelect;
-          return {dispose(){calls.introMapDisposed++;}};
+          return {preview(slug){calls.introMapPreviews.push(slug);},dispose(){calls.introMapDisposed++;}};
         }};
       }
       if(path==='./main.js'){if(mapImportError)throw mapImportError;return{};}
@@ -190,6 +191,35 @@ test('the entry map loads after the first paint with all achievements and never 
   await f.advance(20000);assert.equal(f.calls.activate.length,0);assert.equal(f.done,false);
   await f.enter();assert.equal(f.calls.activate.length,1);assert.deepEqual(f.calls.activateSelection,[null]);
   assert.equal(f.calls.introMapDisposed,1,'ordinary entry releases the entry map');
+});
+
+test('photo cities preview only the last requested location without navigating, including before paint and on Back',async()=>{
+  const href='https://staging.batikanor.com/?utm_source=friend';
+  const f=fixture({href,autoIntroMap:false,readyOnImport:true});
+  const preview=slug=>f.nodes['intro-achievements-map'].dispatch('intro-location',slug);
+  const first='tesla-gigathon-2026',last='nasa-space-apps-cottbus-2026';
+  preview(first);await f.paint();preview(last);preview('unknown');
+  assert.deepEqual(f.calls.introMapPreviews,[]);
+  await f.resolveIntroMap();
+  assert.deepEqual(f.calls.introMapPreviews,[last]);
+  await f.pagehide({persisted:true});preview(first);
+  assert.deepEqual(f.calls.introMapPreviews,[last,first]);
+  assert.equal(f.location.href,href);assert.deepEqual(f.history.pushes,[]);
+  assert.equal(f.nodes['intro-enter'].disabled,false);assert.equal(f.calls.activate.length,0);
+  await f.selectAchievement(first);
+  assert.deepEqual(f.calls.activateSelection,[first]);
+  preview(last);assert.deepEqual(f.calls.introMapPreviews,[last,first]);
+});
+
+test('a city click before the first paint survives a slow map import',async()=>{
+  const f=fixture({autoIntroMap:false});
+  f.nodes['intro-achievements-map'].dispatch('intro-location','tesla-gigathon-2026');
+  assert.deepEqual(f.calls.imports,[]);
+  await f.paint();await f.resolveIntroMap();
+  assert.deepEqual(f.calls.introMapPreviews,['tesla-gigathon-2026']);
+  await f.pagehide();
+  f.nodes['intro-achievements-map'].dispatch('intro-location','nasa-space-apps-cottbus-2026');
+  assert.equal(f.calls.introMapPreviews.length,1);
 });
 
 test('an entry-map selection waits for both gallery preparation and its useful frame before opening that project',async()=>{

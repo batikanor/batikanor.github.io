@@ -22,7 +22,8 @@ MEASURE = """() => {
   const boxes = {};
   for (const [selector, count] of [
     ['.pf-top', 1], ['.pf-numbers a', 3], ['.claim-row strong', 3], ['.intro-sector-list', 1],
-    ['.award-prints > *', 5], ['.award-prints time', 5], ['.award-face', 5], ['.award-guest', 1], ['#intro-project-fan', 1],
+    ['.award-prints > *', 5], ['.award-prints time', 5], ['.award-city', 5],
+    ['.award-face', 5], ['.award-guest', 1], ['#intro-project-fan', 1],
     ['#intro-achievements-map', 1], ['.intro-footer-links a', 3],
     ['#intro-enter', 1], ['#intro-live-projects', 1], ['.orbit-label text', 2], ['.orbit-dot', 2]
   ]) {
@@ -36,6 +37,11 @@ MEASURE = """() => {
         const left = i === 0 || i === 2;
         if (left ? r.right > frame.left : r.left < frame.right)
           errors.push(key + ' outside its side margin');
+        if (el.querySelector('.face-munich')) {
+          const city = el.querySelector('.award-city');
+          if (city.offsetTop + city.offsetHeight > el.querySelector('img').offsetTop)
+            errors.push(key + ' Munich label covers the team');
+        }
       }
       if (el.matches('.award-face')) {
         const photo = el.parentElement.querySelector('img').getBoundingClientRect();
@@ -49,7 +55,7 @@ MEASURE = """() => {
       if (!r.width || !r.height || style.visibility !== 'visible' || style.opacity === '0' ||
           r.top < top - 0.5 || r.bottom > innerHeight + 0.5 || r.left < -0.5 || r.right > innerWidth + 0.5)
         errors.push(key + ' hidden or outside viewport');
-      if (el.matches('a, .award-prints > *') &&
+      if (el.matches('a, .award-city, .award-prints > *') &&
           !el.contains(document.elementFromPoint(r.left + r.width/2, r.top + r.height/2)))
         errors.push(key + ' covered');
     });

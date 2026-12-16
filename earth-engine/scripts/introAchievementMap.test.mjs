@@ -8,17 +8,18 @@ const source = await readFile(new URL('../src/introAchievementMap.js', import.me
 const achievements = JSON.parse(await readFile(new URL('../src/data/achievements.json', import.meta.url), 'utf8'));
 
 function fixture({inert = false} = {}) {
-  const container = {inert}, selections = [], factories = [];
+  const container = {inert}, selections = [], factories = [], previews = [];
   let disposals = 0, resizes = 0;
   const context = vm.createContext({sortAchievementsNewestFirst,
     createGalleryRoomGlobe(options) {
       factories.push(options);
       return {dispose() {disposals++;}, resize() {resizes++;},
+        setActive(slug, {recenter}) {previews.push({slug, recenter});},
         getStats: () => ({projects: options.achievements.length, activeSlug: options.initialSlug, webgl: false})};
     }});
   new vm.Script(source.replace(/^import .*;\n/gm, '').replace(/^export /gm, '')).runInContext(context);
   const map = context.startIntroAchievementMap({container, achievements, onSelect: slug => selections.push(slug)});
-  return {container, selections, factories, map, select: factories[0].onSelect,
+  return {container, selections, factories, previews, map, select: factories[0].onSelect,
     get disposals() {return disposals;}, get resizes() {return resizes;}};
 }
 
@@ -40,6 +41,17 @@ test('entrance delegates all actual project locations to the shared gallery glob
   assert.equal(state.map.getStats().projects, 33);
   assert.equal(state.map.getStats().activeSlug, null);
   assert.equal(state.map.getStats().webgl, false, 'shared native no-WebGL fallback remains usable');
+  state.map.dispose();
+});
+
+test('photo previews recenter on every request but only an explicit map choice enters the gallery', () => {
+  const state = fixture(), slug = achievements[0].slug;
+  state.map.preview('unknown');state.map.preview(slug);state.map.preview(slug);
+  assert.deepEqual(state.previews, [{slug, recenter: true}, {slug, recenter: true}]);
+  assert.equal(state.map.getStats().selectedSlug, null);
+  assert.deepEqual(state.selections, []);assert.equal(state.container.inert, false);
+  state.select(slug);state.map.preview(achievements[1].slug);
+  assert.deepEqual(state.selections, [slug]);assert.equal(state.previews.length, 2);
   state.map.dispose();
 });
 
@@ -71,7 +83,8 @@ test('disposal releases the shared globe once, restores interactivity, and rejec
 
 test('closing an unselected entrance preserves the original container state', () => {
   const state = fixture({inert: true});
-  state.map.dispose();state.select(achievements[0].slug);
+  state.map.dispose();state.select(achievements[0].slug);state.map.preview(achievements[0].slug);
+  assert.deepEqual(state.previews, []);
   assert.equal(state.container.inert, true);
   assert.equal(state.disposals, 1);
   assert.deepEqual(state.selections, []);

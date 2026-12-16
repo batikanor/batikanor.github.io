@@ -131,9 +131,12 @@ test('the numbers intro leads to the newest of four distinct roles and five link
   assert.deepEqual(events, ['salzburg-tourism-2024','ethmunich-2023','tesla-gigathon-2026','music-ai-osaka-2025','nasa-space-apps-cottbus-2026']);
   assert.ok(aside.includes('/photos/space-apps-cottbus-2026/group.jpg'));
   assert.equal(aside.match(/1st place<\/b>/g).length, 3);
-  assert.match(aside, /<span>Tourism Technology Festival<\/span>\s*<b>Salzburg · 1st place<\/b>/);
+  assert.match(aside, /<span>Tourism Technology Festival<\/span>\s*<b>1st place<\/b>/);
+  const locations = [...aside.matchAll(/<button class="award-city" type="button" aria-controls="intro-achievements-map"[^>]*>([^<]+)<\/button>/g)];
+  assert.deepEqual(locations.map(m => m[1]), ['Salzburg', 'Munich', 'Berlin', 'Nara', 'Cottbus']);
   for (const [,year,body] of aside.matchAll(/<a href="\/\?event=[^"]+-(\d{4})"[^>]*>([\s\S]*?)<\/a>/g)) {
     assert.ok(body.trimStart().startsWith(`<time datetime="${year}">${year}</time>`));
+    assert.doesNotMatch(body, /<button/, 'The map button must be separate from the achievement link');
     assert.doesNotMatch(body, /[’']\d{2}/);
     assert.equal(body.match(/class="award-face face-[a-z-]+" aria-hidden="true"/g)?.length, 1,
       'Each new award print needs a hover arc positioned for its photo');

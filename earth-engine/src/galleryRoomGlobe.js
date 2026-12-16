@@ -239,9 +239,11 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
   const select = document.createElement('select');
   select.className = 'gallery-room-globe-locations';
   select.setAttribute('aria-label', 'Choose a project by geographic location');
-  if (initialSlug === null) {
-    const placeholder = document.createElement('option');placeholder.value = '';
-    placeholder.textContent = 'Choose an achievement';placeholder.disabled = true;placeholder.selected = true;
+  const prompt = 'Choose an achievement';
+  const placeholder = initialSlug === null ? document.createElement('option') : null;
+  if (placeholder) {
+    placeholder.value = '';placeholder.textContent = prompt;
+    placeholder.disabled = true;placeholder.selected = true;
     select.append(placeholder);
   }
   for (const location of locations) {
@@ -303,7 +305,9 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let renderer = null, texture = null, image = null, textureLoaded = false, disposed = false;
   let activeSlug = null, hoverSlug = null, gesture = null, previousPick = null, projectFocused = false;
-  let pitch = .4, yaw = -Math.PI / 2, zoom = 1, flight = null, frame = 0, frames = 0, lastFrame = -Infinity;
+  const worldView = {pitch: .4, yaw: -Math.PI / 2, zoom: 1};
+  let {pitch, yaw, zoom} = worldView;
+  let flight = null, frame = 0, frames = 0, lastFrame = -Infinity;
   let width = 0, height = 0, intersecting = true, contextLost = false;
   let clusters = [], groupedSlugs = new Set();
   const imagery = new Map();let imageryClock = 0, activeImagery = null, desiredImagery = null;
@@ -553,8 +557,12 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
   }
   function resetView() {
     projectFocused = false;cancelGesture();hideClusterList();
-    const active = locations.find(location => location.slug === activeSlug) || locations[0];
-    flyTo({...galleryGlobeRotation(active.coordinates.lat, active.coordinates.lng), zoom: 1});
+    if (placeholder) {
+      activeSlug = null;
+      placeholder.textContent = prompt;
+    }
+    const active = locations.find(location => location.slug === activeSlug);
+    flyTo(active ? {...galleryGlobeRotation(active.coordinates.lat, active.coordinates.lng), zoom: 1} : worldView);
     live.textContent = 'Globe view reset. Numbered clusters show nearby projects.';
   }
   const point = event => {
@@ -603,10 +611,15 @@ export function createGalleryRoomGlobe({container, achievements, onSelect = () =
     const location = locations.find(item => item.slug === slug);
     if (!location || activeSlug === slug && !recenter) return;
     cancelGesture();
-    activeSlug = slug;select.value = slug;projectFocused = true;
+    activeSlug = slug;projectFocused = true;
+    // The fallback chooser shows the preview without consuming the option
+    // that opens this achievement. It remains selectable even without WebGL.
+    const place = [location.city || location.venue, location.country].filter(Boolean).join(', ');
+    if (placeholder) placeholder.textContent = place || location.title;
+    else select.value = slug;
     for (const record of gallerySatelliteProjectLevels(slug)) ensureImagery(record);
     hideClusterList();
-    live.textContent = `${location.city || location.venue || ''}, ${location.country || ''}. ${location.title}`;
+    live.textContent = place ? `${place}. ${location.title}` : location.title;
     // The room may commit a dot selection after its transition. Keep that dot's
     // cycle position, while chronology or location-list selections start fresh.
     flyTo(galleryGlobeProjectTarget(location, locations, {width, height}),

@@ -75,7 +75,8 @@ test('delayed dot activation preserves its repeat-pick position through the real
   const flightSource = source.slice(source.indexOf('  function advanceFlight(time)'), source.indexOf('  function focusCluster(cluster)'));
   const activateSource = source.slice(source.indexOf('  function setActive(slug,'), source.indexOf('  function resize()'));
   const context = vm.createContext({THREE, GALLERY_GLOBE_MAX_ZOOM, GALLERY_GLOBE_PROJECT_ZOOM,
-    galleryGlobeRotation, galleryGlobeYawTarget, galleryGlobeProjectTarget, disposed: false, locations: projects, activeSlug: null,
+    galleryGlobeRotation, galleryGlobeYawTarget, galleryGlobeProjectTarget, disposed: false, locations: projects,
+    placeholder: null, activeSlug: null,
     projectFocused: false, width: 336, height: 336,
     select: {}, live: {}, motion: {matches: true}, pitch: .4, yaw: -Math.PI / 2, zoom: 1,
     camera: new THREE.OrthographicCamera(-1.23, 1.23, 1.23, -1.23, .1, 10),
@@ -455,6 +456,30 @@ test('an unselected entrance globe starts worldwide without a project flight or 
     } finally {globe.dispose();}
     assert.equal(fixture.pending.size, 0);
   }
+});
+
+test('entrance city previews center the event, leave its chooser option usable and reset to the original Earth', () => {
+  const fixture = globeDocument(240), selections = [], slug = 'tesla-gigathon-2026';
+  const globe = createFixtureGlobe({container: fixture.container, achievements: projects,
+    initialSlug: null, onSelect: choice => selections.push(choice)});
+  try {
+    const chooser = fixture.descendants().find(node => node.classList.contains('gallery-room-globe-locations'));
+    const reset = fixture.descendants().find(node => node.getAttribute('aria-label') === 'Reset globe view');
+    const before = globe.getStats();
+    globe.setActive(slug, {recenter: true});
+    assertProjectCentered(globe, slug, 240);assertOnlyActiveArrow(fixture, globe, slug);
+    assert.notEqual(chooser.value, slug);
+    assert.equal(chooser.children[0].textContent, 'Grünheide, Germany');
+    reset.dispatch('click');
+    assert.equal(chooser.children[0].textContent, 'Choose an achievement');
+    const after = globe.getStats();
+    assert.equal(after.activeSlug, null);assert.equal(after.projectFocused, false);
+    near(after.pitch, before.pitch);near(after.yaw, before.yaw);near(after.zoom, 1);
+    assert.ok(after.clusters > 0);assert.deepEqual(selections, []);
+    globe.setActive(slug, {recenter: true});
+    fixture.descendants().find(node => node.classList.contains('gallery-room-globe-marker')).dispatch('click');
+    assert.deepEqual(selections, [slug]);
+  } finally {globe.dispose();}
 });
 
 test('the worldwide native chooser has an empty prompt so its first achievement can be selected', () => {

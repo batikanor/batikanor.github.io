@@ -16,12 +16,17 @@ export function startIntroAchievementMap({container, achievements, onSelect = ()
       onSelect(slug);
     }});
 
+  function preview(slug) {
+    if (disposed || selectedSlug !== null || !slugs.has(slug)) return;
+    globe.setActive(slug, {recenter: true});
+  }
+
   function dispose() {
     if (disposed) return;
     disposed = true;
     try {globe.dispose();} finally {container.inert = originalInert;}
   }
 
-  return {dispose, resize: () => {if (!disposed) globe.resize();},
+  return {preview, dispose, resize: () => {if (!disposed) globe.resize();},
     getStats: () => ({...globe.getStats(), selectedSlug, disposed})};
 }

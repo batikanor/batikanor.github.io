@@ -16,13 +16,32 @@ for (const image of document.querySelectorAll('.award-prints img')) {
   }
 }
 
-// Keep the song link stationary when approached directly. Moving onto it
-// from the enlarged Osaka photo should leave the photo enlarged.
-const guest = document.querySelector('.award-guest');
-guest?.addEventListener('pointerenter', event => {
-  const print = guest.parentElement;
-  if (!print.contains(event.relatedTarget)) print.dataset.guestEntry = '';
-});
-guest?.addEventListener('pointerleave', () => {
-  delete guest.parentElement.dataset.guestEntry;
-});
+// Entering a small control directly must not move it under the pointer.
+// Approaching it from the enlarged photo keeps the print enlarged.
+for (const control of document.querySelectorAll('.award-guest, .award-city')) {
+  const print = control.parentElement;
+  control.addEventListener('pointerenter', event => {
+    if (!print.contains(event.relatedTarget)) print.dataset.controlEntry = '';
+  });
+  control.addEventListener('pointerleave', () => {
+    delete print.dataset.controlEntry;
+  });
+}
+
+const globe = document.getElementById('intro-achievements-map');
+for (const city of document.querySelectorAll('.award-city')) {
+  const story = city.parentElement.querySelector('a[href^="/?event="]');
+  const slug = new URL(story.href).searchParams.get('event');
+  city.addEventListener('click', () => {
+    if (!globe || globe.hidden) return;
+    globe.dispatchEvent(new CustomEvent('intro-location', {detail: slug}));
+    const bounds = globe.getBoundingClientRect();
+    const screen = globe.closest('#intro-screen').getBoundingClientRect();
+    if (bounds.top < screen.top || bounds.bottom > screen.bottom) {
+      globe.scrollIntoView({
+        block: 'center', inline: 'nearest',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+      });
+    }
+  });
+}

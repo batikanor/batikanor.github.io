@@ -81,25 +81,36 @@ async function prepareGallery(deferActivation=false) {
 }
 
 /** Load only for a visible gallery intro; navigation also cancels a late import. */
-function prepareIntroAchievementMap() {
+function prepareIntroAchievementMap(painted) {
   const container=document.getElementById('intro-achievements-map');
   if (!container) return () => {};
-  let disposed=false,map=null;
+  let disposed=false,map=null,pendingSlug=null;
+  // Photos are interactive before the globe has loaded. Only the last request matters.
+  const preview=({detail:slug})=>{
+    if(!knownSlugs.has(slug))return;
+    if(map)map.preview(slug);
+    else pendingSlug=slug;
+  };
   const onPageHide=event=>{if(!event.persisted)dispose();};
   const dispose=()=>{
     if(disposed)return;
     disposed=true;
+    container.removeEventListener('intro-location',preview);
     removeEventListener('pagehide',onPageHide);
     map?.dispose();
     if(window.__introAchievementMap===map)delete window.__introAchievementMap;
   };
+  container.addEventListener('intro-location',preview);
   // A browser-history snapshot resumes this same bootstrap and map on Back.
   addEventListener('pagehide',onPageHide);
-  import('./introAchievementMap.js').then(({startIntroAchievementMap})=>{
+  painted.then(async()=>{
+    if(disposed)return;
+    const {startIntroAchievementMap}=await import('./introAchievementMap.js');
     if(disposed || !document.documentElement.classList.contains('intro-active'))return;
     map=startIntroAchievementMap({container,achievements,
       onSelect:eventSlug=>requestIntroEntry({eventSlug})});
     window.__introAchievementMap=map;
+    if(pendingSlug)map.preview(pendingSlug);
   }).catch(error=>{
     if(disposed)return;
     console.error('The introduction globe could not load; Explore achievements is still available.',error);
@@ -112,14 +123,14 @@ function prepareIntroAchievementMap() {
 async function enterGalleryFromIntro() {
   const home = location.href;
   const entered = waitForIntroEntry({destination:'gallery', resolveAchievement:gallerySlug});
-  let entryRequested=false;
-  entered.then(()=>{entryRequested=true;});
   let ready;
   const firstGalleryFrame = new Promise(resolve => { ready=resolve; });
   addEventListener('gallery-room-ready',ready,{once:true});
   // Show the released introduction before preparing the inert room beneath it.
-  await firstPaint();
-  const disposeIntroMap=entryRequested ? () => {} : prepareIntroAchievementMap();
+  const painted=firstPaint();
+  const disposeIntroMap=prepareIntroAchievementMap(painted);
+  entered.then(disposeIntroMap);
+  await painted;
   const destinationPromise = prepareGallery(true).catch(error => {
     console.error('The gallery could not start; the projects page is still available.',error);
     removeEventListener('gallery-room-ready',ready);
@@ -140,7 +151,6 @@ async function enterGalleryFromIntro() {
   });
   const selection=await entered;
   const eventSlug=knownSlugs.has(selection?.eventSlug) ? selection.eventSlug : null;
-  disposeIntroMap();
   const destination = await destinationPromise;
   if (destination.kind==='gallery') {
     await Promise.race([firstGalleryFrame,new Promise(resolve=>setTimeout(resolve,10000))]);

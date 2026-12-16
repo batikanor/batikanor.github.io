@@ -20,8 +20,11 @@ often has fewer than 1,000 pixels left for the page after browser controls.
 - Place two prints along the left edge and three along the right, outside
   the centre panel. On narrow screens, put them below the panel.
 - Name the competition on every print, including the Tourism Technology
-  Festival in Salzburg. Put the four-digit year in the top-left corner and
-  omit it from the caption. Leave faces unmarked at rest. On desktop hover,
+  Festival in Salzburg. Put the four-digit year at top left and the coloured
+  city button at top right. Avoid repeating either in the result line.
+  The city button zooms the homepage globe to the event venue without
+  navigating. The photo itself opens the achievement. Keep both controls
+  separate from the Osaka song link. Leave faces unmarked at rest. On desktop hover,
   straighten and enlarge the whole print to 1.65×. Keep faces in proportion
   with the original photo. Grow the gold arc and draw it from left to right
   above Batıkan’s face. Never add a separate magnifier to the photo.

@@ -34,16 +34,18 @@
     background: var(--paper);
     color: #2b3333;
     text-decoration: none;
-    padding: var(--edge) var(--edge) 0;
+    padding: var(--photo-top, var(--edge)) var(--edge) 0;
     border-radius: 2px;
     box-shadow: 0 2px 3px #090e0e40, 0 9px 18px -5px #090e0e70, inset 0 1px #fffc;
     transform: translate(0, 0) rotate(var(--angle)) scale(1);
     visibility: hidden;
   }
-  & > [hidden], & .award-osaka:has(> [hidden]) { display: none; }
-  & > [data-loaded], & .award-osaka:has(> [data-loaded]) { visibility: visible; }
+  & > [hidden], & > :has(> a:first-child[hidden]) { display: none; }
+  & > [data-loaded], & > :has(> a[data-loaded]) { visibility: visible; }
   & > :nth-child(1) { --angle:-3deg; }
-  & > :nth-child(2) { --angle:3deg; margin-top: 10px; }
+  /* The ETHMunich team reaches the top of the frame. Reserve a strip of
+     paper for the labels so the rightmost teammate stays visible. */
+  & > :nth-child(2) { --angle:3deg; --photo-top: 24px; margin-top: 10px; }
   & > :nth-child(3) { --angle:2.5deg; --print-ratio: 4 / 5; --crop-y: 70%; }
   & > :nth-child(4) { --angle:-3deg; margin-top: 16px; }
   & > :nth-child(5) {
@@ -62,6 +64,10 @@
     position: absolute;
     inset: 0 auto auto 0;
     z-index: 1;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: var(--photo-top, 0px);
     padding: .3em .52em .32em;
     border-radius: 2px 0 4px 0;
     background: var(--paper);
@@ -74,7 +80,7 @@
      separately. All people in the photo stay in proportion. */
   & .award-face {
     position: absolute;
-    inset: var(--edge) var(--edge) auto;
+    inset: var(--photo-top, var(--edge)) var(--edge) auto;
     aspect-ratio: var(--print-ratio, 4 / 3);
     pointer-events: none;
     container-type: inline-size;
@@ -116,9 +122,40 @@
     color: #296056;
     letter-spacing: -.02em;
   }
-  /* The song and achievement are sibling links so both are keyboard accessible. */
+  /* The city, story and guest have independent click targets. */
+  & > * > a:first-child { display: block; color: inherit; text-decoration: none; }
+  & > :nth-child(1) { --city: #87e2ce; }
+  & > :nth-child(2) { --city: #94ceff; }
+  & > :nth-child(3) { --city: #ffc098; }
+  & > :nth-child(4) { --city: #f7bcd2; }
+  & > :nth-child(5) { --city: #f4d293; }
+  & .award-city {
+    position: absolute;
+    inset: 0 0 auto auto;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: .25em;
+    min-height: 24px;
+    border: 0;
+    border-radius: 0 2px 0 6px;
+    padding: .38em .54em;
+    background: var(--city);
+    color: #172f30;
+    box-shadow: 0 1px 3px #16232338;
+    font: 800 clamp(10px, .85vw, 13px)/1 var(--portfolio-font-body);
+    cursor: pointer;
+  }
+  & .award-city::before {
+    content: "";
+    width: .9em;
+    height: 1.1em;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath fill-rule='evenodd' d='M8 0a8 8 0 0 0-8 8c0 5 8 12 8 12s8-7 8-12a8 8 0 0 0-8-8Zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+  & .award-city:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .15em; }
+  & .award-city:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   & .award-osaka { container-type: inline-size; }
-  & .award-osaka > a:first-child { display: block; color: inherit; text-decoration: none; }
   & .award-guest {
     /* Clear the year on small prints while keeping the tip over Takeo. */
     --shift: max(0px, 8em - 42.5cqw - var(--edge));
@@ -134,6 +171,20 @@
     content: ""; position: absolute; top: 100%; left: calc(50% - 4px - var(--shift));
     border-inline: 4px solid transparent; border-top: 5px solid #203032;
   }
+  @container (max-width: 193px) {
+    & .award-guest {
+      --shift: 0px;
+      top: auto;
+      bottom: calc(100% + 2px);
+      /* Keep the enlarged print under the pointer across the narrow gap. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 2px;
+      }
+    }
+  }
   & .award-guest:is(:hover, :focus-visible) { color: white; text-decoration: underline; }
   & a:focus-visible { outline: 3px solid #efcb90; outline-offset: 5px; }
   /* Enlarge towards the centre. Leave enough overhang to cover the tilted
@@ -147,7 +198,7 @@
       /* The wide last print spans both columns in narrow desktop windows. */
       & > :nth-child(5) { --print-scale: 1.35; --move-y: -12%; }
     }
-    & > :hover:not([data-guest-entry]) {
+    & > :hover:not([data-control-entry]) {
       transform: translate(var(--move-x, 0%), var(--move-y, 0%)) rotate(0deg) scale(var(--print-scale, 1.65));
       z-index: 1;
       & .award-face::after {
