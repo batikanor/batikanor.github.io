@@ -1,0 +1,231 @@
+/* Sweep across the top of the original pencil artwork, from left to right. */
+@property --award-stroke {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 180deg;
+}
+@keyframes draw-award-arc {
+  from { --award-stroke: 0deg; }
+  to { --award-stroke: 180deg; }
+}
+
+/* Photos follow the contact links in reading order, including for keyboard users. */
+#intro-screen .award-prints {
+  display: grid;
+  /* On touch layouts the prints have their own row below the panel. */
+  --edge: clamp(4px, 1.15vw, 7px);
+  --photo-gap: clamp(12px, 3.3vw, 26px);
+  width: min(100%, 574px);
+  margin: 30px auto 36px;
+  padding-inline: clamp(8px, 30px - 5.55vw, 14px);
+  /* Match the centre panel's change in horizontal padding above 400px. */
+  @media (min-width: 401px) {
+    padding-inline: clamp(8px, 40px - 7vw, 12px);
+  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 5vw, 38px) var(--photo-gap);
+  align-items: center;
+  box-sizing: border-box;
+  & > * {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    --paper: #f3eddf;
+    background: var(--paper);
+    color: #2b3333;
+    text-decoration: none;
+    padding: var(--edge) var(--edge) 0;
+    border-radius: 2px;
+    box-shadow: 0 2px 3px #090e0e40, 0 9px 18px -5px #090e0e70, inset 0 1px #fffc;
+    transform: translate(0, 0) rotate(var(--angle)) scale(1);
+    visibility: hidden;
+  }
+  & > [hidden], & .award-osaka:has(> [hidden]) { display: none; }
+  & > [data-loaded], & .award-osaka:has(> [data-loaded]) { visibility: visible; }
+  & > :nth-child(1) { --angle:-3deg; }
+  & > :nth-child(2) { --angle:3deg; margin-top: 10px; }
+  & > :nth-child(3) { --angle:2.5deg; --print-ratio: 4 / 5; --crop-y: 70%; }
+  & > :nth-child(4) { --angle:-3deg; margin-top: 16px; }
+  & > :nth-child(5) {
+    --angle: 2deg;
+    width: calc(72% - 1.25px);
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  & img {
+    display: block;
+    width: 100%; height: auto; aspect-ratio: var(--print-ratio, 4 / 3);
+    object-fit: cover; object-position: 50% var(--crop-y, 50%);
+    border-radius: 1px;
+  }
+  & time {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 1;
+    padding: .3em .52em .32em;
+    border-radius: 2px 0 4px 0;
+    background: var(--paper);
+    color: #284e46;
+    font: 800 clamp(10px, .85vw, 13px)/1 var(--portfolio-font-body);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .03em;
+  }
+  /* The marker follows the displayed crop. Only the pencil arc scales
+     separately. All people in the photo stay in proportion. */
+  & .award-face {
+    position: absolute;
+    inset: var(--edge) var(--edge) auto;
+    aspect-ratio: var(--print-ratio, 4 / 3);
+    pointer-events: none;
+    container-type: inline-size;
+  }
+  & .face-salzburg { --x:35%; --y:37%; --diameter:9cqw; }
+  & .face-munich {
+    --x:47.6%; --y:13%; --diameter:11.2cqw;
+    /* The old blue arrow is printed on the white projector slide. */
+    background: linear-gradient(90deg, #f8faf9, #f7f8f6) 29.8% 6.7% / 20.7% 7% no-repeat;
+  }
+  & .face-tesla { --x:53%; --y:56.8%; --diameter:9.1cqw; }
+  & .face-osaka { --x:63.6%; --y:28.5%; --diameter:14cqw; }
+  & .face-cottbus { --x:49.1%; --y:49%; --diameter:11.3cqw; }
+  & .award-face::after {
+    content: "";
+    position: absolute; left: var(--x); top: var(--y);
+    width: var(--diameter); aspect-ratio: 1;
+    background: url('./awardCircle.svg') center / contain no-repeat;
+    filter: drop-shadow(0 0 .75px #30240c) drop-shadow(0 .6px .8px #2c231865);
+    opacity: 0;
+    clip-path: inset(0 0 50% 0);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  & span {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: .35em;
+    padding: .48em 0 .22em;
+    font: 650 clamp(12px, 3.65vw, 18px)/1.1 var(--portfolio-font-display);
+    letter-spacing: -.03em;
+    white-space: nowrap;
+  }
+  & b {
+    display: block;
+    text-align: center;
+    padding-bottom: .8em;
+    font: 750 clamp(10px,2.7vw,13px)/1.15 var(--portfolio-font-body);
+    color: #296056;
+    letter-spacing: -.02em;
+  }
+  /* The song and achievement are sibling links so both are keyboard accessible. */
+  & .award-osaka { container-type: inline-size; }
+  & .award-osaka > a:first-child { display: block; color: inherit; text-decoration: none; }
+  & .award-guest {
+    /* Clear the year on small prints while keeping the tip over Takeo. */
+    --shift: max(0px, 8em - 42.5cqw - var(--edge));
+    position: absolute;
+    top: -3px; left: calc(42.5% + var(--shift)); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 3px;
+    padding: 3px 6px; border-radius: 4px;
+    background: #203032; color: #ffe2aa;
+    white-space: nowrap; text-decoration: none;
+    font: 750 clamp(10px, .87vw, 12px)/1.2 var(--portfolio-font-body);
+  }
+  & .award-guest::after {
+    content: ""; position: absolute; top: 100%; left: calc(50% - 4px - var(--shift));
+    border-inline: 4px solid transparent; border-top: 5px solid #203032;
+  }
+  & .award-guest:is(:hover, :focus-visible) { color: white; text-decoration: underline; }
+  & a:focus-visible { outline: 3px solid #efcb90; outline-offset: 5px; }
+  /* Enlarge towards the centre. Leave enough overhang to cover the tilted
+     corners, so the pointer stays on the print as it straightens. */
+  @media (hover: hover) and (pointer: fine) {
+    --inward: 30%;
+    & > :nth-child(1), & > :nth-child(3) { --move-x: var(--inward); }
+    & > :nth-child(2), & > :nth-child(4) { --move-x: calc(-1 * var(--inward)); }
+    & > :nth-child(5) { --move-y: -25.5%; }
+    @media (max-width: 676px) {
+      /* The wide last print spans both columns in narrow desktop windows. */
+      & > :nth-child(5) { --print-scale: 1.35; --move-y: -12%; }
+    }
+    & > :hover:not([data-guest-entry]) {
+      transform: translate(var(--move-x, 0%), var(--move-y, 0%)) rotate(0deg) scale(var(--print-scale, 1.65));
+      z-index: 1;
+      & .award-face::after {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.7);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        & .award-face::after {
+          mask-image: conic-gradient(from -90deg, #000 var(--award-stroke, 180deg), transparent 0);
+          animation: draw-award-arc .4s ease-in-out both;
+        }
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & > *, & .award-face::after { transition: transform .24s ease; }
+    }
+  }
+}
+@media (min-width: 1080px) {
+  /* Share a grid row, so a short window scrolls the photos with the panel.
+     Neither side is positioned relative to the width of the centre card. */
+  html.intro-active #intro-screen:has(> .award-prints) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
+  }
+  #intro-screen > .intro-frame:has(+ .award-prints),
+  #intro-screen > .award-prints {
+    grid-area: 1 / 1;
+    --edge: 7px;
+    --side: clamp(20px, 1.85cqw, 38px);
+    /* Enlarge the photo inside the paper border by 20% at every viewport. */
+    --baseline: min(1318px, 100cqw - 54px);
+    --small: min(12.85vw, var(--baseline) * .43 - 324px, 164px);
+    --large: min(clamp(122px, var(--baseline) * .4 - 288px, 218px), clamp(148px, 25cqh - 19px, 218px));
+    --upper-width: calc((var(--small) - 2 * var(--edge)) * 1.2 + 2 * var(--edge));
+    --lower-width: calc((var(--large) - 2 * var(--edge)) * 1.2 + 2 * var(--edge));
+  }
+  #intro-screen > .intro-frame:has(+ .award-prints) {
+    --rail: calc(max(var(--upper-width), var(--lower-width)) + 2 * var(--side));
+    width: min(1320px, 100% - 2 * var(--rail));
+    /* Leave room for the three facts when the two side columns grow. */
+    padding-inline: clamp(12px, 50cqw - var(--rail) - 365px, 56px);
+  }
+  #intro-screen > .award-prints {
+    position: relative;
+    padding: 0; margin: 0; width: auto;
+    pointer-events: none;
+    display: block;
+    --end: clamp(26px, 4cqh, 50px);
+    --inward: calc(32.5% - min(8%, var(--side) - 4px));
+    & > :nth-child(-n+2) { --move-y: 25.5%; }
+    & > :nth-child(3) { --move-y: -17.5%; }
+    & > :nth-child(4) { --move-y: -25.5%; }
+    & > :nth-child(5) { --move-x: calc(-1 * var(--inward)); --move-y: 0%; }
+    & > * {
+      pointer-events: auto;
+      position: absolute;
+      width: var(--upper-width);
+      margin: 0;
+    }
+    & span { font-size: clamp(13px, 1.21vw, 16px); }
+    & b { font-size: clamp(10px, .92vw, 13px); }
+    & > :nth-child(1) { left: var(--side); top: var(--end); --angle: -6deg; --print-ratio: 3 / 2; }
+    & .face-salzburg { --x:36.6%; --diameter:8cqw; }
+    & > :nth-child(2) { right: var(--side); top: var(--end); margin: 0; --angle: 5deg; }
+    & > :nth-child(n+3) { width: var(--lower-width); margin: 0; }
+    & > :nth-child(3) { left: var(--side); bottom: 10%; --angle: 6deg; }
+    & > :nth-child(4) { right: var(--side); bottom: var(--end); --angle: -6deg; }
+    & > :nth-child(5) { right: var(--side); top: 50%; translate: 0 -50%; --angle: 3deg; }
+    & > :nth-child(5) span { font-size: clamp(12px,1.15vw,16px); }
+    & > :nth-child(5) b { font-size: clamp(10px,.87vw,12px); padding-inline: 3px; text-wrap: balance; }
+  }
+}
+#intro-screen .award-prints > :first-child :is(span, b) { text-wrap: balance; }
+#intro-screen .award-prints > :first-child span {
+  display: block;
+  text-align: center;
+  font-size: clamp(12px, 3.45vw, 15px);
+  white-space: normal;
+}

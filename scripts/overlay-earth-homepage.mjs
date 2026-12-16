@@ -8,6 +8,7 @@ import {readFile, readdir, mkdir, writeFile, copyFile, cp, rm, stat} from 'node:
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {renderNoScriptIndex, renderSitemap, writeAchievementPages} from './achievement-seo.mjs';
+import {roleAppearances} from '../earth-engine/src/galleryRoomRoles.js';
 import {writeCvPages} from './cv-pages.mjs';
 import {writeLegacyProjectRoutes} from './legacy-project-routes.mjs';
 
@@ -79,6 +80,14 @@ for (const file of assetFiles.filter(name => name.endsWith('.js'))) {
 }
 
 let html = await readFile(join(earth, 'index.html'), 'utf8');
+// Compute this at export time so even the first click before JavaScript loads
+// follows the latest role, independently of the visitor's gallery sort order.
+const appearances = roleAppearances();
+const roleLink = /<a data-role-summary(?:="")? href="[^"]+"([^>]*)>\s*<strong>\d+<span>×/;
+assert(appearances.length && roleLink.test(html), 'Missing homepage role summary');
+html = html.replace(roleLink, (_, attributes) =>
+  `<a data-role-summary href="/?event=${encodeURIComponent(appearances[0].slug)}"${attributes}><strong>${appearances.length}<span>×`);
+
 assert(html.includes('name="robots" content="noindex,nofollow"'), 'Earth preview indexing guard changed unexpectedly');
 // GitHub Pages gives HTML a short but nonzero cache lifetime. If that HTML
 // points straight to a fingerprinted Vite entry, a second deployment can

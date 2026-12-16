@@ -79,7 +79,7 @@ test('all four cards separate native selection buttons from one content-sized lo
     assert.equal(button.attrs.type, 'button');
     assert.equal(button.attrs['data-select-project'], project.id);
     assert.equal(button.attrs['aria-label'], `Bring ${project.name} to the front`);
-    assert.equal(button.attrs['aria-pressed'], String(project.id === 'maptheory'));
+    assert.equal(button.attrs['aria-pressed'], String(project.id === 'space-cottbus'));
     assert.equal(descendants(button).some(node => node.tag === 'a'), false, 'selection never contains navigation');
     assert.equal(window.attrs['data-project-name'], project.name);
   }
@@ -89,7 +89,7 @@ test('all four cards separate native selection buttons from one content-sized lo
 
 test('each project exposes its canonical website as a separate safely opened external URL link', () => {
   const allAnchors = descendants(fan).filter(node => node.tag === 'a');
-  assert.equal(allAnchors.length, LIVE_PROJECTS.length * 2 + 2);
+  assert.equal(allAnchors.length, LIVE_PROJECTS.length * 2 + 3);
   for (const project of LIVE_PROJECTS) {
     const window = card(project.id), explore = internal(window), website = external(window);
     assert.ok(website, `${project.name}: its URL is an actual external anchor`);
@@ -159,16 +159,16 @@ test('Maptheory shows owner-supplied unique visitors in a noninteractive pennant
   assert.doesNotMatch(window.raw, /unique users/);
 });
 
-test('the initial Maptheory foreground has one logo while every card retains its original identity for selection', () => {
+test('the initial Cottbus foreground has one logo while every card retains its original identity for selection', () => {
   const foreground = windows.filter(window => window.attrs['data-front'] === 'true');
   assert.equal(foreground.length, 1);
-  assert.equal(foreground[0], card('maptheory'));
+  assert.equal(foreground[0], card('space-cottbus'));
   assert.equal(foreground[0].attrs['data-slot'], String(windows.length - 1));
   assert.deepEqual(windows.map(window => Number(window.attrs['data-slot'])).sort(), [0, 1, 2, 3]);
   const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, selectors]) => selectors.trim() ===
     '.intro-project-window[data-front="true"] .intro-project-header');
   assert.ok(rule && /display:\s*none\b/.test(rule[2]), 'the foreground header cannot duplicate the central brand');
-  const brand = descendants(foreground[0]).find(node => hasClass(node, 'intro-project-brand'));
+  const brand = descendants(card('maptheory')).find(node => hasClass(node, 'intro-project-brand'));
   assert.ok(brand);
   assert.equal(text(brand), 'Maptheory');
   const mapLogo = descendants(brand).find(node => node.tag === 'img');
@@ -179,7 +179,7 @@ test('the initial Maptheory foreground has one logo while every card retains its
     const name = descendants(header).find(node => hasClass(node, 'intro-project-name'));
     assert.equal(text(name).toLowerCase(), project.name.toLowerCase());
   }
-  const nasaLogo = descendants(card('space-cottbus')).find(node => node.tag === 'img');
+  const nasaLogo = descendants(internal(foreground[0])).find(node => node.tag === 'img');
   assert.equal(new URL(nasaLogo.attrs.src, origin).pathname, '/assets/intro-projects/space-cottbus.svg');
   const tileLogo = descendants(card('cottbus')).find(node => node.tag === 'svg' && hasClass(node, 'intro-project-mark'));
   assert.equal(descendants(tileLogo).filter(node => node.tag === 'rect').length, 3, 'preserve the original three-tile Cottbus mark');
@@ -237,4 +237,28 @@ test('the achievement gate retains its cold-start, first-choice and re-entry lif
     assert.equal(genericCTA.href, '/?view=live-projects');
   }
   assert.equal(reads.some(id => id === 'intro-project-fan' || id === 'intro-live-projects'), false);
+});
+
+test('Cottbus has three persistent figures and a separate link to the eleven partner marks', () => {
+  const nasa = card('space-cottbus');
+  const nodes = descendants(nasa);
+  const numbers = nodes.find(node => hasClass(node, 'event-numbers'));
+  assert.equal(surface(nasa).attrs['aria-describedby'], numbers.attrs.id);
+  for (const groups of [numbers, nodes.find(node => hasClass(node, 'event-small'))]) {
+    assert.deepEqual(groups.children.map(text), ['100+ participants', '25+ teams', '3 global nominees']);
+  }
+  const link = nodes.find(node => hasClass(node, 'event-credits'));
+  assert.equal(link.tag, 'a');
+  assert.equal(link.parent, internal(nasa).parent);
+  assert.equal(link.attrs.href, 'https://spacecottbus.com/#collaboration-title');
+  assert.equal(link.attrs.target, '_blank');
+  assert.equal(link.attrs.rel, 'noopener noreferrer');
+  const marks = descendants(link).filter(node => node.tag === 'img');
+  assert.equal(new Set(marks.map(mark => mark.attrs.src)).size, 11);
+  for (const {attrs} of marks) {
+    assert.ok(attrs.src.startsWith('/assets/intro-projects/cottbus-'));
+    assert.equal(attrs.loading, 'lazy');
+    assert.ok(Number(attrs.width) > 0 && Number(attrs.height) > 0);
+    assert.ok(readFileSync(new URL('../public' + attrs.src, import.meta.url)).length);
+  }
 });

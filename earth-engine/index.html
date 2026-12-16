@@ -96,41 +96,99 @@
   <section id="intro-screen" class="intro-screen" aria-labelledby="intro-title">
     <div class="intro-backdrop" aria-hidden="true"></div>
     <div class="intro-frame">
-      <div class="intro-content">
-        <div class="intro-primary">
+      <div class="intro-content" data-profile="numbers">
+        <div class="pf-top">
           <h1 id="intro-title" aria-label="Batıkanor">Batıkan<span class="portfolio-wordmark-accent">or</span></h1>
-          <p class="intro-tagline">Hacker · Developer · Entrepreneur</p>
+          <div class="pf-role">
+            <p>Full-stack developer &amp; entrepreneur</p>
+            <p>Currently: I orchestrate agents for full-stack work <br>at an M&amp;A boutique based in Germany.</p>
+          </div>
         </div>
+        <ul class="pf-numbers">
+          <li><a href="/?event=tesla-gigathon-2026">
+            <strong>30<span>+</span></strong>
+            <span>competitions where <br>I’ve won prizes&nbsp;<span aria-hidden="true">↗</span></span>
+          </a></li>
+          <li><a data-role-summary href="/?event=nasa-space-apps-cottbus-2026" title="I’ve served as a jury member or mentor several times. See the latest event.">
+            <strong>4<span>×</span></strong>
+            <span>I’ve served on a jury <br>or mentored teams&nbsp;<span aria-hidden="true">↗</span></span>
+          </a></li>
+          <li><a data-events-summary href="/?event=nasa-space-apps-cottbus-2026" aria-label="I’ve organised various events with 100+ participants" title="I’ve organised various events with 100+ participants">
+            <strong>100<span>+</span></strong>
+            <span>participants at various <br>events I’ve organised&nbsp;<span aria-hidden="true">↗</span></span>
+          </a></li>
+        </ul>
         <div class="intro-facts-panel">
           <ul class="intro-facts-list">
-            <li class="intro-fact-prizes">I’ve won prizes in <strong>30+ competitions</strong>.</li>
-            <li class="intro-fact-jury">I’ve acted as a <strong>juror and mentor</strong> several times.</li>
-            <li class="intro-fact-fields">I've built in:
+            <li class="intro-fact-fields" data-phrasing="braces">
+              <span class="products-line">I’ve built
+                <span class="claims">
+                  <svg aria-hidden="true" class="phrase-brace" viewBox="0 0 12 70" fill="none" preserveAspectRatio="none">
+                    <path d="M11 1Q6 1 6 8V26Q6 35 1 35Q6 35 6 44V62Q6 69 11 69" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  <span class="claim-row"><strong class="claim claim-0">customer facing</strong><span class="sr-only">,</span></span>
+                  <span class="claim-row"><strong class="claim claim-1">competition winning</strong><span class="sr-only"> or</span></span>
+                  <span class="claim-row"><strong class="claim claim-2">third-party validated</strong></span>
+                  <svg aria-hidden="true" class="phrase-brace" viewBox="0 0 12 70" fill="none" preserveAspectRatio="none">
+                    <path d="M11 1Q6 1 6 8V26Q6 35 1 35Q6 35 6 44V62Q6 69 11 69" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="products-tail">products and services in:</span>
+              </span>
               <ul class="intro-sector-list">
                 <li>Software</li><li>Tooling</li><li>Space tech</li><li>Biotech</li>
                 <li>Energy</li><li>Finance</li><li>AI</li>
               </ul>
             </li>
-            <li class="intro-fact-current">Currently, I’m a <strong>full-stack developer</strong> at an M&amp;A boutique based in Germany.</li>
-            <li class="intro-fact-open">I’m an <strong>entrepreneur</strong>, open to great ideas and great people.</li>
           </ul>
         </div>
       </div>
       <div class="intro-bottom-row">
-        <div class="intro-exploration">
+        <div class="intro-exploration" data-space="mini" data-curves>
+          <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+            <defs>
+              <filter id="reverse-ink" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.94  0 0 0 0 0.90  -.299 -.587 -.114 1 0" />
+              </filter>
+            </defs>
+          </svg>
           <div class="intro-live-choice">
             <div id="intro-project-fan" class="intro-project-fan" role="group" aria-label="Live project cards" aria-describedby="intro-project-fan-help">
               <span id="intro-project-fan-help" class="sr-only">Swipe left or right to browse. Select a card to bring it forward. Open its logo to explore the project, or its URL to visit the website.</span>
-              <div class="intro-project-window intro-project-maptheory" data-project="maptheory" data-project-name="Maptheory" data-slot="3" data-front="true">
-                <button class="intro-project-surface" type="button" data-select-project="maptheory" aria-label="Bring Maptheory to the front" aria-pressed="true"></button>
+              <div class="intro-project-window intro-project-maptheory" data-project="maptheory" data-project-name="Maptheory" data-slot="0" data-front="false">
+                <button class="intro-project-surface" type="button" data-select-project="maptheory" aria-label="Bring Maptheory to the front" aria-pressed="false"></button>
                 <div class="intro-project-header" aria-hidden="true"><span class="intro-project-name">Map<span class="intro-maptheory-accent">theory</span></span></div>
                 <div class="intro-project-body"><a class="intro-project-open intro-project-brand" href="/?view=live-projects&amp;project=maptheory" aria-label="Explore Maptheory" draggable="false"><img class="intro-project-mark" src="/assets/intro-projects/maptheory.svg?v=618ba754db94" alt="" width="46" height="46" draggable="false" /><span class="intro-project-logo-copy">Map<span class="intro-maptheory-accent">theory</span></span></a><span class="intro-project-stats stat-pennants"><span class="stat-pennant stat-pennant--visitors"><span class="stat-pennant-value"><span class="stat-pennant-number">~100</span></span> <span class="stat-pennant-caption">daily <span class="stat-pennant-unique">unique </span><span>visitors</span></span></span></span></div>
                 <a class="intro-project-domain" href="https://maptheory.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit maptheory.org — opens in a new tab" draggable="false">maptheory.org</a>
               </div>
-              <div class="intro-project-window intro-project-space" data-project="space-cottbus" data-project-name="NASA Space Apps Cottbus" data-slot="0" data-front="false">
-                <button class="intro-project-surface" type="button" data-select-project="space-cottbus" aria-label="Bring NASA Space Apps Cottbus to the front" aria-pressed="false"></button>
-                <div class="intro-project-header" aria-hidden="true"><span class="intro-project-name">NASA Space Apps Cottbus</span></div>
-                <div class="intro-project-body"><a class="intro-project-open intro-project-brand" href="/?view=live-projects&amp;project=space-cottbus" aria-label="Explore NASA Space Apps Cottbus" draggable="false"><img class="intro-project-mark" src="/assets/intro-projects/space-cottbus.svg?v=63fc4767a4c0" alt="" width="150" height="59" draggable="false" /><span class="intro-project-logo-copy">NASA Space Apps Cottbus</span></a></div>
+              <div class="intro-project-window intro-project-space" data-project="space-cottbus" data-project-name="NASA Space Apps Cottbus" data-slot="3" data-front="true">
+                <button class="intro-project-surface" type="button" data-select-project="space-cottbus" aria-label="Bring NASA Space Apps Cottbus to the front" aria-pressed="true" aria-describedby="space-numbers"></button>
+                <div class="intro-project-header" aria-hidden="true"><span class="intro-project-name">NASA Space Apps Cottbus</span>
+                  <span class="event-small"><span>100+ participants</span><span>25+ teams</span><span>3 global nominees</span></span>
+                </div>
+                <div class="intro-project-body">
+                  <a class="intro-project-open intro-project-brand" href="/?view=live-projects&amp;project=space-cottbus" aria-label="Explore NASA Space Apps Cottbus" draggable="false"><img class="intro-project-mark" src="/assets/intro-projects/space-cottbus.svg?v=63fc4767a4c0" alt="" width="150" height="59" draggable="false" /><span class="intro-project-logo-copy">NASA Space Apps Cottbus</span></a>
+                  <div class="event-numbers" id="space-numbers">
+                    <span><strong>100+</strong> <span>participants</span></span>
+                    <span><strong>25+</strong> <span>teams</span></span>
+                    <span><strong>3</strong> <span>global nominees</span></span>
+                  </div>
+                  <a class="event-credits" href="https://spacecottbus.com/#collaboration-title" target="_blank" rel="noopener noreferrer" aria-label="View all Cottbus partners and sponsors on the event site — opens in a new tab" draggable="false">
+                    <span>
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/maptheory.svg" width="512" height="512" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/fsr-ai.png" width="500" height="500" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/btu-gruendungsservice.png" width="1911" height="492" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/stura.png" width="1119" height="661" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/startup-lausitz-innovators-club.png" width="1390" height="1533" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/stim-stroebitz.svg" width="1600" height="799" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                    </span>
+                    <span>
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/foerderverein-btu.png" width="663" height="290" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/daad-funding-transparent.svg" width="1074" height="344" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/rosteria.jpg" width="1" height="1" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/leag.png" width="3840" height="1672" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                      <img src="/assets/intro-projects/cottbus-0d2d74594f/swobb.png" width="1654" height="472" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+                    </span>
+                  </a>
+                </div>
                 <a class="intro-project-domain" href="https://spacecottbus.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit spacecottbus.com — opens in a new tab" draggable="false">spacecottbus.com</a>
               </div>
               <div class="intro-project-window intro-project-cottbus" data-project="cottbus" data-project-name="Map of Cottbus" data-slot="1" data-front="false">
@@ -162,6 +220,47 @@
         </footer>
       </div>
     </div>
+    <aside class="award-prints" aria-label="Awards in photos">
+      <a href="/?event=salzburg-tourism-2024" aria-label="Tourism Technology Festival · Salzburg 2024 · 1st place · Read the story">
+        <time datetime="2024">2024</time>
+        <img src="/assets/intro-projects/awards-134e1d771e/salzburg-tourism-2024.jpg" width="640" height="427" alt="The Wavecation team with the first prize at the Tourism Technology Festival" loading="lazy" decoding="async" fetchpriority="low" />
+        <i class="award-face face-salzburg" aria-hidden="true"></i>
+        <span>Tourism Technology Festival</span>
+        <b>Salzburg · 1st place</b>
+      </a>
+      <a href="/?event=ethmunich-2023" aria-label="ETHMunich 2023 · 1st place · Read the story">
+        <time datetime="2023">2023</time>
+        <img src="/assets/intro-projects/awards-134e1d771e/ethmunich-2023.png" width="640" height="481" alt="The ETHMunich team after winning the AI main track" loading="lazy" decoding="async" fetchpriority="low" />
+        <i class="award-face face-munich" aria-hidden="true"></i>
+        <span>ETHMunich</span>
+        <b>1st place</b>
+      </a>
+      <a href="/?event=tesla-gigathon-2026" aria-label="Tesla Gigathon 2026 · 1st place · Read the story">
+        <time datetime="2026">2026</time>
+        <img src="/photos/tesla-gigathon/tesla-gigathon-2026-first-place-prize.jpg" width="1350" height="1800" alt="Batıkan holding the first prize at the Gigafactory" loading="lazy" decoding="async" fetchpriority="low" />
+        <i class="award-face face-tesla" aria-hidden="true"></i>
+        <span>Tesla Gigathon</span>
+        <b>1st place</b>
+      </a>
+      <div class="award-osaka">
+        <a href="/?event=music-ai-osaka-2025" aria-label="Music AI Osaka 2025 · Winner (Open Source) · Read the story">
+          <time datetime="2025">2025</time>
+          <img src="/assets/intro-projects/awards-134e1d771e/music-ai-osaka-2025.jpg" width="640" height="480" alt="The Slai team holding their winner cards" loading="lazy" decoding="async" fetchpriority="low" />
+          <i class="award-face face-osaka" aria-hidden="true"></i>
+          <span>Music AI Osaka</span>
+          <b>Winner (Open Source)</b>
+        </a>
+        <a class="award-guest" href="https://www.youtube.com/watch?v=miomuSGoPzI" target="_blank" rel="noopener noreferrer"
+          aria-label="Takeo Ischi · Watch Chicken Attack on YouTube (opens in a new tab)" title="Watch Chicken Attack on YouTube">Takeo Ischi<svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M3 2h7v7"/></svg></a>
+      </div>
+      <a href="/?event=nasa-space-apps-cottbus-2026" aria-label="NASA Space Apps Cottbus 2026 · Host and Local Lead · Read the story">
+        <time datetime="2026">2026</time>
+        <img src="/photos/space-apps-cottbus-2026/group.jpg" width="800" height="600" alt="The NASA Space Apps Cottbus organisation team in Audimax 2" loading="lazy" decoding="async" fetchpriority="low" />
+        <i class="award-face face-cottbus" aria-hidden="true"></i>
+        <span>NASA Space Apps</span>
+        <b>Cottbus · Host &amp; Local Lead</b>
+      </a>
+    </aside>
   </section>
   <div id="app">
     <main id="map" aria-label="Interactive Earth map"></main>

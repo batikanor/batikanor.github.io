@@ -3,6 +3,7 @@ import {getProject, projectHref} from './projectContent.js';
 import {galleryStationComponents, galleryStationMedia, galleryStationLinks} from './galleryRoomLayout.js';
 import {roomCameraFov, surfaceCameraPlan, roomSafeArea} from './galleryRoomCamera.js';
 import {createStoryAnimation} from './storyAnimation.js';
+import {galleryTitleTags, createGalleryTagPicker} from './galleryRoomRoles.js';
 import './galleryRoomContent.css';
 
 export {galleryStationMedia, galleryStationLinks} from './galleryRoomLayout.js';
@@ -404,6 +405,7 @@ export function createGalleryRoomContent({scene, stations = [], activeSlug, base
   const stationList = stations instanceof Map ? [...stations.values()] : [...stations];
   const options = {baseHref: baseHref ?? window.location.href, onFocusSurface, onProjectLink, onReturnToRoom, presentation};
   const surfaces = [];
+  const tagPicker = createGalleryTagPicker(onProjectLink);
   const stationSurfaces = new Map();
   const states = new Map();
   let disposed = false;
@@ -465,10 +467,16 @@ export function createGalleryRoomContent({scene, stations = [], activeSlug, base
         const text = node('div', 'gallery-room-title-copy');
         text.append(node('h1', null, project.title));
         titleContent.append(text);
-        if (project.technologies?.length) {
+        const tags = galleryTitleTags(project);
+        if (tags.length) {
           const list = node('ul', 'gallery-room-technologies');
-          list.setAttribute('aria-label', 'Technologies and topics');
-          for (const technology of project.technologies) list.append(node('li', null, technology));
+          list.setAttribute('aria-label', 'Achievement tags');
+          for (const tag of tags) {
+            const item = node('li');
+            item.dataset.tag = tag;
+            item.append(tagPicker.tag(tag, project.slug));
+            list.append(item);
+          }
           titleContent.append(list);
         }
         element.append(titleContent);
@@ -589,6 +597,7 @@ export function createGalleryRoomContent({scene, stations = [], activeSlug, base
   }
   function setActiveSlug(slug) {
     if (disposed || slug === currentSlug) return;
+    tagPicker.close();
     let resized = false;
     for (const state of states.values()) resized = clearFocus(state) || resized;
     currentSlug = states.has(slug) ? slug : null;
@@ -690,6 +699,7 @@ export function createGalleryRoomContent({scene, stations = [], activeSlug, base
     dispose() {
       if (disposed) return;
       disposed = true;
+      tagPicker.close();
       for (const state of states.values()) stop(state);
       for (const object of surfaces) scene.remove(object);
       states.clear();

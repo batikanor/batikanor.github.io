@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Scene, PerspectiveCamera, Vector3} from 'three';
 import {contestsAndActivities} from '../src/data/contestsAndActivities.js';
+import {sortAchievementsNewestFirst} from '../src/chronology.js';
+import {galleryTitleTags} from '../src/galleryRoomRoles.js';
 import {renderProjectContent, projectHref} from '../src/projectContent.js';
 import {galleryStationComponents} from '../src/galleryRoomLayout.js';
 import {roomCameraFov, roomSafeArea, surfaceCameraPlan, overviewCameraPlan} from '../src/galleryRoomCamera.js';
@@ -77,6 +79,7 @@ source = source.replaceAll("'./projectContent.js'", JSON.stringify(new URL('../s
 source = source.replace("'three/addons/renderers/CSS3DRenderer.js'", JSON.stringify(import.meta.resolve('three/addons/renderers/CSS3DRenderer.js')));
 source = source.replaceAll("'./galleryRoomLayout.js'", JSON.stringify(new URL('../src/galleryRoomLayout.js', import.meta.url).href));
 source = source.replaceAll("'./galleryRoomCamera.js'", JSON.stringify(new URL('../src/galleryRoomCamera.js', import.meta.url).href));
+source = source.replaceAll("'./galleryRoomRoles.js'", JSON.stringify(new URL('../src/galleryRoomRoles.js', import.meta.url).href));
 source = source.replaceAll("'./storyAnimation.js'", JSON.stringify(new URL('../src/storyAnimation.js', import.meta.url).href));
 const {createGalleryRoomContent, galleryMediaPreview, galleryStationMedia, galleryStationLinks, galleryStoryCanvasWidth} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const stations = contestsAndActivities.map((project, index) => ({slug: project.slug, index, x: index * 18}));
@@ -115,8 +118,9 @@ test('all 33 stories and 76 media sources preserve authored content while 113 re
     assert.equal(title.querySelector('h1').textContent, project.title);
     assert.equal(title.querySelector('.gallery-room-title-number'), null, 'the title contains no progress counter');
     assert.equal(title.querySelector('.gallery-room-title-meta'), null, 'date and location are outside the title');
-    assert.deepEqual(title.querySelector('.gallery-room-technologies')?.children.map(tag => tag.textContent) ?? [], project.technologies || [],
-      `${project.slug} retains every original technology beside its title`);
+    const tags = title.querySelector('.gallery-room-technologies')?.children ?? [];
+    assert.deepEqual(tags.map(tag => tag.dataset.tag), galleryTitleTags(project),
+      `${project.slug} retains each tag once in its authored order`);
     assert.equal(descendants(board).filter(element => ['IMG', 'IFRAME', 'VIDEO'].includes(element.tagName)).length, 0, `${project.slug}: no duplicate story players`);
     const mediaSurfaces = descriptors.filter(item => item.type === 'media');
     const referenceSurfaces = descriptors.filter(item => item.type === 'references');
@@ -770,7 +774,7 @@ test('titles retain only their authored heading and technologies on desktop, pho
       assert.equal(title.querySelector('h1').textContent, project.title);
       assert.equal(title.querySelector('.gallery-room-title-number'), null);
       assert.equal(title.querySelector('.gallery-room-title-meta'), null);
-      assert.deepEqual(title.querySelector('.gallery-room-technologies').children.map(tag=>tag.textContent),project.technologies);
+      assert.deepEqual(title.querySelector('.gallery-room-technologies').children.map(tag=>tag.dataset.tag),project.technologies);
       assert.equal(title.style['--title-counter-width'], undefined);
     }
   }
@@ -1040,4 +1044,89 @@ test('three story illustrations use posters until visible, pause, retain identit
     assert.ok(!player.hasAttribute('src'));
   }
   room.dispose();
+});
+
+test('one ordered tag list deduplicates titles, normalises role aliases and appends missing roles', () => {
+  assert.deepEqual(galleryTitleTags({categories: ['Jury', 'Mentor'],
+    technologies: ['AI', ' AI ', 'Jury', 'Mentoring', 'Mentorship', 'AI', 'Python', '']}),
+  ['AI', 'Jury', 'Mentor', 'Python']);
+  const tags = slug => galleryTitleTags(contestsAndActivities.find(p => p.slug === slug));
+  assert.deepEqual(tags('nasa-space-apps-cottbus-2026'), ['Space Tech', 'Event Organisation', 'Jury', '3D Printing']);
+  assert.deepEqual(tags('decarbon-days-climathon-2026'), ['Climate Tech', 'Jury', 'Mentor', 'Sustainability', 'Pitch Evaluation']);
+  assert.deepEqual(tags('nasa-space-apps-zurich-2025'), ['Mentor', 'Space Tech', 'Satellite APIs', 'AI', 'Product Strategy']);
+  assert.deepEqual(tags('decarbon-days-climathon-2025'), ['Climate Tech', 'Energy Optimization', 'AI', 'Reinforcement Learning', 'Jury', 'Mentor']);
+});
+
+test('every repeated tag selects only the authored achievements, retaining native link behavior', () => {
+  const nasa = 'nasa-space-apps-cottbus-2026', dec26 = 'decarbon-days-climathon-2026';
+  const zurich = 'nasa-space-apps-zurich-2025', dec25 = 'decarbon-days-climathon-2025';
+  const expected = {Jury: [nasa, dec26, dec25], Mentor: [dec26, zurich, dec25]};
+  const newestFirst = sortAchievementsNewestFirst(contestsAndActivities);
+  const selected = [], focused = [], listeners = new Map();
+  const original = {body: document.body, add: window.addEventListener, remove: window.removeEventListener};
+  document.body = new Element('body');
+  window.addEventListener = (name, fn) => listeners.set(name, fn);
+  window.removeEventListener = name => listeners.delete(name);
+  Element.prototype.showModal = function () { this.open = true; };
+  Element.prototype.close = function () { this.open = false; };
+  const gallery = createGalleryRoomContent({scene: new Scene(), stations, activeSlug: nasa,
+    onProjectLink: slug => selected.push(slug), onFocusSurface: item => focused.push(item)});
+  try {
+    for (const [slug, {title}] of gallery.stationSurfaces) {
+      const lists = title.element.querySelectorAll('.gallery-room-technologies');
+      assert.equal(lists.length, 1);
+      assert.equal(title.element.querySelector('.gallery-role-group'), null);
+      for (const item of lists[0].children) {
+        const label = item.dataset.tag;
+        const ids = expected[label] ?? newestFirst.filter(p => p.technologies?.includes(label)).map(p => p.slug);
+        const button = item.querySelector('button');
+        if (ids.length === 1) {
+          assert.equal(button, null);
+          assert.equal(item.textContent, label);
+          continue;
+        }
+        assert.ok(button, label);
+        assert.equal(button.className, 'gallery-tag');
+        assert.equal(button.dataset.tag, label);
+        assert.equal(button.textContent, label + ids.length);
+        assert.equal(button.type, 'button');
+        assert.equal(button.getAttribute('aria-haspopup'), 'dialog');
+        assert.equal(button.querySelector('.gallery-role-count').textContent, String(ids.length));
+        assert.ok(button.getAttribute('aria-label').includes(label));
+        title.element.dispatch('click', {target: button});
+        assert.deepEqual(focused, []);
+        button.dispatch('click');
+        const dialog = document.body.querySelector('dialog');
+        assert.ok(dialog.open);
+        const links = dialog.querySelectorAll('a');
+        assert.deepEqual(links.map(a => a.href), ids.map(id => '/?event=' + id));
+        assert.equal(dialog.getAttribute('aria-label'), label);
+        assert.equal(dialog.dataset.tag, label);
+        assert.equal(dialog.querySelector('h2').textContent, label);
+        assert.deepEqual(links.filter(a => a.getAttribute('aria-current') === 'page').map(a => a.dataset.projectSlug), [slug]);
+        const target = links.find(a => a.dataset.projectSlug !== slug);
+        target.dispatch('click', {button: 0, ctrlKey: true});
+        assert.ok(dialog.open);
+        target.dispatch('click', {button: 0, preventDefault() {}});
+        assert.equal(selected.pop(), target.dataset.projectSlug);
+        assert.equal(dialog.open, false);
+        assert.equal(document.body.children.length, 0);
+      }
+    }
+    const trigger = gallery.stationSurfaces.get(nasa).title.element.querySelector('.gallery-tag');
+    trigger.dispatch('click');
+    listeners.get('popstate')();
+    assert.equal(document.body.children.length, 0);
+    trigger.dispatch('click');
+    gallery.setActiveSlug(dec26);
+    assert.equal(document.body.children.length, 0);
+    assert.equal(listeners.size, 0);
+  } finally {
+    gallery.dispose();
+    document.body = original.body;
+    window.addEventListener = original.add;
+    window.removeEventListener = original.remove;
+    delete Element.prototype.showModal;
+    delete Element.prototype.close;
+  }
 });

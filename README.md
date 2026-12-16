@@ -6,6 +6,49 @@ Welcome to my portfolio website's repository! I'm Batıkan, a software engineer 
 
 - Good stuff
 
+## Desktop homepage layout
+
+Keep the entire homepage visible on a Full HD display at default zoom.
+Test the available browser viewport in CSS pixels. A 1920 × 1080 monitor
+often has fewer than 1,000 pixels left for the page after browser controls.
+
+- Check 1920 × 1080, 1920 × 969, 1920 × 900, 1536 × 864, 1366 × 768 and
+  1280 × 720. Check both states of the staging toolbar.
+- Keep the introduction, five photos, project cards, globe, both Explore
+  links and the CV, email and LinkedIn row visible without scrolling.
+  Keep both Explore labels and the globe stationary on hover and focus.
+- Place two prints along the left edge and three along the right, outside
+  the centre panel. On narrow screens, put them below the panel.
+- Name the competition on every print, including the Tourism Technology
+  Festival in Salzburg. Put the four-digit year in the top-left corner and
+  omit it from the caption. Leave faces unmarked at rest. On desktop hover,
+  straighten and enlarge the whole print to 1.65×. Keep faces in proportion
+  with the original photo. Grow the gold arc and draw it from left to right
+  above Batıkan’s face. Never add a separate magnifier to the photo.
+  Show the arc immediately for reduced motion. The print should grow inward
+  without moving the page. Keep touch and keyboard links usable without zoom.
+  Check the Osaka song link both directly and after zooming.
+- Keep all tags together in one list with the same treatment for Jury,
+  Mentor and every other label. Count each achievement once. A repeated
+  tag opens the list of matching achievements, newest first. Show single
+  appearances as plain text in both the gallery and standalone articles.
+- Adjust spacing to the available height. Preserve readable type and targets.
+  Avoid clipping, hiding content, scaling the entire page or disabling
+  scrolling to pass this check. Phones, short windows and enlarged text
+  must allow natural scrolling.
+
+Before publishing, check the exported homepage with Python 3.10+ and
+Playwright for Python. Use installed Chrome or Chromium, or run
+`playwright install chromium` in the test environment.
+
+```sh
+python3 earth-engine/scripts/introDesktopFit.py staging-dist
+```
+
+Pass a production export directory in place of `staging-dist` to check the
+same layout without staging tools. The check runs against local files and
+blocks external requests.
+
 ## Tech Stack
 
 - Next.js 14

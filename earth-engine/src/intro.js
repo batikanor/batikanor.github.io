@@ -1,4 +1,6 @@
 import './intro.css';
+import './introActions.js';
+import './introAwards.js';
 import {portfolioUrl} from './portfolioRoute.js';
 
 const $ = id => document.getElementById(id);

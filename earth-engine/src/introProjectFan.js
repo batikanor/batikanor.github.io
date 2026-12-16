@@ -56,6 +56,7 @@ export function mountIntroProjectFan(fan, {
   const cards = [...fan.querySelectorAll('.intro-project-window[data-project]')].map(node => ({
     node, id: node.dataset.project, name: node.dataset.projectName || node.dataset.project,
     surface: node.querySelector('.intro-project-surface'), logo: node.querySelector('.intro-project-open'),
+    credits: node.querySelector('.event-credits'),
   })).filter(card => card.id && card.surface && card.logo);
   const listeners = [], seenMoves = new WeakSet();
   let downloads = mountNpmDownloads(fan.querySelector('.intro-project-downloads'));
@@ -88,6 +89,7 @@ export function mountIntroProjectFan(fan, {
   function setCovered(card, covered) {
     // The full-tile button covers inactive links. Skip them in the Tab order.
     card.logo.inert = covered;
+    if (card.credits) card.credits.inert = covered;
     if (card === gralobe && stats) stats.inert = covered;
   }
   function syncLayout() {

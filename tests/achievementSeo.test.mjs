@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {galleryTitleTags} from '../earth-engine/src/galleryRoomRoles.js';
 import {
   achievementPages, achievementStyles, escapeHtml, renderAchievementPage, renderNoScriptIndex, renderSitemap, writeAchievementPages
 } from '../scripts/achievement-seo.mjs';
@@ -135,5 +136,48 @@ test('NASA Space Apps Cottbus links the event, results and first-person account 
   for (const photo of item.gdrive_embed) {
     assert.equal(html.split('src="' + photo.url + '"').length, 2, photo.url);
     assert.ok(html.includes(photo.abovePhotoCaption));
+  }
+});
+
+test('standalone achievement articles link each applicable role to its three events', () => {
+  const occasions = {
+    Jury: ['nasa-space-apps-cottbus-2026', 'decarbon-days-climathon-2026', 'decarbon-days-climathon-2025'],
+    Mentor: ['decarbon-days-climathon-2026', 'nasa-space-apps-zurich-2025', 'decarbon-days-climathon-2025'],
+  };
+  for (const [index, item] of achievementPages.entries()) {
+    const html = renderAchievementPage(item, index);
+    for (const [role, slugs] of Object.entries(occasions)) {
+      const match = html.match(new RegExp(`<details class="tag-list" name="tag" data-tag="${role}">(.+?)</details>`));
+      assert.equal(Boolean(match), slugs.includes(item.slug), item.slug + ' ' + role);
+      if (!match) continue;
+      assert.ok(match[1].includes(`<summary>${role} <b>3</b></summary>`));
+      const links = [...match[1].matchAll(/href="\/achievements\/([^/]+)\/"( aria-current="page")?/g)];
+      assert.deepEqual(links.map(link => link[1]), slugs);
+      assert.deepEqual(links.filter(link => link[2]).map(link => link[1]), [item.slug]);
+      assert.doesNotMatch(html, /<span>(Jury|Mentoring|Mentorship|Mentor)<\/span>/);
+    }
+  }
+});
+
+test('one article tag group links every matching achievement once and omits controls for singletons', () => {
+  const tags = achievementPages.map(galleryTitleTags);
+  for (const [index, item] of achievementPages.entries()) {
+    const page = renderAchievementPage(item, index);
+    assert.equal(page.split('<section class="tags" aria-label="Tags">').length - 1, tags[index].length ? 1 : 0);
+    assert.doesNotMatch(page, /data-role=|data-topic=|role-list/);
+    for (const tag of tags[index]) {
+      const label = escapeHtml(tag);
+      const expected = achievementPages.filter((_, n) => tags[n].includes(tag)).map(event => event.slug);
+      const content = page.split(`data-tag="${label}">`)[1]?.split('</details>')[0];
+      if (expected.length === 1) {
+        assert.equal(content, undefined);
+        assert.ok(page.includes(`<span>${label}</span>`));
+        continue;
+      }
+      assert.ok(content?.includes(`<summary>${label} <b>${expected.length}</b></summary>`), tag);
+      const links = [...content.matchAll(/href="\/achievements\/([^/]+)\/"( aria-current="page")?/g)];
+      assert.deepEqual(links.map(link => link[1]).sort(), expected.sort(), tag);
+      assert.deepEqual(links.filter(link => link[2]).map(link => link[1]), [item.slug]);
+    }
   }
 });

@@ -1,0 +1,135 @@
+/* The central panel sits between the two desktop photo columns. */
+#intro-screen .intro-content[data-profile="numbers"] {
+  --ink: #f4f1e9;
+  --muted: #d3dddb;
+  --sand: #e7c38c;
+  --mint: #85dec8;
+  --blue: #a7ccf5;
+  --hair: #b7cfca3d;
+  display: grid;
+  width: min(100%, 990px);
+  margin-inline: auto;
+  grid-template-columns: minmax(0,1fr);
+  align-content: center;
+  gap: 24px;
+  padding: 6px 0;
+  color: var(--ink);
+  font-size: clamp(14px,1.15vw,16px);
+  line-height: 1.48;
+
+  & .pf-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    margin: auto;
+  }
+  & h1 {
+    font: 800 clamp(58px,5.6vw,76px)/1.08 var(--portfolio-font-body);
+    letter-spacing: -.07em;
+    margin: 0;
+  }
+  & .pf-role { text-align: right; }
+  & .pf-role p { margin: 0; text-wrap: pretty; }
+  & .pf-role p:first-child { font-size: clamp(16px,1.51vw,20px); font-weight: 700; letter-spacing: -.02em; }
+  & .pf-role p+p { margin-top: 3px; color: var(--muted); font-size: 14px; }
+  & .pf-numbers {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    padding: 20px 0;
+    margin: 0;
+    border-block: 1px solid var(--hair);
+    list-style: none;
+  }
+  & .pf-numbers li+li { border-left: 1px solid var(--hair); }
+  & .pf-numbers a {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 8px;
+    color: inherit;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  & .pf-numbers a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  & .pf-numbers a:is(:hover,:focus-visible) > span { text-decoration: underline; text-underline-offset: .22em; }
+  & .pf-numbers strong {
+    font: 680 clamp(35px,3.8vw,54px)/1.14 var(--portfolio-font-display);
+    letter-spacing: -.065em;
+    color: var(--sand);
+    white-space: nowrap;
+  }
+  & .pf-numbers li:nth-child(2) strong { color: var(--mint); }
+  & .pf-numbers li:nth-child(3) strong { color: var(--blue); }
+  & .pf-numbers strong span { font-size: .65em; vertical-align: .22em; padding-inline-start: .06em; }
+  & .pf-numbers a > span { font-size: clamp(12px,1vw,14px); font-weight: 600; }
+  & .intro-facts-panel { width: 100%; padding: 0; border: 0; box-shadow: none; background: none; backdrop-filter: none; }
+  & .intro-facts-list { display: block; }
+  & .intro-fact-fields { border: 0; padding: 0; font-size: 15px; color: var(--muted); }
+  & .intro-fact-fields::before, & .intro-sector-list li::before { content: none; }
+  & .products-line { display: flex; align-items: center; gap: 16px; justify-content: center; text-align: center; }
+  & .claims { margin: 0; font-size: clamp(15px, 1.35vw - 1px, 18px); }
+  & .intro-sector-list { display: block; text-align: center; margin: 16px auto 0; line-height: 1.55; }
+  & .intro-sector-list li { display: inline; padding: 0; font-weight: 650; color: var(--ink); font-size: 14px; white-space: nowrap; }
+  & .intro-sector-list li+li::before { content: '·'; position: static; color: var(--sand); margin-inline: clamp(4px,1.8vw,8px); background: none; }
+
+  @media (min-width: 1080px) {
+    width: min(100%,clamp(718px,calc(14vw + 568px),770px));
+    @container (max-height: 750px) {
+      & .pf-role { line-height: 1.18; }
+    }
+    & .pf-top { width: min(100%, 60vw, 770px); min-height: clamp(0px, 42cqh - 285px, 166px); }
+    padding-block: 0;
+    gap: var(--section-gap);
+    & h1 { font-size: clamp(50px, min(5.6vw, 16cqh - 61px), 76px); }
+    & .pf-numbers { grid-template-columns: 1fr 1fr 1.1fr; padding-block: clamp(4px, 4cqh - 24px, 20px); }
+    & .intro-sector-list { margin-top: min(16px, var(--section-gap)); }
+    & .pf-numbers a { gap: 8px; padding: 0 5px; }
+    & .pf-numbers strong { font-size: clamp(32px, min(3.25vw, 7cqh - 16px), 44px); }
+    & .pf-numbers a > span { font-size: 13px; }
+  }
+  @media (max-width: 380px) {
+    & .pf-role br { display: none; }
+  }
+  @media (max-width: 900px) {
+    max-width: 560px;
+    gap: 18px;
+    padding-top: 4px;
+    & .pf-top { flex-direction: column; gap: 8px; }
+    & h1 { font-size: clamp(45px,12.6vw,68px); }
+    & .pf-role { text-align: center; }
+    & .pf-role p:first-child { font-size: clamp(14px,4vw,18px); }
+    & .pf-role p+p { font-size: 13px; text-wrap: balance; }
+    & .pf-numbers { padding: 14px 0; }
+    & .pf-numbers a { flex-direction: column; justify-content: flex-start; text-align: center; gap: 7px; padding: 0 3px; }
+    & .pf-numbers strong { font-size: clamp(30px,8.5vw,44px); }
+    & .pf-numbers a > span { font-size: clamp(11px,3vw,14px); text-wrap: balance; }
+    & .pf-numbers br { display: none; }
+    & .intro-fact-fields { font-size: 14px; }
+    & .products-line { display: block; }
+    & .claims { margin: 6px auto 8px; font-size: clamp(14px, 4.35vw - 1px, 17px); }
+    & .intro-sector-list { margin-top: 9px; }
+    & .intro-sector-list li { font-size: clamp(12px,3.55vw,13px); }
+    & .intro-sector-list li:nth-child(5)::before { content: '\A'; white-space: pre; margin: 0; }
+  }
+}
+
+/* Fit the available desktop viewport, including when a toolbar is open.
+   The frame has only a minimum height. Smaller windows and larger text
+   can still increase the content height and scroll normally. */
+@media (min-width: 1080px) {
+  #intro-screen { container-type: size; }
+  #intro-screen .intro-frame:has(> .intro-content[data-profile="numbers"]) {
+    --frame-inset: clamp(8px, 5cqh - 27px, 26px);
+    --section-gap: clamp(6px, 5cqh - 29px, 24px);
+    min-height: calc(100% - 2 * var(--frame-inset));
+    margin-block: var(--frame-inset);
+    padding-block: clamp(6px, 6cqh - 37px, 32px);
+    gap: var(--section-gap);
+    & .intro-bottom-row { gap: max(4px, var(--section-gap) - 2px); }
+    & .intro-footer { min-height: 44px; width: min(100%, 420px); }
+  }
+}

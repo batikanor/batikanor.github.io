@@ -1,0 +1,104 @@
+/* The first row reserves room for the Cottbus figures even when another
+   tile is active. The closed desktop card shows the same figures in its header. */
+#intro-screen .intro-exploration[data-space="mini"] {
+  --event-mint: #91e0ce;
+  --event-gold: #efc783;
+  --event-blue: #a7ccf5;
+  & .intro-project-space .intro-project-body { gap: 5px; }
+  & .event-numbers {
+    width: 100%; max-width: 196px;
+    display: grid; grid-template-columns: max-content auto;
+    gap: 3px 6px; justify-content: center;
+    font: 650 11px/1.1 var(--portfolio-font-body);
+    color: #e2e8e7; letter-spacing: -.015em;
+  }
+  & .event-numbers > span {
+    display: grid; grid-column: span 2; grid-template-columns: subgrid;
+    align-items: center; gap: inherit;
+  }
+  & .event-numbers strong {
+    color: var(--event-mint); font-size: 14px; line-height: 1;
+    letter-spacing: -.04em; font-weight: 850; text-align: right;
+  }
+  & .event-numbers > span:nth-child(2) strong, & .event-small span:nth-child(2) { color: var(--event-blue); }
+  & .event-numbers > span:last-child strong, & .event-small span:last-child { color: var(--event-gold); }
+
+  /* These marks share a single link to the legible event credits.
+     The two opaque marks use luminance as alpha to remove their paper. */
+  & .event-credits {
+    display: block; position: relative; z-index: 1; pointer-events: auto;
+    width: 78%; max-width: 154px; margin-inline: auto; padding: 2px 0;
+    & span { display: flex; justify-content: space-between; align-items: center; }
+    & span + span { margin-top: 3px; }
+    & img { display: block; height: auto; max-width: 23%; object-fit: contain; filter: brightness(2.4) saturate(.9); }
+    & span:first-child img { width: 8%; }
+    & span:first-child img:first-child { filter: none; }
+    & span:first-child img:nth-child(3) { width: 27%; }
+    & span:first-child img:nth-child(4) { width: 15%; }
+    & span:first-child img:nth-child(6) { width: 19%; }
+    & span:nth-child(2) img { width: 18%; }
+    & span:nth-child(2) img:nth-child(2), & span:nth-child(2) img:nth-child(5) { width: 23%; }
+    & span:nth-child(2) img:nth-child(3) { width: 9%; }
+    & span:nth-child(2) img:nth-child(4) { width: 14%; }
+    & span:first-child img:nth-child(5), & span:nth-child(2) img:nth-child(3) { filter: url(#reverse-ink); }
+    & span:first-child img:nth-child(4), & span:nth-child(2) img:nth-child(2) { filter: invert(1) hue-rotate(180deg) brightness(1.35); }
+  }
+  & .intro-project-space[data-front="false"] .event-credits { pointer-events: none; }
+}
+
+html[data-cards] #intro-screen .intro-exploration[data-space="mini"] {
+  --event-size: 170px;
+  --intro-visual-size: calc(var(--event-size) + 122px);
+  & #intro-project-fan { grid-template-rows: var(--event-size) 114px; }
+  & .intro-project-space .intro-project-body { width: 100%; padding: 4px; }
+  & .intro-project-space .intro-project-brand { font-size: 12px; min-height: 0; padding: 0; gap: 3px; }
+  & .intro-project-space .intro-project-mark { height: 23px; width: 72px; }
+  & .intro-project-space .intro-project-domain { min-height: 19px; }
+  & .event-numbers { font-size: 10.5px; }
+  @media(max-width: 380px) {
+    --event-size: 181px;
+    & .event-numbers { font-size: 10px; }
+    & .event-numbers strong { font-size: 13px; }
+  }
+}
+html:not([data-cards]) #intro-screen .intro-exploration[data-space="mini"] {
+  --intro-visual-size: 360px;
+  & .intro-project-space[data-front="false"] .intro-project-header { padding-right: 110px; }
+  & .intro-project-space[data-front="false"] :is(.event-numbers,.event-credits) { display:none; }
+  & .event-small {
+    display: block; position: absolute; top: 3px; right: 4px; width: 103px; padding: 5px 2px;
+    background: #274c4a; color: var(--event-mint); text-align: center;
+    font-weight: 850; font-size: 10px; border-radius: 3px;
+  }
+  & .event-small span { display: block; line-height: 14px; white-space: nowrap; }
+  & .intro-project-space[data-front="true"] {
+    & .intro-project-body {
+      display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+      align-content: center; padding: 6px 8px 22px;
+    }
+    & .intro-project-brand { flex-direction: column; text-align: center; gap: 5px; text-wrap: balance; }
+    & .intro-project-mark { width: 79px; }
+    & .event-credits { grid-column: 1/-1; justify-self: center; }
+  }
+}
+
+/* Only the exposed edges of the three rear cards get closer together.
+   Leave the front card, sponsor marks and curved actions at full size. */
+@media (min-width: 1080px) {
+  html:not([data-cards]) #intro-screen .intro-exploration[data-space="mini"] {
+    --front-height: 144px;
+    --fan-base: calc(24px + var(--front-height));
+    --intro-visual-size: calc(var(--fan-base) + 3 * clamp(49px, 8cqh - 7px, 64px));
+    & .intro-project-window {
+      --step: calc((100cqh - var(--fan-base)) / 3);
+      top: calc(14px + var(--fan-slot) * var(--step));
+      height: var(--front-height);
+    }
+    & .intro-project-gralobe[data-front="true"] { height: calc(var(--front-height) + 14px); }
+    & .intro-project-window:not([data-front="true"]) .intro-project-stats {
+      --stat-height: min(28px, var(--step) / 2 - 6px);
+    }
+    & .event-small { padding-block: 2px; }
+    & .event-small span { line-height: min(14px, var(--step) / 3 - 4px); }
+  }
+}

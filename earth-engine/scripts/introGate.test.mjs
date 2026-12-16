@@ -34,9 +34,9 @@ test('the introduction preserves the facts and offers achievements and live proj
     'intro-fact-index', 'Explore the achievements on the map.']) {
     assert.ok(!intro.includes(removed), `${removed} should not appear in the introduction`);
   }
-  for (const required of ['30+ competitions', 'juror and mentor', 'Software', 'Tooling',
-    'Space tech', 'Biotech', 'Energy', 'Finance', 'AI', 'full-stack developer',
-    'M&amp;A boutique based in Germany', 'entrepreneur', 'great ideas and great people']) {
+  for (const required of ['competitions where', 'I’ve won prizes', 'served on a jury', 'mentored teams', 'Software', 'Tooling',
+    'Space tech', 'Biotech', 'Energy', 'Finance', 'AI', 'Full-stack developer',
+    'M&amp;A boutique based in Germany', 'entrepreneur', 'data-role-summary', '100<span>+</span>']) {
     assert.ok(intro.includes(required), `${required} should appear in the introduction`);
   }
   assert.match(intro, /<ul class="intro-facts-list">/);
@@ -49,6 +49,17 @@ test('the introduction preserves the facts and offers achievements and live proj
   assert.ok(intro.includes('Explore live projects'));
   assert.match(intro, /id="intro-fallback-link"[^>]*href="\/projects\/"/);
   assert.ok(!intro.includes('view=list'), 'recovery uses the existing authored projects page');
+});
+
+test('the homepage groups all three product descriptions between decorative braces before the fields', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const field = html.split('<li class="intro-fact-fields"')[1].split('<ul class="intro-sector-list">')[0];
+  assert.ok(field.includes('I’ve built') && field.includes('products and services in:'));
+  assert.equal(field.match(/<svg aria-hidden="true" class="phrase-brace"/g)?.length, 2);
+  const claims = [...field.matchAll(/<strong class="claim [^"]+">(.+?)<\/strong>/g)];
+  assert.deepEqual(claims.map(match => match[1].replace(/<[^>]+>/g, '')), [
+    'customer facing', 'competition winning', 'third-party validated',
+  ]);
 });
 
 test('cold entry cannot accept a click before its bootstrap handler is ready', async () => {
@@ -102,4 +113,35 @@ test('a map selection shares the explicit entry gate and cannot replace an alrea
   assert.equal(nodes['intro-load-status'].textContent,'Opening the gallery…');
   assert.equal(history.state.earthIntroVisible,false);assert.equal(history.state.utm_source,'friend');
   assert.equal(nodes['intro-screen'].hidden,false,'the selected room still owns the readiness gate');
+});
+
+test('the numbers intro leads to the newest of four distinct roles and five linked prints', async () => {
+  const {roleAppearances} = await import('../src/galleryRoomRoles.js');
+  const roles = roleAppearances();
+  assert.equal(roles.length, 4);
+  assert.equal(roles[0].slug, 'nasa-space-apps-cottbus-2026');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /data-role-summary href="\/\?event=nasa-space-apps-cottbus-2026"/);
+  const eventsLink = html.split('data-events-summary')[1].split('</a>')[0];
+  assert.ok(eventsLink.includes('href="/?event=nasa-space-apps-cottbus-2026"'));
+  assert.ok(eventsLink.includes('participants at various') && eventsLink.includes('events I’ve organised'));
+  assert.doesNotMatch(eventsLink, /participants at NASA/);
+  const aside = html.split('<aside class="award-prints"')[1].split('</aside>')[0];
+  const events = [...aside.matchAll(/<a href="\/\?event=([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(events, ['salzburg-tourism-2024','ethmunich-2023','tesla-gigathon-2026','music-ai-osaka-2025','nasa-space-apps-cottbus-2026']);
+  assert.ok(aside.includes('/photos/space-apps-cottbus-2026/group.jpg'));
+  assert.equal(aside.match(/1st place<\/b>/g).length, 3);
+  assert.match(aside, /<span>Tourism Technology Festival<\/span>\s*<b>Salzburg · 1st place<\/b>/);
+  for (const [,year,body] of aside.matchAll(/<a href="\/\?event=[^"]+-(\d{4})"[^>]*>([\s\S]*?)<\/a>/g)) {
+    assert.ok(body.trimStart().startsWith(`<time datetime="${year}">${year}</time>`));
+    assert.doesNotMatch(body, /[’']\d{2}/);
+    assert.equal(body.match(/class="award-face face-[a-z-]+" aria-hidden="true"/g)?.length, 1,
+      'Each new award print needs a hover arc positioned for its photo');
+  }
+  const osaka = aside.split('<div class="award-osaka">')[1].split('</div>')[0];
+  const [story, song] = osaka.split('</a>');
+  assert.ok(story.includes('href="/?event=music-ai-osaka-2025"'));
+  assert.ok(song.includes('href="https://www.youtube.com/watch?v=miomuSGoPzI"'));
+  assert.ok(song.includes('Takeo Ischi') && song.includes('Chicken Attack'));
+  assert.ok(aside.includes('Winner (Open Source)') && aside.includes('Host &amp; Local Lead'));
 });

@@ -47,7 +47,7 @@
 .gallery-room-control:hover { background: var(--portfolio-surface-hover); border-color: var(--portfolio-accent); }
 .gallery-room-board-controls { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; min-width: 0; max-width: 100%; gap: 8px; padding: 4px 8px; border-top: var(--room-border-width) solid var(--portfolio-border-soft); background: var(--portfolio-surface-deep); }
 .gallery-room-technologies { display: flex; flex-wrap: wrap; align-content: center; gap: 4px 10px; flex: 0 0 var(--title-technologies-width,280px); width: var(--title-technologies-width,280px); min-width: 0; margin: 0; padding: 8px 10px; border: var(--room-border-width) solid var(--portfolio-border-soft); border-radius: 4px; background: color-mix(in srgb, var(--portfolio-surface-deep) 38%, transparent); list-style: none; font-size: 13px; line-height: 1.35; color: var(--portfolio-muted); }
-.gallery-room-technologies li { max-width: 100%; overflow-wrap: anywhere; }
+.gallery-room-technologies li { display: flex; align-items: center; max-width: 100%; overflow-wrap: anywhere; }
 .gallery-room-title.has-stacked-technologies .gallery-room-title-content { flex-direction: column; align-items: stretch; gap: 8px; }
 .gallery-room-title.has-stacked-technologies .gallery-room-title-copy { flex: 0 0 auto; }
 .gallery-room-title.has-stacked-technologies .gallery-room-technologies { flex-basis: auto; width: 100%; }
@@ -351,3 +351,94 @@
     float: right; width: 52%; margin: 0 0 12px 24px;
   }
 }
+
+/* Use spare horizontal space for counts without taking height from the
+   photographs and story below. Short tag lists keep their natural width. */
+@media (min-width: 700px) {
+  .gallery-room-title.is-wall-panel .gallery-room-technologies:has(.gallery-tag) {
+    flex-basis: max-content; width: auto; max-width: min(34vw, 425px);
+    gap: 3px 6px; padding: 5px 7px;
+  }
+  .gallery-room-title.is-wall-panel .gallery-room-technologies:has(li:nth-child(6) > .gallery-tag) {
+    max-width: min(43vw, 425px);
+  }
+}
+@media (min-width: 700px) and (max-width: 1399px) {
+  .gallery-room-title.is-wall-panel:has(.gallery-tag) h1 {
+    margin-bottom: 3px; font-size: 25px; line-height: 1.12; letter-spacing: -.02em;
+  }
+}
+@media (min-width: 700px) and (max-width: 1050px) {
+  .gallery-room-title.is-wall-panel.has-long-title:has(.gallery-tag) h1 {
+    font-size: clamp(23px, 2.38vw, 25px);
+  }
+}
+@media (min-width: 700px) and (max-height: 580px) {
+  .gallery-room-title.is-wall-panel:has(.gallery-tag) h1 { font-size: 20px; margin-bottom: 0; }
+}
+.gallery-tag, .gallery-role-dialog { --role-color: var(--portfolio-link); }
+.gallery-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  max-width: 100%; min-height: 24px; padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--role-color) 54%, transparent);
+  border-radius: 20px; cursor: pointer;
+  background: color-mix(in srgb, var(--role-color) 9%, transparent);
+  color: var(--role-color); font: 750 12px/1.1 var(--portfolio-font-body);
+}
+.gallery-tag::after {
+  content: ''; flex: none; width: 5px; height: 5px; margin: -2px 1px 0 2px;
+  border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg);
+}
+.gallery-role-count {
+  display: inline-grid; flex: none; place-items: center; min-width: 17px; height: 17px;
+  border-radius: 12px; font-size: 11px; background: var(--role-color); color: #233033;
+}
+.gallery-tag:is(:hover, :focus-visible) {
+  border-color: var(--role-color);
+  background: color-mix(in srgb, var(--role-color) 18%, transparent);
+}
+.gallery-room-mobile .gallery-tag { min-height: 38px; padding-inline: 13px; font-size: 14px; gap: 7px; }
+.gallery-room-mobile .gallery-role-count { min-width: 20px; height: 20px; font-size: 12px; }
+@media (max-width: 699px) {
+  .gallery-room-title.is-wall-panel .gallery-tag { min-height: 18px; font-size: 9px; gap: 3px; padding: 1px 4px; }
+  .gallery-room-title.is-wall-panel .gallery-tag .gallery-role-count { min-width: 13px; height: 13px; font-size: 9px; }
+}
+.gallery-role-dialog {
+  box-sizing: border-box; max-width: none; width: min(460px, calc(100vw - 28px)); margin: auto;
+  max-height: calc(100dvh - 38px - var(--staging-top, 0px)); padding: 0;
+  overflow: auto; overscroll-behavior: contain; color-scheme: dark; scroll-padding-block: 74px 8px;
+  color: var(--portfolio-text); background: var(--portfolio-surface);
+  border: 1px solid var(--portfolio-border); border-radius: 14px;
+  box-shadow: 0 24px 80px #10171980; font-family: var(--portfolio-font-body);
+}
+.gallery-role-dialog::backdrop { background: #10191abc; backdrop-filter: blur(4px); }
+.gallery-role-content { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 clamp(14px, 4vw, 22px) 20px; gap: 8px; }
+.gallery-role-header {
+  position: sticky; top: 0; z-index: 1; background: var(--portfolio-surface); padding: 12px 0 4px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.gallery-role-heading { margin: 0; overflow-wrap: anywhere; font: 650 24px/1.25 var(--portfolio-font-display); }
+.gallery-role-close {
+  flex: none; padding: 0; width: 40px; height: 40px; border: 0; background: transparent;
+  cursor: pointer; color: var(--portfolio-muted); font: 500 26px/1 var(--portfolio-font-body);
+}
+.gallery-role-option {
+  position: relative; display: grid; padding: 13px 36px 13px 14px; gap: 5px; border-radius: 8px;
+  color: var(--portfolio-text); background: var(--portfolio-surface-deep);
+  text-decoration: none; border: 1px solid var(--portfolio-border-soft);
+}
+.gallery-role-option[aria-current] {
+  border-color: color-mix(in srgb, var(--role-color) 60%, transparent);
+  background: color-mix(in srgb, var(--role-color) 8%, transparent);
+}
+.gallery-role-option:not([aria-current])::after {
+  content: '→'; position: absolute; right: 12px; font-size: 18px; color: var(--role-color);
+}
+.gallery-role-date {
+  color: var(--role-color); font-size: 11px; font-weight: 750; line-height: 1.25;
+  text-transform: uppercase; letter-spacing: .075em;
+}
+.gallery-role-title { font-size: 15px; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere; }
+.gallery-role-option:hover { border-color: var(--role-color); }
+.gallery-role-close:hover { color: var(--role-color); }
+.gallery-role-dialog :focus-visible { outline: 2px solid var(--portfolio-focus); outline-offset: 2px; }
