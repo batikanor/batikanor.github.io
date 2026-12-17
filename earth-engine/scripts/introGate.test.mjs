@@ -116,6 +116,24 @@ test('a map selection shares the explicit entry gate and cannot replace an alrea
   assert.equal(nodes['intro-screen'].hidden,false,'the selected room still owns the readiness gate');
 });
 
+test('degree logos link to the corresponding graduation and thesis achievements', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const header = html.split('<div class="intro-identity">')[1].split('<div class="pf-role">')[0];
+  assert.ok(header.includes('id="intro-name"'));
+  const degrees = header.split('<div class="intro-degrees"')[1].split('</div>')[0];
+  const mark = school => readFileSync(new URL(`../src/education/${school}.svg`, import.meta.url), 'utf8');
+  assert.match(mark('tdu'), /#53565A/);
+  assert.match(mark('tdu'), /#0096B4/);
+  assert.match(mark('tum'), /#3070B3/);
+  const links = [...degrees.matchAll(/<a href="([^"]+)" aria-label="([^"]+)"[^>]*>\s*(\w+)\s*<img [^>]*alt="([^"]+)"/g)];
+  assert.deepEqual(links.map(([, href, , degree, logo]) => [href, degree, logo]), [
+    ['/?event=tgu-perfect-gpa', 'BSc', 'TDU'],
+    ['/?event=masters-thesis', 'MSc', 'TUM'],
+  ]);
+  assert.match(links[0][2], /Computer Engineering at Turkish-German University/);
+  assert.match(links[1][2], /Informatics at the Technical University of Munich/);
+});
+
 test('the numbers intro leads to the newest of four distinct roles and seven linked prints', async () => {
   const {roleAppearances} = await import('../src/galleryRoomRoles.js');
   const roles = roleAppearances();

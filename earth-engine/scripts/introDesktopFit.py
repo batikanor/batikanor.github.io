@@ -21,10 +21,11 @@ MEASURE = """() => {
   const frame = screen.querySelector('.intro-frame').getBoundingClientRect();
   const boxes = {};
   for (const [selector, count] of [
-    ['.pf-top', 1], ['.pf-role a', 1], ['.pf-numbers a', 3], ['.claim-row strong', 3], ['.intro-sector-list', 1],
+    ['#intro-name', 1], ['.pf-top', 1], ['.pf-role a', 1], ['.pf-numbers a', 3], ['.claim-row strong', 3], ['.intro-sector-list', 1],
     ['.award-prints > *', 7], ['.award-prints time', 7], ['.award-city', 7],
     ['.award-face', 7], ['.award-guest', 1], ['#intro-project-fan', 1],
-    ['.intro-project-detail', 1], ['#intro-achievements-map', 1], ['.intro-footer-links a', 3],
+    ['.intro-project-detail', 1], ['#intro-achievements-map', 1], ['.intro-degrees a', 2],
+    ['.intro-degrees img', 2], ['.intro-footer-links a', 3],
     ['#intro-enter', 1], ['#intro-live-projects', 1], ['.orbit-label text', 2], ['.orbit-dot', 2]
   ]) {
     const els = [...screen.querySelectorAll(selector)].filter(el => el.getClientRects().length);
@@ -33,6 +34,12 @@ MEASURE = """() => {
       const r = el.getBoundingClientRect(), style = getComputedStyle(el);
       const key = selector + ':' + i;
       boxes[key] = [r.left, r.top, r.right, r.bottom];
+      if (el.matches('.intro-degrees img')) {
+        const name = screen.querySelector('#intro-name').getBoundingClientRect();
+        if (!el.complete || !el.naturalWidth) errors.push(key + ' missing university logo');
+        if (el.alt === 'TDU' ? r.right > name.left : r.left < name.right)
+          errors.push(key + ' university mark does not flank the name');
+      }
       if (el.matches('.intro-project-detail')) {
         const card = el.closest('[data-front="true"]');
         if (!card || el.offsetTop + el.offsetHeight > card.querySelector('.intro-project-domain').offsetTop ||
@@ -154,7 +161,7 @@ def verify(directory):
         page.locator("#intro-enter:enabled .orbit-dot").wait_for()
         page.locator("#intro-achievements-map:not(.is-globe-loading) .gallery-room-globe-canvas").wait_for()
         page.evaluate("document.fonts.ready")
-        page.evaluate("Promise.all([...document.querySelectorAll('.award-prints img')].map(img => img.decode()))")
+        page.evaluate("Promise.all([...document.querySelectorAll('.award-prints img, .intro-degrees img')].map(img => img.decode()))")
         toggle = page.locator("#staging-toggle")
         for width, height in SIZES:
             page.set_viewport_size({"width": width, "height": height})
