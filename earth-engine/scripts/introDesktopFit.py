@@ -25,7 +25,7 @@ MEASURE = """() => {
     ['.award-prints > *', 7], ['.award-prints time', 7], ['.award-city', 7],
     ['.award-face', 7], ['.award-guest', 1], ['#intro-project-fan', 1],
     ['.intro-project-detail', 1], ['#intro-achievements-map', 1], ['.intro-degrees a', 2],
-    ['.intro-degrees img', 2], ['.intro-footer-links a', 3],
+    ['.intro-degrees', 1], ['.intro-degrees img', 2], ['.intro-footer-links a', 3],
     ['#intro-enter', 1], ['#intro-live-projects', 1], ['.orbit-label text', 2], ['.orbit-dot', 2]
   ]) {
     const els = [...screen.querySelectorAll(selector)].filter(el => el.getClientRects().length);
@@ -34,11 +34,17 @@ MEASURE = """() => {
       const r = el.getBoundingClientRect(), style = getComputedStyle(el);
       const key = selector + ':' + i;
       boxes[key] = [r.left, r.top, r.right, r.bottom];
-      if (el.matches('.intro-degrees img')) {
-        const name = screen.querySelector('#intro-name').getBoundingClientRect();
-        if (!el.complete || !el.naturalWidth) errors.push(key + ' missing university logo');
-        if (el.alt === 'TDU' ? r.right > name.left : r.left < name.right)
-          errors.push(key + ' university mark does not flank the name');
+      if (el.matches('.intro-degrees img') && (!el.complete || !el.naturalWidth))
+        errors.push(key + ' missing university logo');
+      if (el.matches('.intro-degrees')) {
+        const contacts = screen.querySelector('.intro-footer-links').getBoundingClientRect();
+        const [bsc, msc] = [...el.querySelectorAll('a')].map(link => link.getBoundingClientRect());
+        if (r.left < frame.left || r.left - frame.left > 24 || r.bottom > frame.bottom ||
+            frame.bottom - r.bottom > 26 || r.right + 8 > contacts.left ||
+            bsc.right > msc.left || Math.abs(bsc.top - msc.top) > 1)
+          errors.push(key + ' expected paired degree links at the bottom left');
+        if (Math.abs((contacts.left + contacts.right - frame.left - frame.right) / 2) > 1)
+          errors.push('contacts moved off centre');
       }
       if (el.matches('.intro-project-detail')) {
         const card = el.closest('[data-front="true"]');

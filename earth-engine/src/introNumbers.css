@@ -30,44 +30,15 @@
     letter-spacing: -.07em;
     margin: 0;
   }
+  /* Keep the same wordmark inset and baseline when the degree links move. */
   & .intro-identity {
     display: grid;
+    min-height: 44px;
     grid-template-columns: 38px auto 38px;
     align-items: center;
     justify-content: center;
     gap: clamp(8px, 1vw, 16px);
     min-width: 0;
-  }
-  & .intro-degrees { display: contents; }
-  & .intro-degrees a {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    gap: 5px;
-    color: var(--sand);
-    font-size: 11px;
-    line-height: 1;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  & .intro-degrees a + a { grid-column: 3; }
-  & .intro-degrees a:is(:hover, :focus-visible) {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: .22em;
-  }
-  /* Preserve the universities’ original full-colour marks on the dark panel. */
-  & .intro-degrees img {
-    width: 36px;
-    max-width: 100%;
-    height: 26px;
-    background: white;
-    padding: 3px;
-    border-radius: 4px;
-    object-fit: contain;
   }
   & #intro-title {
     grid-area: 1 / 2;
@@ -227,5 +198,66 @@
     gap: var(--section-gap);
     & .intro-bottom-row { gap: max(4px, var(--section-gap) - 2px); }
     & .intro-footer { min-height: 44px; width: min(100%, 420px); }
+  }
+}
+
+/* Keep education out of the panel layout so the contact row stays centred. */
+#intro-screen .intro-degrees {
+  & a {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    gap: 5px;
+    color: #e7c38c;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  & a:is(:hover, :focus-visible) {
+    color: var(--portfolio-text-strong);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+  }
+  /* Preserve the universities’ original full-colour marks on the dark panel. */
+  & img {
+    width: 36px;
+    max-width: 100%;
+    height: 26px;
+    background: white;
+    padding: 3px;
+    border-radius: 4px;
+    object-fit: contain;
+  }
+}
+#intro-screen .intro-frame > .intro-degrees {
+  display: flex;
+  position: absolute;
+  left: 18px;
+  bottom: 20px;
+  gap: 8px;
+  & a { min-width: 40px; }
+
+  @media (min-width: 1080px) {
+    bottom: clamp(5px, 6cqh - 40px, 22px);
+  }
+  /* Small screens have no room beside the contacts. Use the existing gap
+     across the bottom rule, above the first pair of photos. */
+  @media (max-width: 679px) {
+    bottom: -16px;
+    left: 14px;
+    padding-inline: 8px;
+    gap: 12px;
+    background: var(--portfolio-surface);
+    border: 1px solid var(--portfolio-border-soft);
+    border-radius: 6px;
+    & a {
+      flex-direction: row-reverse;
+      min-height: 32px;
+      gap: 6px;
+    }
+    & img { width: 28px; height: 20px; padding: 2px; }
   }
 }

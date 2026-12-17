@@ -120,7 +120,10 @@ test('degree logos link to the corresponding graduation and thesis achievements'
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const header = html.split('<div class="intro-identity">')[1].split('<div class="pf-role">')[0];
   assert.ok(header.includes('id="intro-name"'));
-  const degrees = header.split('<div class="intro-degrees"')[1].split('</div>')[0];
+  assert.ok(!header.includes('intro-degrees'));
+  const panelEnd = html.split('</footer>')[1].split('<aside class="award-prints"')[0];
+  const degrees = panelEnd.split('<div class="intro-degrees"')[1].split('</div>')[0];
+  assert.equal(html.match(/class="intro-degrees"/g)?.length, 1);
   const mark = school => readFileSync(new URL(`../src/education/${school}.svg`, import.meta.url), 'utf8');
   assert.match(mark('tdu'), /#53565A/);
   assert.match(mark('tdu'), /#0096B4/);
