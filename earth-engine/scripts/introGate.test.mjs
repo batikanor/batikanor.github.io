@@ -36,7 +36,8 @@ test('the introduction preserves the facts and offers achievements and live proj
   }
   for (const required of ['competitions where', 'I’ve won prizes', 'served on a jury', 'mentored teams', 'Software', 'Tooling',
     'Space tech', 'Biotech', 'Energy', 'Finance', 'AI', 'Full-stack developer',
-    'M&amp;A boutique based in Germany', 'entrepreneur', 'data-role-summary', '100<span>+</span>']) {
+    'German M&amp;A boutique where we handle', '€30M–€300M',
+    'https://pava.eu/en/pava-partners-takes-off/', 'entrepreneur', 'data-role-summary', '100<span>+</span>']) {
     assert.ok(intro.includes(required), `${required} should appear in the introduction`);
   }
   assert.match(intro, /<ul class="intro-facts-list">/);
@@ -115,26 +116,40 @@ test('a map selection shares the explicit entry gate and cannot replace an alrea
   assert.equal(nodes['intro-screen'].hidden,false,'the selected room still owns the readiness gate');
 });
 
-test('the numbers intro leads to the newest of four distinct roles and five linked prints', async () => {
+test('the numbers intro leads to the newest of four distinct roles and seven linked prints', async () => {
   const {roleAppearances} = await import('../src/galleryRoomRoles.js');
   const roles = roleAppearances();
   assert.equal(roles.length, 4);
   assert.equal(roles[0].slug, 'nasa-space-apps-cottbus-2026');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /data-role-summary href="\/\?event=nasa-space-apps-cottbus-2026"/);
+  assert.ok(html.includes('<strong>Currently:</strong> I orchestrate agents'));
+  assert.ok(html.includes('aria-controls="intro-full-name" aria-expanded="false"'));
+  assert.ok(html.includes('<span id="intro-full-name">Batıkan Bora Ormancı</span>'));
   const eventsLink = html.split('data-events-summary')[1].split('</a>')[0];
   assert.ok(eventsLink.includes('href="/?event=nasa-space-apps-cottbus-2026"'));
   assert.ok(eventsLink.includes('participants at various') && eventsLink.includes('events I’ve organised'));
   assert.doesNotMatch(eventsLink, /participants at NASA/);
   const aside = html.split('<aside class="award-prints"')[1].split('</aside>')[0];
   const events = [...aside.matchAll(/<a href="\/\?event=([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(events, ['salzburg-tourism-2024','ethmunich-2023','tesla-gigathon-2026','music-ai-osaka-2025','nasa-space-apps-cottbus-2026']);
+  assert.deepEqual(events, ['salzburg-tourism-2024','ethmunich-2023','tesla-gigathon-2026','music-ai-osaka-2025',
+    'nasa-space-apps-cottbus-2026','zurich-climathon-2024&amp;panel=media-2','tgu-perfect-gpa']);
+  assert.ok(aside.includes('Awarded CHF 7,000 <br>by the City of Zurich') && aside.includes('First graduate with a perfect CGPA'));
   assert.ok(aside.includes('/photos/space-apps-cottbus-2026/group.jpg'));
   assert.equal(aside.match(/1st place<\/b>/g).length, 3);
+  const munich = aside.split('href="/?event=ethmunich-2023"')[1].split('</a>')[0];
+  const context = 'Munich’s first major Ethereum hackathon';
+  assert.ok(munich.includes('aria-label="ETHMunich 2023 · 1st place · ' + context + ' · Read the story"'));
+  assert.ok(munich.replace(/\s+/g, ' ').includes('<span>ETHMunich</span> <b>1st place</b> <small>' + context + '</small>'));
   assert.match(aside, /<span>Tourism Technology Festival<\/span>\s*<b>1st place<\/b>/);
+  assert.match(aside, /<span>Turkish-German University<\/span>/);
+  assert.ok(aside.includes('public university founded by Türkiye and Germany'));
   const locations = [...aside.matchAll(/<button class="award-city" type="button" aria-controls="intro-achievements-map"[^>]*>([^<]+)<\/button>/g)];
-  assert.deepEqual(locations.map(m => m[1]), ['Salzburg', 'Munich', 'Berlin', 'Nara', 'Cottbus']);
-  for (const [,year,body] of aside.matchAll(/<a href="\/\?event=[^"]+-(\d{4})"[^>]*>([\s\S]*?)<\/a>/g)) {
+  assert.deepEqual(locations.map(m => m[1]), ['Salzburg', 'Munich', 'Berlin', 'Nara', 'Cottbus', 'Zurich', 'Istanbul']);
+  const stories = [...aside.matchAll(/<a href="\/\?event=([^"&]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(stories.length, events.length);
+  for (const [,slug,body] of stories) {
+    const year = slug === 'tgu-perfect-gpa' ? '2022' : slug.slice(-4);
     assert.ok(body.trimStart().startsWith(`<time datetime="${year}">${year}</time>`));
     assert.doesNotMatch(body, /<button/, 'The map button must be separate from the achievement link');
     assert.doesNotMatch(body, /[’']\d{2}/);

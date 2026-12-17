@@ -21,10 +21,10 @@ MEASURE = """() => {
   const frame = screen.querySelector('.intro-frame').getBoundingClientRect();
   const boxes = {};
   for (const [selector, count] of [
-    ['.pf-top', 1], ['.pf-numbers a', 3], ['.claim-row strong', 3], ['.intro-sector-list', 1],
-    ['.award-prints > *', 5], ['.award-prints time', 5], ['.award-city', 5],
-    ['.award-face', 5], ['.award-guest', 1], ['#intro-project-fan', 1],
-    ['#intro-achievements-map', 1], ['.intro-footer-links a', 3],
+    ['.pf-top', 1], ['.pf-role a', 1], ['.pf-numbers a', 3], ['.claim-row strong', 3], ['.intro-sector-list', 1],
+    ['.award-prints > *', 7], ['.award-prints time', 7], ['.award-city', 7],
+    ['.award-face', 7], ['.award-guest', 1], ['#intro-project-fan', 1],
+    ['.intro-project-detail', 1], ['#intro-achievements-map', 1], ['.intro-footer-links a', 3],
     ['#intro-enter', 1], ['#intro-live-projects', 1], ['.orbit-label text', 2], ['.orbit-dot', 2]
   ]) {
     const els = [...screen.querySelectorAll(selector)].filter(el => el.getClientRects().length);
@@ -33,8 +33,23 @@ MEASURE = """() => {
       const r = el.getBoundingClientRect(), style = getComputedStyle(el);
       const key = selector + ':' + i;
       boxes[key] = [r.left, r.top, r.right, r.bottom];
+      if (el.matches('.intro-project-detail')) {
+        const card = el.closest('[data-front="true"]');
+        if (!card || el.offsetTop + el.offsetHeight > card.querySelector('.intro-project-domain').offsetTop ||
+            el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1)
+          errors.push(key + ' caption is clipped or on an inactive card');
+      }
       if (el.matches('.award-prints > *')) {
-        const left = i === 0 || i === 2;
+        const left = !!el.querySelector('.face-salzburg, .face-zurich, .face-tesla');
+        for (const other of els.slice(0, i)) {
+          const s = other.getBoundingClientRect();
+          if (s.left < r.right && s.right > r.left && s.top < r.bottom && s.bottom > r.top)
+            errors.push(key + ' overlaps another photo');
+        }
+        if (el.matches('.award-tgu') && el.offsetWidth >= screen.querySelector('.award-zurich').offsetWidth)
+          errors.push('TGU should be smaller on desktop');
+        if (el.querySelector('time').getBoundingClientRect().right > el.querySelector('.award-city').getBoundingClientRect().left)
+          errors.push(key + ' overlapping labels');
         if (left ? r.right > frame.left : r.left < frame.right)
           errors.push(key + ' outside its side margin');
         if (el.querySelector('.face-munich')) {
@@ -68,6 +83,12 @@ def check(page, width, height, state):
     label = f"{width}×{height} {state}"
     page.mouse.move(1, 1)
     page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    # Changing the viewport or staging bar briefly animates the card positions.
+    # Measure hover only once that unrelated movement has settled.
+    page.evaluate("""() => Promise.allSettled(
+        [...document.querySelectorAll('.intro-project-window')].flatMap(card =>
+          card.getAnimations().map(animation => animation.finished))
+    )""")
     before = page.evaluate(MEASURE)
     if before["errors"]:
         raise RuntimeError(f"{label} {before['errors']}")
@@ -148,7 +169,7 @@ def verify(directory):
         for width, height in SIZES:
             page.set_viewport_size({"width": width, "height": height})
             check_photo_hover(page)
-            print(f"{width}×{height} all five photo hovers fit")
+            print(f"{width}×{height} all seven photo hovers fit")
         browser.close()
 
 

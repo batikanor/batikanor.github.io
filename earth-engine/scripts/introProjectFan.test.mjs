@@ -49,6 +49,25 @@ const external = window => window.children.find(node => node.tag === 'a' && hasC
 const surface = window => window.children.find(node => node.tag === 'button' && hasClass(node, 'intro-project-surface'));
 const genericCTA = attributes(/<a\b([^>]*\bid="intro-live-projects"[^>]*)>/.exec(html)?.[1] || '');
 
+test('each project links its own short description to the logo and keeps its domain separate', () => {
+  const subjects = {
+    maptheory: [/statistics/i, /correlations/i, /geography games/i, /GEO/],
+    'space-cottbus': [/^I host an official NASA Space Apps competition for the first time in Cottbus$/],
+    cottbus: [/virtual drive/i],
+    gralobe: [/3D globe/i, /TypeScript/],
+  };
+  for (const project of LIVE_PROJECTS) {
+    const window = card(project.id);
+    const details = window.children.filter(node => hasClass(node, 'intro-project-detail'));
+    assert.equal(details.length, 1, project.id);
+    const detail = details[0];
+    assert.equal(detail.attrs.id, 'detail-' + project.id);
+    assert.equal(internal(window).attrs['aria-describedby'], detail.attrs.id);
+    assert.ok(text(detail).length <= 110, 'keep the desktop caption short');
+    for (const phrase of subjects[project.id]) assert.match(text(detail), phrase);
+  }
+});
+
 test('all four cards separate native selection buttons from one content-sized logo destination', () => {
   assert.equal(windows.length, LIVE_PROJECTS.length);
   assert.deepEqual(windows.map(window => window.attrs['data-project']), LIVE_PROJECTS.map(project => project.id));
@@ -95,7 +114,7 @@ test('each project exposes its canonical website as a separate safely opened ext
     assert.ok(website, `${project.name}: its URL is an actual external anchor`);
     assert.equal(website.parent, window, 'the website URL remains outside the logo/body action');
     assert.notEqual(website, explore);
-    assert.equal(website.attrs.href, project.url, `${project.name}: use the canonical public homepage`);
+    assert.equal(website.attrs.href, project.url, `${project.name}: use the public project destination`);
     assert.equal(new URL(website.attrs.href).searchParams.has('portfolio-preview'), false,
       'an embedding-only preview URL cannot replace the public website');
     assert.equal(text(website), project.domain);

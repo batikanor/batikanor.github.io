@@ -33,7 +33,7 @@ test('every original media source and authored destination survives on one front
     if(!media.length)assert.equal(components.some(pose=>pose.id==='media'),false);
     mediaCount+=media.length;linkCount+=links.length;
   }
-  assert.equal(mediaCount,76);assert.equal(linkCount,113);assert.equal(panels,27);
+  assert.equal(mediaCount,76);assert.equal(linkCount,116);assert.equal(panels,27);
 });
 
 test('all distinct inline Markdown destinations remain in References while authored prose stays intact',()=>{

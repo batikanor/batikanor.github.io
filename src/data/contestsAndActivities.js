@@ -1,3 +1,9 @@
+const cottbusCoverage = {
+  german: "https://www.b-tu.de/lausitz-science-park/aktuelles/ansicht/33085-erster-nasa-space-apps-hackathon-in-cottbus-von-studentischen-ideen-zu-unternehmerischen-perspektiven",
+  english: "https://www.b-tu.de/en/lausitz-science-park/news/view/33085-erster-nasa-space-apps-hackathon-in-cottbus-von-studentischen-ideen-zu-unternehmerischen-perspektiven",
+  jury: "https://www.linkedin.com/posts/eiz-cottbus_space-apps-nasaspaceapps-activity-7529175235611512832-kwuc",
+};
+
 export const contestsAndActivities = [
   {
     slug: "nasa-space-apps-cottbus-2026",
@@ -49,6 +55,10 @@ On Saturday, we took a break from the hackathon for a live rock concert in the l
 
 Five teams made it to the final. JuniorAstroAcademy won with LUNA: Mission Survival. Git Push to Space came second with FireChronos, and Landfall took third with The Song of Cold & Heat. Our other two finalists were TT with Blinkscope and AMERAT-01 with HEALTH-01.
 
+**Event coverage**
+
+BTU’s Lausitz Science Park published a recap in [German](${cottbusCoverage.german}) and [English](${cottbusCoverage.english}). The [Energy Innovation Center Cottbus](${cottbusCoverage.jury}) covered the jury and the three winning projects.
+
 **A watch with a story**
 
 We gave the winners and volunteers custom watches. Some had 3D-printed faces with real gold foil.
@@ -77,7 +87,7 @@ What I love about these watches is that when someone asks where you got yours, y
         url: "https://www.instagram.com/nasaspaceappscottbus/",
       },
       {
-        label: "Local Lead acceptance letter (PDF)",
+        label: "Local Lead letter (PDF)",
         url: "/certificates/space-apps-cottbus-2026/local-lead-acceptance.pdf",
       },
       {
@@ -89,12 +99,24 @@ What I love about these watches is that when someone asks where you got yours, y
         url: "https://spacecottbus.com/",
       },
       {
-        label: "Finalists, results and certificates",
+        label: "Results and certificates",
         url: "https://spacecottbus.com/#announcements",
       },
       {
-        label: "My LinkedIn recap and photos",
+        label: "My LinkedIn recap",
         url: "https://www.linkedin.com/posts/batikanor_last-weekend-we-held-the-first-official-ugcPost-7528509055158480898-gyrn/",
+      },
+      {
+        label: "BTU report (German)",
+        url: cottbusCoverage.german,
+      },
+      {
+        label: "BTU report (English)",
+        url: cottbusCoverage.english,
+      },
+      {
+        label: "EIZ on the jury and winners",
+        url: cottbusCoverage.jury,
       },
     ],
     gdrive_embed: [

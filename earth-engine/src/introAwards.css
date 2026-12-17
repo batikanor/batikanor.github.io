@@ -54,6 +54,34 @@
     grid-column: 1 / -1;
     justify-self: center;
   }
+  & > .award-zurich {
+    --angle: -3deg;
+    --print-ratio: 3 / 2;
+    --city: #d3c4ff;
+    --move-x: var(--inward);
+    --move-y: -25.5%;
+  }
+  & > .award-tgu {
+    --angle: 3deg;
+    --city: #bce6a0;
+    --move-x: calc(-1 * var(--inward));
+    --move-y: -25.5%;
+    & img { object-position: right center; }
+    & span, & b {
+      display: block;
+      white-space: normal;
+      text-wrap: balance;
+      text-align: center;
+    }
+  }
+  & small {
+    display: block;
+    text-align: center;
+    text-wrap: balance;
+    font: 550 clamp(10px,2.4vw,12px)/1.14 var(--portfolio-font-body);
+    padding-bottom: .7em;
+    color: #4b5351;
+  }
   & img {
     display: block;
     width: 100%; height: auto; aspect-ratio: var(--print-ratio, 4 / 3);
@@ -93,6 +121,8 @@
   }
   & .face-tesla { --x:53%; --y:56.8%; --diameter:9.1cqw; }
   & .face-osaka { --x:63.6%; --y:28.5%; --diameter:14cqw; }
+  & .face-zurich { --x:36.6%; --y:36.8%; --diameter:9cqw; }
+  & .face-tgu { --x:64.5%; --y:41.5%; --diameter:11cqw; }
   & .face-cottbus { --x:49.1%; --y:49%; --diameter:11.3cqw; }
   & .award-face::after {
     content: "";
@@ -245,32 +275,95 @@
   }
   #intro-screen > .award-prints {
     position: relative;
-    padding: 0; margin: 0; width: auto;
+    margin: 0;
+    width: auto;
     pointer-events: none;
-    display: block;
-    --end: clamp(26px, 4cqh, 50px);
+    --end: clamp(17px, 2.5cqh, 36px);
     --inward: calc(32.5% - min(8%, var(--side) - 4px));
-    & > :nth-child(-n+2) { --move-y: 25.5%; }
-    & > :nth-child(3) { --move-y: -17.5%; }
-    & > :nth-child(4) { --move-y: -25.5%; }
-    & > :nth-child(5) { --move-x: calc(-1 * var(--inward)); --move-y: 0%; }
+    --right-width: min(var(--lower-width), max(141px, 30cqh - 71px));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, max-content);
+    align-content: space-between;
+    padding: var(--end) var(--side);
+    row-gap: 18px;
+    @container (max-height: 735px) {
+      row-gap: 14px;
+      & > :nth-child(5) { --print-ratio: 3 / 2; }
+    }
     & > * {
       pointer-events: auto;
-      position: absolute;
-      width: var(--upper-width);
+      grid-column: 2;
+      justify-self: end;
+      width: var(--right-width);
       margin: 0;
+      --move-x: calc(-1 * var(--inward));
+      --move-y: 0%;
     }
     & span { font-size: clamp(13px, 1.21vw, 16px); }
     & b { font-size: clamp(10px, .92vw, 13px); }
-    & > :nth-child(1) { left: var(--side); top: var(--end); --angle: -6deg; --print-ratio: 3 / 2; }
+    /* The three left prints share the full height of the four right rows.
+       The portrait at the bottom needs more room than the landscape above. */
+    & > :is(:nth-child(1), :nth-child(3), .award-zurich) {
+      grid-area: 1 / 1 / -1 / 2;
+      justify-self: start;
+      width: var(--lower-width);
+      --move-x: var(--inward);
+    }
+    & > :nth-child(1) {
+      width: min(var(--upper-width), max(150px, 24cqh));
+      align-self: start;
+      --angle: -6deg;
+      --print-ratio: 3 / 2;
+      --move-y: 25.5%;
+    }
     & .face-salzburg { --x:36.6%; --diameter:8cqw; }
-    & > :nth-child(2) { right: var(--side); top: var(--end); margin: 0; --angle: 5deg; }
-    & > :nth-child(n+3) { width: var(--lower-width); margin: 0; }
-    & > :nth-child(3) { left: var(--side); bottom: 10%; --angle: 6deg; }
-    & > :nth-child(4) { right: var(--side); bottom: var(--end); --angle: -6deg; }
-    & > :nth-child(5) { right: var(--side); top: 50%; translate: 0 -50%; --angle: 3deg; }
-    & > :nth-child(5) span { font-size: clamp(12px,1.15vw,16px); }
-    & > :nth-child(5) b { font-size: clamp(10px,.87vw,12px); padding-inline: 3px; text-wrap: balance; }
+    & > .award-zurich {
+      align-self: center;
+      width: min(var(--lower-width), max(160px, 42cqh - 126px));
+      translate: 0 calc(-.255 * var(--lower-width));
+      --angle: 3deg;
+    }
+    & > :nth-child(3) { align-self: end; --angle: 6deg; --move-y: -28%; }
+    & > :nth-child(2) {
+      grid-row: 1;
+      width: min(var(--upper-width), var(--right-width) * .96);
+      margin: 0;
+      --angle: 4deg;
+      --move-y: 25.5%;
+    }
+    & > :nth-child(5) { grid-area: 2 / 2; justify-self: end; width: var(--right-width); --angle: -3deg; --move-y: 0%; }
+    & > .award-tgu {
+      grid-row: 3;
+      --print-ratio: 16 / 9;
+      & img { object-position: center top; }
+      & .face-tgu { --x:67.4%; --y:50.5%; --diameter:10.4cqw; }
+      width: clamp(128px, var(--right-width) * .78, 185px);
+      margin-right: calc(var(--right-width) * .11);
+      --angle: 4deg;
+    }
+    & > :is(:nth-child(2), :nth-child(4), :nth-child(5), .award-tgu) {
+      & span { padding-block: .35em .16em; font-size: clamp(13px, 1.8cqh, 16px); }
+      & b { padding-bottom: .56em; font-size: clamp(10px, 1.35cqh, 13px); }
+    }
+    & small { font-size: clamp(10px, 1.16cqh, 11px); }
+    & > .award-tgu :is(time, .award-city) { font-size: clamp(10px, .75vw, 11px); }
+    & > .award-tgu span { font-size: clamp(12px, 1.6cqh, 15px); }
+    & > :nth-child(4) { grid-row: 4; margin: clamp(0px, 225px - var(--right-width), 17px) 0 0; --angle: -5deg; --move-y: -25.5%; }
+    & > :nth-child(5) span { font-size: clamp(12px,1.72cqh,16px); }
+    & > :nth-child(5) b { font-size: clamp(10px,1.3cqh,12px); padding-inline: 3px; text-wrap: balance; }
+    /* Leave room for the Munich caption above the Cottbus photo. */
+    @container (max-height: 1000px) {
+      --right-inset: calc(max(14px, 1.65cqh) - var(--end));
+      & > :nth-child(2) { margin-top: var(--right-inset); }
+      & > :nth-child(4) { margin-bottom: var(--right-inset); }
+      & > :nth-child(2) > a {
+        text-align: center;
+        line-height: 1;
+        & span, & b { display: inline-block; padding-block: .25em .1em; }
+        & small { padding-bottom: .5em; }
+      }
+    }
   }
 }
 #intro-screen .award-prints > :first-child :is(span, b) { text-wrap: balance; }

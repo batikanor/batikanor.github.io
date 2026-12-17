@@ -1,0 +1,50 @@
+/* Only the front card explains the project. Its selection state also follows
+   deep links, swipe gestures and history navigation. */
+.intro-project-detail {
+  display: none;
+  margin: 0;
+  color: #e2e8e7;
+  font: 550 12.5px/1.26 var(--portfolio-font-body);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  & strong { font-weight: 750; color: var(--portfolio-wordmark-accent); }
+}
+#intro-screen .intro-exploration[data-space="mini"] [data-front="true"] .intro-project-detail {
+  display: block;
+}
+
+html:not([data-cards]) #intro-screen .intro-exploration[data-space="mini"] {
+  & .intro-project-window[data-front="true"] {
+    min-height: 158px;
+    padding: 6px 9px;
+    gap: 6px;
+    & .intro-project-body { position: relative; padding: 0; }
+    & .intro-project-stats { --stat-height: 33px; }
+    & .intro-project-domain { position: static; transform: none; align-self: center; }
+  }
+  /* Both sponsor groups fit side by side above the caption. */
+  & .intro-project-space[data-front="true"] {
+    & .intro-project-body { gap: 3px; }
+    & .intro-project-brand { gap: 1px; }
+    & .intro-project-mark { width: 65px; }
+    & .event-credits { display: flex; width: 100%; max-width: 278px; gap: 8px; }
+    & .event-credits span { flex: 1; margin: 0; }
+  }
+}
+
+/* On phones place the active caption across the full width of the pair.
+   Reserve three lines so neither row moves as a different project is tapped. */
+html[data-cards="rows"] #intro-screen .intro-exploration[data-space="mini"] {
+  --detail-height: 76px;
+  & #intro-project-fan .intro-project-window[data-front="true"] { position: static; }
+  & .intro-project-detail {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--detail-height) - 8px);
+    align-content: center;
+    font-size: 13px;
+    line-height: 1.33;
+    padding-inline: 5px;
+  }
+}

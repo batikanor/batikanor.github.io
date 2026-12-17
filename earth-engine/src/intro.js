@@ -4,6 +4,36 @@ import './introAwards.js';
 import {portfolioUrl} from './portfolioRoute.js';
 
 const $ = id => document.getElementById(id);
+// The home wordmark reveals the full name without navigating away.
+const nameButton = $('intro-name');
+if (nameButton) {
+  const showName = visible => nameButton.setAttribute('aria-expanded', String(visible));
+  nameButton.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showName(true);
+  });
+  nameButton.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !nameButton.matches(':focus-visible')) showName(false);
+  });
+  nameButton.addEventListener('focus', () => {
+    if (nameButton.matches(':focus-visible')) showName(true);
+  });
+  // WebKit can report a tap as a mouse click. Read the original pointer.
+  let mouseDown = false;
+  nameButton.addEventListener('pointerdown', event => {
+    mouseDown = event.pointerType === 'mouse';
+  });
+  nameButton.addEventListener('click', event => {
+    if (event.detail && mouseDown) return;
+    const open = nameButton.getAttribute('aria-expanded') === 'true';
+    nameButton.focus({preventScroll: true});
+    showName(!open);
+  });
+  nameButton.addEventListener('blur', () => showName(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') showName(false);
+  });
+}
+
 let pendingEntry = null;
 let resolveEntry = null;
 let enterBound = false;

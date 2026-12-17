@@ -14,11 +14,14 @@ often has fewer than 1,000 pixels left for the page after browser controls.
 
 - Check 1920 × 1080, 1920 × 969, 1920 × 900, 1536 × 864, 1366 × 768 and
   1280 × 720. Check both states of the staging toolbar.
-- Keep the introduction, five photos, project cards, globe, both Explore
+- Keep the introduction, seven photos, project cards, globe, both Explore
   links and the CV, email and LinkedIn row visible without scrolling.
   Keep both Explore labels and the globe stationary on hover and focus.
-- Place two prints along the left edge and three along the right, outside
-  the centre panel. On narrow screens, put them below the panel.
+- Place three prints along the left edge and four along the right, outside
+  the centre panel. Keep the smaller TGU print clear of the Osaka song link.
+  On narrow screens, put the prints below the panel and let the two new
+  photos share a row at equal width. The Zurich link opens the award photo
+  directly in the second media panel.
 - Name the competition on every print, including the Tourism Technology
   Festival in Salzburg. Put the four-digit year at top left and the coloured
   city button at top right. Avoid repeating either in the result line.

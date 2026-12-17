@@ -118,6 +118,15 @@ test('NASA Space Apps Cottbus links the event, results and first-person account 
   assert.match(html, /100\+ registrations and 25\+ teams/);
   assert.ok(html.includes('https://spacecottbus.com/#announcements'));
   assert.ok(html.includes('ugcPost-7528509055158480898-gyrn/'));
+  assert.ok(html.includes('Event coverage'));
+  for (const url of [
+    'https://www.b-tu.de/lausitz-science-park/aktuelles/ansicht/33085-erster-nasa-space-apps-hackathon-in-cottbus-von-studentischen-ideen-zu-unternehmerischen-perspektiven',
+    'https://www.b-tu.de/en/lausitz-science-park/news/view/33085-erster-nasa-space-apps-hackathon-in-cottbus-von-studentischen-ideen-zu-unternehmerischen-perspektiven',
+    'https://www.linkedin.com/posts/eiz-cottbus_space-apps-nasaspaceapps-activity-7529175235611512832-kwuc',
+  ]) {
+    assert.equal(item.links.filter(link => link.url === url).length, 1);
+    assert.equal(html.split('href="' + url + '"').length, 3, 'story and references both link to ' + url);
+  }
   assert.deepEqual(item.gdrive_embed.map(photo => photo.url.split('/').pop()),
     ['stage.jpg', 'concert.jpg', 'watches.jpg', 'group.jpg', 'winners.png', 'awards.jpg', 'auditorium.jpg', 'jury.jpg', 'entrance.jpg', 'watch-modding.png']);
   assert.equal(item.gdrive_embed[3].abovePhotoCaption, 'Organisation team');

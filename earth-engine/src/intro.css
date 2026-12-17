@@ -5,9 +5,32 @@
 @import './introCompactTags.css';
 @import './introProjectList.css';
 @import './introCottbus.css';
+@import './introProjectDetails.css';
 @import './introActions.css';
 @import './introNumbers.css';
 @import './introAwards.css';
+
+/* Keep the smaller wordmarks as home links in the other portfolio views. */
+@media (hover: hover) {
+  :is(.gallery-room-brand, .live-projects-brand, .cv-view-brand) {
+    position: relative;
+    &:is(:hover, :focus-visible)::after {
+      content: "Batıkan Bora Ormancı";
+      position: absolute;
+      z-index: 1;
+      top: 100%;
+      left: 0;
+      padding: 3px 6px;
+      border-radius: 3px;
+      background: var(--portfolio-surface-deep);
+      color: var(--portfolio-wordmark-accent);
+      font: 650 12px/1.2 var(--portfolio-font-body);
+      letter-spacing: .02em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+}
 
 html:not(.intro-active) .intro-screen { display: none; }
 html:not(.gallery-experience) .intro-achievements-map { display: none; }

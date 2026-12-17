@@ -58,9 +58,22 @@ test('video, PDF and unsupported sources keep their native viewers instead of be
   ]) assert.equal(galleryPhotoSource(url), null);
 });
 
+test('the two linked achievement photos have full-resolution local displays and retain their original links', async () => {
+  const local = Object.entries(GALLERY_ROOM_MEDIA_DIMENSIONS).filter(([, photo]) => photo.displaySrc?.startsWith('/'));
+  assert.equal(local.length, 2);
+  for (const [url, photo] of local) {
+    const project = contestsAndActivities.find(item => galleryStationMedia(item).some(media => media.url === url));
+    assert.ok(['zurich-climathon-2024', 'tgu-perfect-gpa'].includes(project.slug));
+    assert.equal(photo.displaySrc.split('/').pop().split('.')[0], project.slug);
+    const bytes = await readFile(new URL(`../public${photo.displaySrc}`, import.meta.url));
+    assert.deepEqual(dimensions(bytes), {width: photo.width, height: photo.height});
+  }
+});
+
 test('only oversized Drive photos use bounded display images while originals and animation stay intact', () => {
   let bounded = 0;
   for (const [url, photo] of Object.entries(GALLERY_ROOM_MEDIA_DIMENSIONS)) {
+    if (photo.displaySrc?.startsWith('/')) continue;
     const eligible = url.startsWith('https://drive.google.com/') && Math.max(photo.width, photo.height) > 2400;
     assert.equal(Boolean(photo.displaySrc), eligible);
     if (photo.displaySrc) {

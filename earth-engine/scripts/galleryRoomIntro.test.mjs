@@ -405,8 +405,8 @@ test('failed live-project lazy loading leaves useful direct project links and no
   const f=fixture({href:'https://staging.batikanor.com/?view=live-projects',liveImportError:new Error('offline')});
   await settle();assert.equal(f.done,true);assert.equal(f.calls.errors.length,1);
   assert.equal(f.calls.gpuContexts,0);assert.deepEqual(f.calls.imports,['./liveProjects.js']);
-  for(const host of['maptheory.org','spacecottbus.com','cottbus.maptheory.org','gralobe.maptheory.org'])
-    assert.ok(f.nodes.app.innerHTML.includes(`https://${host}/`));
+  for(const path of['maptheory.org/','spacecottbus.com/#about-us','cottbus.maptheory.org/','gralobe.maptheory.org/'])
+    assert.ok(f.nodes.app.innerHTML.includes(`href="https://${path}"`));
   assert.equal(f.classList.contains('live-projects-pending'),false);
 });
 

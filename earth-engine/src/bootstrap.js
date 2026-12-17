@@ -207,7 +207,7 @@ async function start() {
         <a href="/">← Batıkan<span class="portfolio-wordmark-accent">or</span></a><h1>Explore live projects</h1>
         <p>The studio could not load. You can still visit each project directly.</p>
         <a href="https://maptheory.org/">Maptheory ↗</a>
-        <a href="https://spacecottbus.com/">NASA Space Apps Cottbus ↗</a>
+        <a href="https://spacecottbus.com/#about-us">NASA Space Apps Cottbus ↗</a>
         <a href="https://cottbus.maptheory.org/">Map of Cottbus ↗</a>
         <a href="https://gralobe.maptheory.org/">Gralobe ↗</a>
         <a href="/?view=world">Explore achievements →</a></main>`;

@@ -85,7 +85,7 @@ const {createGalleryRoomContent, galleryMediaPreview, galleryStationMedia, galle
 const stations = contestsAndActivities.map((project, index) => ({slug: project.slug, index, x: index * 18}));
 const authoredBlocks = host => descendants(host).filter(element => /(?:project-copy-(?:paragraph|heading|bullet)|gallery-room-story-(?:paragraph|heading|bullet))/.test(element.className || '')).map(element => element.textContent);
 
-test('all 33 stories and 76 media sources preserve authored content while 113 resources share 27 References panels', () => {
+test('all 33 stories and 76 media sources preserve authored content while 116 resources share 27 References panels', () => {
   const sourceDescriptions = new Map(contestsAndActivities.map(project => [project.slug, project.longDescription]));
   const obsoletePlacement = {
     'huawei-agorize-2024': ['In case you are interested in our method, feel free to check out the slides attached below.', ''],
@@ -163,7 +163,7 @@ test('all 33 stories and 76 media sources preserve authored content while 113 re
   }
   assert.equal(gallery.surfaces.length, componentCount);
   assert.equal(componentCount, 169);assert.equal(mediaCount, 76);
-  assert.equal(referenceCount, 27);assert.equal(resourceCount, 113);
+  assert.equal(referenceCount, 27);assert.equal(resourceCount, 116);
   gallery.dispose();
 });
 
@@ -694,7 +694,7 @@ test('all verified photo sources, including extensionless Google images, activat
       const apertureHeight = Number.parseFloat(surface.element.style.getPropertyValue('--photo-height'));
       assert.ok(Math.abs(surface.width / apertureHeight - surface.photo.width / surface.photo.height) < 1e-12);
       if (surface.photo.src.includes('googleusercontent.com')) extensionless++;
-      if (surface.photo.displaySrc) bounded++;
+      if (surface.photo.displaySrc?.endsWith('=s2400')) bounded++;
       count++;
     }
   }
@@ -708,7 +708,7 @@ test('all verified photo sources, including extensionless Google images, activat
 test('a failed bounded photo retries its original once, reports a second failure and retries the preferred source after reconnecting', () => {
   const gallery = createGalleryRoomContent({scene: new Scene(), stations});
   const candidates = [...gallery.stationSurfaces.values()].flatMap(surfaces => Object.values(surfaces));
-  const surface = candidates.find(surface => surface.photo?.displaySrc);
+  const surface = candidates.find(surface => surface.photo?.displaySrc?.endsWith('=s2400'));
   assert.ok(surface, 'fixture includes a bounded photo copy');
   gallery.setActiveSlug(surface.slug);
   gallery.setFocusedSurface(surface.kind);

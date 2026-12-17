@@ -21,8 +21,8 @@ export const LIVE_PROJECTS = Object.freeze([
     id: 'space-cottbus',
     name: 'NASA Space Apps Cottbus',
     domain: 'spacecottbus.com',
-    url: 'https://spacecottbus.com/',
-    previewUrl: 'https://spacecottbus.com/?portfolio-preview=1',
+    url: 'https://spacecottbus.com/#about-us',
+    previewUrl: 'https://spacecottbus.com/?portfolio-preview=1#about-us',
     points: Object.freeze([
       'The biggest space event in Cottbus’s history.',
       'Official NASA Space Apps hackathon.',

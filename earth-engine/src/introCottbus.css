@@ -48,7 +48,7 @@
 
 html[data-cards] #intro-screen .intro-exploration[data-space="mini"] {
   --event-size: 170px;
-  --intro-visual-size: calc(var(--event-size) + 122px);
+  --intro-visual-size: calc(var(--event-size) + 122px + var(--detail-height, 0px));
   & #intro-project-fan { grid-template-rows: var(--event-size) 114px; }
   & .intro-project-space .intro-project-body { width: 100%; padding: 4px; }
   & .intro-project-space .intro-project-brand { font-size: 12px; min-height: 0; padding: 0; gap: 3px; }

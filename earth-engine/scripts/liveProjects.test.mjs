@@ -10,7 +10,7 @@ const seed = {full_name: 'batikanor/gralobe', stargazers_count: 120, verified_at
 
 test('live project destinations include Gralobe’s canonical public demo', () => {
   assert.deepEqual(LIVE_PROJECTS.map(project => project.url), [
-    'https://maptheory.org/', 'https://spacecottbus.com/', 'https://cottbus.maptheory.org/', 'https://gralobe.maptheory.org/',
+    'https://maptheory.org/', 'https://spacecottbus.com/#about-us', 'https://cottbus.maptheory.org/', 'https://gralobe.maptheory.org/',
   ]);
   assert.equal(new Set(LIVE_PROJECTS.map(project => project.id)).size, 4);
   for (const project of LIVE_PROJECTS) {
@@ -18,7 +18,7 @@ test('live project destinations include Gralobe’s canonical public demo', () =
     assert.equal(new URL(project.previewUrl || project.url).hostname, project.domain);
     assert.ok(Object.isFrozen(project));
   }
-  assert.equal(LIVE_PROJECTS[1].previewUrl, 'https://spacecottbus.com/?portfolio-preview=1');
+  assert.equal(LIVE_PROJECTS[1].previewUrl, 'https://spacecottbus.com/?portfolio-preview=1#about-us');
   assert.equal(LIVE_PROJECTS[0].dailyUniqueVisitors, 100);
   assert.equal(LIVE_PROJECTS.slice(1).some(project => project.dailyUniqueVisitors), false);
   assert.equal(LIVE_PROJECTS[3].id, 'gralobe');

@@ -86,7 +86,7 @@ function createFlow(options = {}) {
   return {container, scene, content};
 }
 
-test('mobile reading honors all configured inline media and retains all 76 media and 113 references', () => {
+test('mobile reading honors all configured inline media and retains all 76 media and 116 references', () => {
   const {container, scene, content} = createFlow();
   assert.equal(scene.children.length, 0, 'native boards never enter the transformed CSS3D scene');
   let mediaCount = 0, referenceCount = 0, inlineCount = 0, trailingCount = 0;
@@ -121,7 +121,7 @@ test('mobile reading honors all configured inline media and retains all 76 media
     }
     mediaCount += media.length; referenceCount += links.length;
   }
-  assert.equal(mediaCount, 76); assert.equal(referenceCount, 113);
+  assert.equal(mediaCount, 76); assert.equal(referenceCount, 116);
   assert.equal(inlineCount, 41); assert.equal(trailingCount, 35);
   content.dispose(); assert.equal(mountedBoards(container).length, 0);
 });

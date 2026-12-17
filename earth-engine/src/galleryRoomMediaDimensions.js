@@ -4,7 +4,8 @@
  * verified MIME type and fetched anonymously at full-size (=s0). The GIF source
  * retains all 200 frames. Photos above 2400px also have a verified bounded
  * displaySrc; width/height and src always describe the original full-size image.
- * Authored URLs remain the source-link destinations.
+ * The Zurich and TGU photos linked from the entrance use local full-resolution
+ * copies for display. Authored URLs remain the source-link destinations.
  */
 export const GALLERY_ROOM_MEDIA_DIMENSIONS = Object.freeze(Object.fromEntries(
   Object.entries({
@@ -198,7 +199,8 @@ export const GALLERY_ROOM_MEDIA_DIMENSIONS = Object.freeze(Object.fromEntries(
   "https://drive.google.com/file/d/1phR3MaPwiy9zZi_yqyfafVVeJRBylhBL/view?usp=sharing": {
     "width": 2048,
     "height": 1365,
-    "src": "https://lh3.googleusercontent.com/d/1phR3MaPwiy9zZi_yqyfafVVeJRBylhBL=s0"
+    "src": "https://lh3.googleusercontent.com/d/1phR3MaPwiy9zZi_yqyfafVVeJRBylhBL=s0",
+    "displaySrc": "/assets/intro-projects/awards-b8e6b0964b/zurich-climathon-2024.jpg"
   },
   "https://drive.google.com/file/d/1vL77AmjuWV4hls8Mt75x_lOqaBaohr1D/view?usp=sharing": {
     "width": 1252,
@@ -243,7 +245,8 @@ export const GALLERY_ROOM_MEDIA_DIMENSIONS = Object.freeze(Object.fromEntries(
   "https://drive.google.com/file/d/1M7Ca6-_t-u1_ERRk2I9YwkS_GdTbXUXz/view?usp=drive_link": {
     "width": 1433,
     "height": 984,
-    "src": "https://lh3.googleusercontent.com/d/1M7Ca6-_t-u1_ERRk2I9YwkS_GdTbXUXz=s0"
+    "src": "https://lh3.googleusercontent.com/d/1M7Ca6-_t-u1_ERRk2I9YwkS_GdTbXUXz=s0",
+    "displaySrc": "/assets/intro-projects/awards-b8e6b0964b/tgu-perfect-gpa.png"
   }
 }).map(([url, dimensions]) => [url, Object.freeze(dimensions)])
 ));
