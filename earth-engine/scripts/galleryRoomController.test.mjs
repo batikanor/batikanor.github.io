@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import * as THREE from 'three';
 import {contestsAndActivities as projects} from '../src/data/contestsAndActivities.js';
+import {createGalleryRoomControls} from '../src/galleryRoomControls.js';
 import {createGalleryRoomScene} from '../src/galleryRoomScene.js';
 import {overviewCameraPlan,surfaceCameraPlan,roomCameraFov,roomWalkingVector,roomTransitionDuration} from '../src/galleryRoomCamera.js';
 import {renderGalleryRoomDom} from '../src/galleryRoomDomView.js';
@@ -43,6 +44,7 @@ function fixture(width,height,kind=null,dockBounds=null){
   const stage={focus(){},addEventListener(type,callback){handlers.set(type,callback);},
     setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)};
   const context=vm.createContext({
+    controls:{panel:{},held:new Set(),axes:{x:0,z:0},clear(){},setKey(){}},
     THREE,camera,lookTarget,stage,keys,tapKeys,signal:undefined,animation:null,focusKind:kind,
     jumpState:createRoomJumpState(),jumpQueued:false,stepRoomJump,
     innerWidth:width,innerHeight:height,active:true,viewLocked:false,disposed:false,raf:0,lastTime:1000-1000/60,frameCount:2,needsRender:false,
@@ -118,7 +120,9 @@ function startupFixture({achievements=projects,reducedMotion=true,coarse=false,l
   class Element extends Target{
     constructor(tag){
       super();this.ownerDocument=document;this.tagName=tag.toUpperCase();this.children=[];this.className='';this.dataset={};this.attributes=new Map();this.captures=new Set();this.disabled=false;this.hidden=false;
-      this.classList={contains:value=>this.className.split(' ').includes(value),
+      this.style={};
+      this.classList={toggle:(value,enabled)=>enabled?this.classList.add(value):this.classList.remove(value),
+        contains:value=>this.className.split(' ').includes(value),
         add:(...values)=>{this.className=[...new Set([...this.className.split(' ').filter(Boolean),...values])].join(' ');},
         remove:(...values)=>{this.className=this.className.split(' ').filter(value=>!values.includes(value)).join(' ');}};
     }
@@ -143,7 +147,7 @@ function startupFixture({achievements=projects,reducedMotion=true,coarse=false,l
         const top=phone?19:context.innerHeight<480?15:27,height=phone?28:32;
         return {left,right:context.innerWidth-left,top,bottom:top+height,width:context.innerWidth-left*2,height};
       }
-      const phone=context.innerWidth<700,width=phone?220:336,height=phone?270:418,left=phone?16:28,bottom=context.innerHeight-(phone?18:27);
+      const phone=context.innerWidth<700,width=phone?220:336,height=this.className==='gallery-room-chronology'?(phone?58:78):(phone?270:418),left=phone?16:28,bottom=context.innerHeight-(phone?18:27);
       return {left,right:left+width,top:bottom-height,bottom,width,height};
     }
     remove(){if(this.parent)this.parent.children=this.parent.children.filter(child=>child!==this);this.parent=null;}
@@ -165,7 +169,7 @@ function startupFixture({achievements=projects,reducedMotion=true,coarse=false,l
   class CssRenderer{constructor(){this.domElement=new Element('div');}setSize(){}render(){}}
   const window=new Target(),reducedQuery=new Target();reducedQuery.matches=reducedMotion;document.defaultView=window;
   const context=vm.createContext({
-    THREE:{...THREE,WebGLRenderer:Renderer},CSS3DRenderer:CssRenderer,achievements,
+    createGalleryRoomControls,THREE:{...THREE,WebGLRenderer:Renderer},CSS3DRenderer:CssRenderer,achievements,
     sortAchievementsNewestFirst,sortAchievementsByImportance,getChronologyState,readPortfolioRoute,portfolioUrl,linkedGalleryPanel,createGalleryRoomScene,
     overviewCameraPlan,surfaceCameraPlan,roomCameraFov,roomWalkingVector,roomTransitionDuration,
     renderGalleryRoomDom,createRoomJumpState,stepRoomJump,document,window,Element,AbortController,Event,
@@ -250,7 +254,7 @@ test('explicit activation refits the prepared gallery, focuses its stage and ena
     const stage=f.document.getElementById('gallery-room-stage'),active=api.getStats();
     assert.equal(active.active,true);assert.equal(api.root.inert,false);assert.equal(api.root.classList.contains('is-preparing'),false);
     assert.equal(f.original.inert,true);assert.equal(f.document.activeElement,stage);assert.equal(api.camera.aspect,390/844);
-    assert.deepEqual(JSON.parse(JSON.stringify(f.resizes.at(-1))),{width:390,height:844,dockBounds:stage.getBoundingClientRect(),headerBounds:{left:19,right:371,top:19,bottom:47,controlsBottom:81}});
+    assert.deepEqual(JSON.parse(JSON.stringify(f.resizes.at(-1))),{width:390,height:844,controlHeight:76,dockBounds:stage.getBoundingClientRect(),headerBounds:{left:19,right:371,top:19,bottom:47,controlsBottom:81}});
     const selected=api.room.stations.get(active.activeSlug),plan=overviewCameraPlan(selected,active.viewport,roomCameraFov(390));
     assert.deepEqual(active.camera,plan.position,'the first exposed frame uses the latest viewport');
     const resizeCount=f.resizes.length,focusCount=stage.focusCount;api.activate();
@@ -575,6 +579,87 @@ test('the initial view lock blocks walking and looking, keeps Space jumping, and
   }finally{api.dispose();}
 });
 
+test('movement keycaps stay hidden until unlocked, reflect real keys and release on a close-up or relock',async()=>{
+  const f=startupFixture(),api=await f.context.startGalleryRoom({spatial:true});
+  try{
+    const panel=api.root.children.find(child=>child.className==='gallery-room-controls');
+    const [directions,actions]=panel.children[0].children;
+    const forward=directions.children.find(button=>button.dataset.key==='w');
+    const jump=actions.children.find(button=>button.dataset.key==='space');
+    const stage=f.document.getElementById('gallery-room-stage');
+    stage.focus();f.tick(0);f.tick(16);
+    assert.equal(panel.hidden,true);
+    assert.equal(api.root.dataset.input,'keyboard');
+    assert.doesNotMatch(stage.getAttribute('aria-label'),/walk|jump|space/i);
+    assert.equal(api.root.children.some(child=>child.className==='gallery-room-hint'),false);
+    api.setViewLocked(false);
+    assert.equal(panel.hidden,false);
+    f.key('w');
+    assert.ok(forward.classList.contains('is-pressed'));
+    forward.dispatch('pointerdown',{button:0,pointerId:5});
+    f.context.window.dispatch('keyup',{key:'w'});
+    assert.ok(forward.classList.contains('is-pressed'),'pointer still holds the button');
+    const before=api.camera.position.z;f.tick(32);
+    assert.ok(api.camera.position.z<before);
+    forward.dispatch('lostpointercapture',{pointerId:5});
+    const after=api.camera.position.z;f.tick(48);
+    assert.equal(api.camera.position.z,after);
+    assert.ok(!forward.classList.contains('is-pressed'));
+    jump.dispatch('click',{detail:0});f.tick(64);
+    assert.ok(api.getStats().jump.height>0,'native button activation jumps');
+    api.content.approach('story');
+    assert.equal(panel.hidden,true);
+    api.content.returnToRoom();
+    assert.equal(panel.hidden,false);
+    forward.dispatch('pointerdown',{button:0,pointerId:6});
+    api.setViewLocked(true);
+    assert.equal(panel.hidden,true);
+    assert.equal(forward.hasPointerCapture(6),false);
+    assert.ok(!forward.classList.contains('is-pressed'));
+  }finally{api.dispose();}
+});
+
+test('joystick, jump and look own independent pointers and release on cancellation and blur',async()=>{
+  const f=startupFixture({coarse:true}),api=await f.context.startGalleryRoom({spatial:true});
+  try{
+    const stage=f.document.getElementById('gallery-room-stage');
+    const panel=api.root.children.find(child=>child.className==='gallery-room-controls');
+    const [,stick,jump]=panel.children,thumb=stick.children.at(-1);
+    stick.getBoundingClientRect=()=>({left:0,top:0,width:80,height:80});
+    api.setViewLocked(false);f.tick(0);f.tick(16);
+    assert.equal(api.root.dataset.input,'touch');
+    assert.equal(panel.hidden,false);
+    const start=api.camera.position.clone(),rotation=api.camera.quaternion.clone();
+    const touch={button:0,pointerType:'touch',pointerId:1,clientX:40,clientY:40};
+    stick.dispatch('pointerdown',touch);
+    stick.dispatch('pointermove',{...touch,clientY:39});f.tick(32);
+    assert.equal(api.camera.position.z,start.z,'small movements in the dead zone are ignored');
+    stick.dispatch('pointermove',{...touch,clientY:0});
+    jump.dispatch('pointerdown',{...touch,pointerId:2,isPrimary:false});
+    stage.dispatch('pointerdown',{...touch,pointerId:3,isPrimary:false});
+    stage.dispatch('pointermove',{...touch,pointerId:3,clientX:80});
+    f.tick(48);
+    assert.ok(api.camera.position.z<start.z);
+    assert.ok(api.camera.quaternion.angleTo(rotation)>.01);
+    assert.ok(api.getStats().jump.height>0);
+    assert.ok(jump.classList.contains('is-pressed'));
+    assert.match(thumb.style.transform,/translate/);
+    jump.dispatch('pointerup',{pointerId:2});
+    stick.dispatch('pointercancel',{pointerId:1});
+    assert.ok(!jump.classList.contains('is-pressed'));
+    assert.equal(thumb.style.transform,'');
+    assert.ok(stage.hasPointerCapture(3));
+    const stopped=api.camera.position.z;f.tick(64);
+    assert.equal(api.camera.position.z,stopped);
+    stick.dispatch('pointerdown',{...touch,pointerId:4,clientX:80});
+    f.context.window.dispatch('blur');
+    assert.equal(stick.hasPointerCapture(4),false);
+    assert.equal(thumb.style.transform,'');
+    assert.equal(stage.hasPointerCapture(3),false);
+    f.tick(80);assert.equal(api.camera.position.z,stopped);
+  }finally{api.dispose();}
+});
+
 test('relocking freezes the chosen view, releases held movement and drag, and preserves queued and airborne jumps',async()=>{
   const f=startupFixture(),api=await f.context.startGalleryRoom({spatial:true});
   try{
@@ -800,6 +885,7 @@ test('resize updates physical wall layout before live content and applies the ne
   const nextViewport={width:390,height:844,dockBounds:{left:16,right:236,top:556,bottom:826}};
   const f=fixture(1280,900),order=[];
   const context=vm.createContext({
+    cancelDrag(){},clearMovementKeys(){},refreshControls(){},
     camera:f.context.camera,innerWidth:nextViewport.width,innerHeight:nextViewport.height,devicePixelRatio:1,
     roomCameraFov,animation:{},viewport:()=>nextViewport,
     renderer:{setPixelRatio(){},setSize(){}},cssRenderer:{setSize(){}},

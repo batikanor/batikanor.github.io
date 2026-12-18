@@ -338,3 +338,15 @@ test('practical interpolated window sizes never crash while ordinary composition
     if(plan.wallLayout.constrained)assert.ok(width<=390&&height<=400,'only physically restricted tiny windows relax reading minimums');
   }
 });
+
+test('the touch navigation row leaves both thumbs and every board clear in either orientation',()=>{
+  for(const [width,height,controlHeight] of [[320,568,68],[390,844,76],[568,320,68],[844,390,90],[768,1024,105],[1024,768,105]]){
+    for(const project of projects){
+      const {wallLayout}=galleryStationPlan(project,{width,height,controlHeight});
+      for(const frame of wallLayout.rects){
+        assert.ok(bottom(frame)<=height-controlHeight,
+          `${project.slug} ${frame.id} overlaps touch controls at ${width}×${height}`);
+      }
+    }
+  }
+});

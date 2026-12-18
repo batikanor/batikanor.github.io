@@ -182,11 +182,13 @@ export function overviewCameraPlan(station, viewport, fov = 50) {
 }
 
 /** Camera-relative, normalized movement, so diagonal WASD is not faster. */
-export function roomWalkingVector(keys, yaw) {
-  let x = Number(keys.has('d')) - Number(keys.has('a'));
-  let z = Number(keys.has('s')) - Number(keys.has('w'));
-  const length = Math.hypot(x, z);
-  if (!length) return [0, 0, 0];
+export function roomWalkingVector(keys, yaw, axes, held) {
+  const down = key => keys.has(key) || held?.has(key) ? 1 : 0;
+  let x = down('d') - down('a') + (axes?.x ?? 0);
+  let z = down('s') - down('w') + (axes?.z ?? 0);
+  if (!x && !z) return [0, 0, 0];
+  // Preserve partial stick travel and cap combined diagonal input at walking speed.
+  const length = Math.max(1, Math.hypot(x, z));
   x /= length; z /= length;
   return [x * Math.cos(yaw) + z * Math.sin(yaw), 0, z * Math.cos(yaw) - x * Math.sin(yaw)];
 }

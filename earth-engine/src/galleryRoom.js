@@ -14,7 +14,9 @@ import {renderGalleryRoomDom} from './galleryRoomDomView.js';
 import {createRoomJumpState, stepRoomJump} from './galleryRoomJump.js';
 import {decorateBrandLink} from './brandLinks.js';
 import {bindAchievementSummaryDownload} from './achievementSummaryDownload.js';
+import {createGalleryRoomControls} from './galleryRoomControls.js';
 import './galleryRoom.css';
+import './galleryRoomControls.css';
 
 const defaultOrder = sortAchievementsNewestFirst(achievements);
 const bySlug = new Map(defaultOrder.map(project => [project.slug, project]));
@@ -69,12 +71,15 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
   if(original) original.inert=true;
   const reducedQuery=matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion=reducedQuery.matches;
+  const coarsePointer=matchMedia('(pointer: coarse)');
+  const touchControls=()=>touchPreview||innerWidth<700||coarsePointer.matches;
   const root=el('main','gallery-room'); root.id='gallery-room';
+  root.dataset.input=touchControls()?'touch':'keyboard';
   root.inert=!!deferActivation;
   if(deferActivation)root.classList.add('is-preparing');
   const stage=el('section','gallery-room-stage'); stage.id='gallery-room-stage';
   stage.tabIndex=0;
-  stage.setAttribute('aria-label','3D project gallery. Drag to look around, WASD to walk between neighboring projects, Space to jump, or use the globe and chronology.');
+  stage.setAttribute('aria-label','3D project gallery');
   const backdrop=el('div','gallery-room-backdrop');backdrop.setAttribute('aria-hidden','true');
   stage.append(backdrop);root.append(stage);
 
@@ -110,9 +115,6 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
   next.setAttribute('aria-label','Next, older project');next.title='Older project · →';
   chronology.append(previous,picker.element,next);dock.append(globeMount,chronology);root.append(dock);
 
-  const hint=el('div','gallery-room-hint');
-  const help=el('span','gallery-room-help');hint.append(help);
-  root.append(hint);
   const motion=el('div','gallery-room-motion');motion.setAttribute('aria-hidden','true');root.append(motion);
   const announce=el('p','gallery-room-live');announce.id='gallery-room-status';announce.setAttribute('role','status');announce.setAttribute('aria-live','polite');root.append(announce);
   document.body.append(root);
@@ -136,7 +138,11 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
   cssCamera.position.z=1000;
   const viewport=()=>{
     const bounds=header.getBoundingClientRect();
-    return {width:innerWidth,height:innerHeight,dockBounds:dock.getBoundingClientRect(),headerBounds:{
+    const dockBounds=dock.getBoundingClientRect();
+    // Fit the wall once for both lock states. Reserve the existing navigation
+    // row for the two thumbs without moving the camera on unlock or relock.
+    const controlHeight=touchControls()?innerHeight-chronology.getBoundingClientRect().top:0;
+    return {width:innerWidth,height:innerHeight,dockBounds,controlHeight,headerBounds:{
       left:bounds.left,right:bounds.right,top:bounds.top,bottom:bounds.bottom,
       // On phones the return control sits on an absolute second row, outside
       // the header's normal-flow box. Reserve that row before it is exposed.
@@ -150,6 +156,13 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
   const keys=new Set(),tapKeys=new Set(),lookTarget=new THREE.Vector3(),pointer=new THREE.Vector2(),raycaster=new THREE.Raycaster();
   let jumpState=createRoomJumpState(),jumpQueued=false;
   const abort=new AbortController(),signal=abort.signal;
+  const controls=createGalleryRoomControls({el,signal,onJump:queueJump,
+    focusStage:()=>stage.focus({preventScroll:true}),
+    onWalk:key=>{
+      if(key)tapKeys.add(key);
+      beginManualMovement();
+    }});
+  root.append(controls.panel);
   bindAchievementSummaryDownload(summaryDownload,{status:summaryStatus,signal});
   summaryDownload.addEventListener('click',()=>{clearMovementKeys();cancelDrag();},{signal});
   const content=createGalleryRoomContent({scene:cssScene,stations:room.stations,activeSlug:slug,
@@ -160,21 +173,32 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
   const globe=createGalleryRoomGlobe({container:globeMount,achievements:ordered,onSelect:selectProject});
   globe.setActive(slug);
 
-  function clearMovementKeys(){keys.clear();tapKeys.clear();jumpQueued=false;}
+  function clearMovementKeys(){keys.clear();tapKeys.clear();controls.clear();jumpQueued=false;}
+  function queueJump(){
+    if(!jumpState.grounded)return;
+    if(viewLocked)animation=null;
+    else beginManualMovement();
+    jumpQueued=true;
+  }
+  function refreshControls(){
+    root.dataset.input=touchControls()?'touch':'keyboard';
+    controls.panel.hidden=viewLocked||!!focusKind;
+    stage.setAttribute('aria-label',viewLocked?'3D project gallery. View locked.':
+      '3D project gallery. Drag to look around. '+(touchControls()?'Use the joystick to walk and tap Jump.':'WASD to walk, Space to jump.'));
+  }
   function refreshViewLock(){
     root.dataset.viewLocked=String(viewLocked);
     lockButton.setAttribute('aria-pressed',String(viewLocked));
     const label=viewLocked?'Unlock viewing angle and walking':'Lock viewing angle and walking';
     lockButton.setAttribute('aria-label',label);lockButton.title=label;
     lockButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="'+(viewLocked?'M8 10V7a4 4 0 0 1 8 0v3':'M8 10V7a4 4 0 0 1 7.5-2')+'"/><path d="M12 14v3"/></svg>';
-    help.textContent=viewLocked?'Space jump · unlock to walk and look':'WASD walk · Space jump · drag to look';
-    stage.setAttribute('aria-label','3D project gallery. '+(viewLocked?'View locked. Unlock the top-bar padlock to look around and walk. ':'Drag to look around, WASD to walk between neighboring projects. ')+'Space to jump, or use the globe and chronology.');
+    refreshControls();
   }
   function setViewLocked(locked){
     if(disposed)return;
     const nextLocked=!!locked;
     if(nextLocked===viewLocked)return;
-    cancelDrag();keys.clear();tapKeys.clear();
+    cancelDrag();keys.clear();tapKeys.clear();controls.clear();
     viewLocked=nextLocked;refreshViewLock();
   }
   function resetJump(){
@@ -260,6 +284,7 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
     root.dataset.activeSlug=slug;root.dataset.focus=focusKind??'room';
     root.dataset.focusType=focusKind?(currentSurface(focusKind)?.type??focusKind):'room';
     returnButton.hidden=!focusKind;
+    controls.panel.hidden=viewLocked||!!focusKind;
     const focused=currentSurface(focusKind);
     announce.textContent=project.title+'. '+project.city+', '+project.country+'. '+(focusKind?'Viewing '+(focused?.element?.getAttribute('aria-label')??focusKind)+'.':'Project room.');
   }
@@ -352,19 +377,23 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
     const key=event.key.toLowerCase();
     if('wasd'.includes(key)&&key.length===1){
       event.preventDefault();
-      if(!viewLocked){keys.add(key);tapKeys.add(key);beginManualMovement();}
+      if(!viewLocked){keys.add(key);tapKeys.add(key);controls.setKey(key,true);beginManualMovement();}
     }
     if(event.code==='Space'||event.key===' '){
       event.preventDefault();
-      if(!event.repeat&&jumpState.grounded){
-        if(viewLocked)animation=null;
-        else beginManualMovement();
-        jumpQueued=true;
+      if(!event.repeat){
+        if(!viewLocked)controls.setKey('space',true);
+        queueJump();
       }
     }
     if(key==='r'){event.preventDefault();returnToRoom();}
   },{signal});
-  addEventListener('keyup',event=>{if(active)keys.delete(event.key.toLowerCase());},{signal});
+  addEventListener('keyup',event=>{
+    if(!active)return;
+    const key=event.key.toLowerCase();
+    keys.delete(key);
+    controls.setKey(event.code==='Space'||key===' '?'space':key,false);
+  },{signal});
   addEventListener('blur',event=>{if(event.target===window){clearMovementKeys();resetJump();cancelDrag();}},{signal});
   document.addEventListener('visibilitychange',()=>{clearMovementKeys();resetJump();cancelDrag();lastTime=0;if(!document.hidden&&!raf&&!disposed){raf=requestAnimationFrame(render);}},{signal});
 
@@ -374,16 +403,21 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
     if(id!=null&&stage.hasPointerCapture(id))stage.releasePointerCapture(id);
   }
   stage.addEventListener('pointerdown',event=>{
-    if(!active||controlTarget(event.target)||event.button!==0||event.isPrimary===false||drag)return;
+    if(!active||event.button!==0||drag)return;
+    // A close photo can cover the entire backdrop. Leave its native touch
+    // capture in place so the board still handles taps, but allow a swipe to turn.
+    const preview=event.pointerType==='touch'&&!viewLocked&&!focusKind&&event.target?.classList?.contains('gallery-room-screen-approach');
+    if(!preview&&controlTarget(event.target))return;
+    if(event.isPrimary===false&&!(event.pointerType==='touch'&&controls.touching))return;
     stage.focus({preventScroll:true});if(!viewLocked)animation=null;
     const rotation=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:rotation.y,pitch:rotation.x,moved:false};
-    stage.setPointerCapture(event.pointerId);
+    drag={id:event.pointerId,preview,x:event.clientX,y:event.clientY,yaw:rotation.y,pitch:rotation.x,moved:false};
+    if(!preview)stage.setPointerCapture(event.pointerId);
   },{signal});
   stage.addEventListener('pointermove',event=>{
     if(!active||!drag||drag.id!==event.pointerId)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    const firstMove=!drag.moved&&Math.hypot(dx,dy)>5;
+    const firstMove=!drag.moved&&Math.hypot(dx,dy)>(drag.preview?8:5);
     if(firstMove)drag.moved=true;
     if(!drag.moved||viewLocked)return;
     root.classList.add('is-looking');
@@ -397,9 +431,9 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
   },{signal});
   stage.addEventListener('pointerup',event=>{
     if(!active||!drag||drag.id!==event.pointerId)return;
-    const moved=drag.moved;drag=null;root.classList.remove('is-looking');
+    const {moved,preview}=drag;drag=null;root.classList.remove('is-looking');
     if(stage.hasPointerCapture(event.pointerId))stage.releasePointerCapture(event.pointerId);
-    if(moved)return;
+    if(moved||preview)return;
     pointer.set(event.clientX/innerWidth*2-1,-event.clientY/innerHeight*2+1);raycaster.setFromCamera(pointer,camera);
     const hit=raycaster.intersectObjects(room.raycastable??[],true)[0];
     if(hit){let object=hit.object,data=null;while(object&&!data){if(object.userData?.gallerySurface||object.userData?.gallerySlug)data=object.userData;object=object.parent;}
@@ -409,17 +443,20 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
       else if(hitSlug===slug)focusSurface(currentSurface(data?.gallerySurface??'media'));
     }
   },{signal});
-  stage.addEventListener('pointercancel',()=>{cancelDrag();clearMovementKeys();},{signal});
-  stage.addEventListener('lostpointercapture',cancelDrag,{signal});
+  const endLook=event=>{if(drag?.id===event.pointerId)cancelDrag();};
+  stage.addEventListener('pointercancel',endLook,{signal});
+  stage.addEventListener('lostpointercapture',endLook,{signal});
   reducedQuery.addEventListener('change',event=>{reducedMotion=event.matches;if(reducedMotion&&animation){applyPose(framePlan());animation=null;}},{signal});
 
   function resize(){
+    cancelDrag();clearMovementKeys();refreshControls();
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
     cssRenderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=roomCameraFov(innerWidth);camera.updateProjectionMatrix();
     const nextViewport=viewport();
     room.resize?.(nextViewport);content.resize?.(nextViewport);globe.resize();animation=null;applyPose(framePlan());
   }
   addEventListener('resize',resize,{signal});
+  coarsePointer.addEventListener?.('change',resize,{signal});
   focusKind=active?linkedGalleryPanel(location,history,content,slug):null;
   resize();content.setActiveSlug(slug);content.setFocusedSurface?.(focusKind);updateVisibleProjects();room.update?.(0,0,slug);refreshNavigation();refreshViewLock();refreshSortControls();
 
@@ -440,10 +477,11 @@ export async function startGalleryRoom({deferActivation=false,spatial=false,even
     raf=0;if(disposed||document.hidden)return;
     const delta=lastTime?Math.min((time-lastTime)/1000,.06):0;lastTime=time;
     if(active&&animation)sampleAnimation(time);
-    if(active&&!viewLocked&&(keys.size||tapKeys.size)){
+    if(active&&!viewLocked&&(keys.size||tapKeys.size||controls.walking)){
       needsRender=true;
       const yaw=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ').y;
-      const vector=new THREE.Vector3().fromArray(roomWalkingVector(keys.size?keys:tapKeys,yaw)).multiplyScalar((keys.size?delta:1/60)*5.2);
+      const direction=roomWalkingVector(keys.size?keys:tapKeys,yaw,controls.axes,controls.held);
+      const vector=new THREE.Vector3().fromArray(direction).multiplyScalar((keys.size||controls.walking?delta:1/60)*5.2);
       tapKeys.clear();
       const before=camera.position.clone();camera.position.add(vector);
       const bounds=room.walkBounds??currentStation().bounds;

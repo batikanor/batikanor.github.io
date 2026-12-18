@@ -28,6 +28,7 @@ function fixture(index = 0) {
   const scheduled = new Map(), pushed = [], replaced = [], globeSelections = [], posePlans = [], classes = new Set();
   let sequence = 0;
   const context = vm.createContext({
+    controls: {panel: {}, clear() {}},
     ordered, getChronologyState, portfolioUrl, linkedGalleryPanel, createRoomJumpState,
     bySlug: new Map(ordered.map(project => [project.slug, project])),
     slug: ordered[index].slug, pendingSlug: null, focusKind: null,

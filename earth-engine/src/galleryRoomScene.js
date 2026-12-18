@@ -356,7 +356,7 @@ export function createGalleryRoomScene({scene, projects, reducedMotion=false, vi
   let layoutKey=null,layoutViewport=viewport;
   const resize=nextViewport=>{
     const selected=nextViewport??layoutViewport;
-    const key=JSON.stringify([selected.width,selected.height,...['left','top','right','bottom'].map(name=>selected.dockBounds?.[name])]);
+    const key=JSON.stringify([selected.width,selected.height,selected.controlHeight,...['left','top','right','bottom'].map(name=>selected.dockBounds?.[name])]);
     if(key===layoutKey)return false;
     const plans=bays.map(bay=>galleryStationPlan(bay.project,selected));
     const spacing=plans[0].wallLayout.worldWidth+GALLERY_ROOM_LAYOUT.stationGap;

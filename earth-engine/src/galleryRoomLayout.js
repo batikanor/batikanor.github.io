@@ -342,10 +342,11 @@ export function galleryStationPlan(project, viewport = {}) {
   const dock = roomDockRectangle(width, height, dockBounds);
   const focusedSafe = roomSafeArea(width, height, true, dockBounds, headerBounds);
   const header = phone ? Math.max(68, Number.isFinite(headerBounds?.bottom) ? headerBounds.bottom + 12 : 0) : focusedSafe.top;
-  // The phone room has no footer actions or walking hint. Use the released
-  // wall space instead of reserving an invisible lower-right rectangle.
-  const hintHeight = phone ? 0 : short ? 42 : 104;
-  const hintWidth = phone ? 0 : 180;
+  // A touch controller shares the chronology row. Keep panels and their
+  // zoom buttons clear of that row, including when a phone is rotated.
+  const controlHeight = Math.max(0, (viewport.controlHeight || 0) - margin);
+  const hintHeight = Math.max(controlHeight, phone ? 0 : short ? 42 : 104);
+  const hintWidth = controlHeight ? width - 2 * margin : phone ? 0 : 180;
   const hint = rectangle(width - margin - hintWidth, height - margin - hintHeight, hintWidth, hintHeight);
   const titleX = dock.top < header + 85 ? Math.max(margin, dock.right + gap) : margin;
   const titleWidth = width - margin - titleX;
@@ -422,7 +423,7 @@ export function galleryStationPlan(project, viewport = {}) {
     return null;
   };
   const obstructions = [rectangle(0, 0, width, header),
-    rectangle(dock.left, dock.top, dock.right - dock.left, dock.bottom - dock.top), ...(phone ? [] : [hint])];
+    rectangle(dock.left, dock.top, dock.right - dock.left, dock.bottom - dock.top), ...(hintHeight ? [hint] : [])];
   const add = (storyRect, mediaRect, referencesRect, providedScreens=null, compactReading=false, curated=false) => {
     storyRect=fitReadingPanel(storyRect,100,140);
     if(!storyRect)return;

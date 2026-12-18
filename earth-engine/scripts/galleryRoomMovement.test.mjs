@@ -26,6 +26,7 @@ function fixture(width, height, heldKeys = []) {
   camera.lookAt(lookTarget);
   let webglDraws = 0, cssDraws = 0, scheduled = 0;
   const context = vm.createContext({
+    controls: {held: new Set(), axes: {x: 0, z: 0}},
     THREE, overviewCameraPlan, roomWalkingVector,
     document: {hidden: false}, active: true, viewLocked: false, disposed: false, raf: 0, lastTime: 1000 - 1000 / 60,
     animation: null, frameCount: 2, needsRender: false, keys: new Set(heldKeys), tapKeys:new Set(),
@@ -103,3 +104,13 @@ test('idle room keeps its lightweight scheduler but performs no repeated GPU or 
 });
 
 test.after(() => physicalRoom.dispose());
+
+test('partial stick movement respects heading and combined input never exceeds walking speed',()=>{
+  const keys=new Set();
+  assert.deepEqual(roomWalkingVector(keys,0,{x:.3,z:-.4}),[.3,0,-.4]);
+  const [x,,z]=roomWalkingVector(keys,Math.PI/2,{x:0,z:-.5});
+  assert.ok(Math.abs(x+.5)<1e-10&&Math.abs(z)<1e-10);
+  const diagonal=roomWalkingVector(new Set(['w']),0,{x:1,z:0},new Set(['d']));
+  assert.ok(Math.abs(Math.hypot(...diagonal)-1)<1e-10);
+  assert.deepEqual(roomWalkingVector(keys,0,{x:0,z:1},new Set(['w'])),[0,0,0]);
+});
